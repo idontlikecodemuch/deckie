@@ -4,7 +4,9 @@ import DeckieCrate
 /// Every word the PC program says, in one list (D28: each app keeps its words in one place, so the copy audit changes
 /// one file). Plain, short, sentence case; "songs", never "tracks" (docs/product/voice.md).
 public enum PCWords {
-    public static let title = "Deckie for PC, first test"
+    /// The program's own name, as the READ ME and the zip's folder call it (D47, Nov 29, 2026; it said "Deckie for PC,
+    /// first test" before).
+    public static let title = "Make Crate File"
     public static func hello(version: String) -> String {
         "\(title) (version \(version))\nMakes a crate file from a folder of music. Your music stays on this PC."
     }
