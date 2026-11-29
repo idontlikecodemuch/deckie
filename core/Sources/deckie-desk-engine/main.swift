@@ -37,6 +37,10 @@ let engine = DeskProtocol(home: home, output: { data in
             signer: nil, printer: DeskRun.portablePrint, audioPrinter: DeskRun.portableAudioPrint, jobsBy: jobs.reason)
 })
 
+// Which hand-out file this is (app/build-mark.txt beside this program, written when the zip is made): shown in the
+// window and written to the log, so a tester's report names the exact code.
+engine.buildMark = DeskBuildMark.read(in: OnnxRuntime.programFolder)
+FileHandle.standardError.write(Data("deckie-desk-engine: build \(engine.buildMark ?? "none (not a hand-out file)")\n".utf8))
 FileHandle.standardError.write(Data("deckie-desk-engine: protocol \(DeskProtocol.version), storage \(home.root.path)\n".utf8))
 FileHandle.standardError.write(Data("deckie-desk-engine: \(jobs.count) songs at once (by \(jobs.reason.rawValue))\n".utf8))
 // Which key reader the runs use, for a tester's check log (the window passes these lines on): the learned one when its

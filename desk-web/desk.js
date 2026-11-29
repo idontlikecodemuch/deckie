@@ -1581,6 +1581,12 @@
       list.append(sep());
       list.append(item(t("quickStartMenu"), () => { close(true); quickStart.open(); }));
     }
+    // Which hand-out file this is (the engine's `build`, Nov 29, 2026), so a tester can say which one they have; not
+    // a choice, so it cannot be clicked. A Desk run from a checkout has none and shows nothing.
+    if (hello && hello.build) {
+      list.append(sep());
+      list.append(item(t("buildMark", { mark: hello.build }), () => {}, { disabled: true }));
+    }
   });
 
   function lookedAgainLines(s) {

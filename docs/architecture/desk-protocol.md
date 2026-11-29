@@ -60,6 +60,11 @@ The engine's first line, before it reads anything:
   uses. `{name}` in a word is filled in by the page; `name.one`, `name.other` and `name.zero` are a word's forms by
   count; `name.<code>` the words for an engine code; `{thisComputer}` in any word takes `thisComputer.<computer>`
   ("this Mac" for `mac`, "this computer" for `other`, Windows and Linux). The pages hold no words of their own.
+- `build` (an addition of Nov 29, 2026, protocol still 2): which hand-out file this engine came from, the day it was
+  built and its commit, such as `"Nov 28, 2026 (d9ccff9)"`, read from `build-mark.txt` beside the engine's program
+  (`DeskBuildMark`; the Windows package writes it from `tools/build-mark.sh`), or null for an engine run from a
+  checkout. The page shows it as the last line of the More menu (`buildMark`), so a tester can say which build they
+  have. A page from before it ignores it.
 
 Then the engine sends `state` and, when a crate with songs is showing, `songs`.
 
