@@ -1,8 +1,10 @@
 # Deckie Desk for Mac, first test
 
-Nov 25, 2026. What a tester of Deckie Desk for Mac is told, written to `docs/product/voice.md`. The Windows page is
-`windows-first-test.md`; most of what it says about adding music, the crate file and the iPad is true here too. How
-the disk image is made is in `desk-app/README.md`, "Releasing Desk for Mac".
+Nov 25, 2026; brought up to date Nov 29, 2026. What a tester of Deckie Desk for Mac is told, written to
+`docs/product/voice.md`. The Mac download carries no READ ME, so this page reaches a tester only if it is sent with
+the link. Most of what the Windows zip's READ ME (`core/Tools/windows/READ ME FIRST.txt`) says about adding music,
+the crate file and the iPad is true here too. How the disk image is made is in `desk-app/README.md`, "Releasing Desk
+for Mac"; which file is which build is in `tester-builds.md`.
 
 Words on this page that are ours, said once: a **crate file** is the one file Deckie writes about your songs (tempo,
 bars, key, style, vocals; never the songs). **Deckie** is the iPad app that uses it beside the decks. **Deckie
@@ -41,22 +43,28 @@ MusicBrainz", and only when you ask for it.
 ## If something goes wrong
 
 Please tell the person who gave you Deckie what you clicked and what the Mac or the window said (a screenshot
-helps), and which Mac and macOS you have (Apple menu > About This Mac). If the Mac says Deckie Desk "cannot be
-opened" or "is damaged", say that word for word: it is the most useful thing this test can tell us.
+helps), which Mac and macOS you have (Apple menu > About This Mac), and which Deckie Desk you have (Deckie Desk menu >
+About Deckie Desk: its version, and the test build under it). If the Mac says Deckie Desk "cannot be opened" or "is
+damaged", say that word for word: it is the most useful thing this test can tell us.
 
 ## For whoever hands this to a tester
 
 - Hand out only what the notarise stage of `desk-app/tools/release-mac.sh` made: it ends with the notarised,
   stapled app checked and Gatekeeper accepting it. A disk image from the default run (no notarisation) opens only
-  after the tester overrides Gatekeeper, and should not be handed out.
+  after the tester overrides Gatekeeper, and should not be handed out. Which file is which build, and its checksum,
+  is in `tester-builds.md`; hand it out with Desk for Windows from the same commit.
 - The upload for notarisation goes through Xcode's signed-in account (decided Nov 25, 2026), which notarises the app
-  only; the notarised app is then collected by stapling, with no sign-in needed. The disk
-  image is signed with Developer ID but not itself notarised; the app inside it is the notarised part. On the build
-  Mac, Gatekeeper rejects a copy of such an image marked as downloaded ("Unnotarized Developer ID"). Whether a
-  tester's Mac then warns before opening the image is not known until it is tried on a second Mac. If it does, hand
-  out `Deckie Desk.zip` instead: double-click it, then drag Deckie Desk to Applications.
-- Proven on the build Mac, Nov 25, 2026: the Developer ID signature with the hardened runtime and its one
-  entitlement; the app reading songs end to end under the hardened runtime (with a trial signature); the disk image
-  mounting with the app inside verifying; Xcode's Developer ID re-sign keeping the runtime and the entitlement. Not
-  proven: Apple's answer, Gatekeeper's yes, opening on a second Mac, and the microphone question under the release
-  signature, which needs a person at the Mac.
+  only; the notarised app is then collected by stapling, with no sign-in needed. The disk image is signed with
+  Developer ID but not itself notarised; the app inside it is the notarised part. On the build Mac, Gatekeeper
+  rejects a copy of such an image marked as downloaded ("Unnotarized Developer ID"). Whether a tester's Mac then
+  warns before opening the image is not known until it is tried on a second Mac. Until then `Deckie Desk.zip` is the
+  safer hand-out: double-click it, then drag Deckie Desk to Applications.
+- Proven: on the build Mac, Nov 25, 2026, the Developer ID signature with the hardened runtime and its one
+  entitlement, the app reading songs end to end under the hardened runtime (with a trial signature), the disk image
+  mounting with the app inside verifying, and Xcode's Developer ID re-sign keeping the runtime and the entitlement;
+  Apple's answer, Nov 26, 2026: the app was notarised, its ticket is stapled and validates, and Gatekeeper accepts it
+  as "Notarized Developer ID" (checked again on the hand-out zip's app, Nov 29, 2026). Not proven: opening on a
+  second Mac, the disk image there, and the microphone question under the release signature, which needs a person
+  at the Mac.
+- The files made before Nov 29, 2026 show only "Version 0.1 (1)" in their About box; from then on the About box also
+  shows the test build ("Test build of Nov 29, 2026 (a1e8415)", say), which is how a report names its build.

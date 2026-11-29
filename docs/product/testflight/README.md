@@ -37,5 +37,6 @@ The Release archive of build 4 was made on Nov 24, 2026 and made again with the 
 (`pc/ipad-icon`: a 3.4 MB app, arm64 only, version 0.1.0 build 4, the redrawn icon with "Booth" opaque to every corner
 in the app and in its asset catalogue), the same way, with nothing changed in the developer account.
 
-Still to do: the export and upload of build 4 (`deck-app/README.md`, "TestFlight"), on the owner's word; the contact
-details for the review form.
+Build 4 was exported and uploaded on Nov 25, 2026 (`deck-app/README.md`, "TestFlight"). Still to do: the contact
+details for the review form, Beta App Review, and adding testers, each on the owner's word. Which build testers have,
+beside the two Desk files, is recorded in `docs/product/tester-builds.md`.

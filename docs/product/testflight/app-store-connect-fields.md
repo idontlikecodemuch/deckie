@@ -81,7 +81,8 @@ Or tap any song in the Crate tab to set it as playing. "Leave the demo crate" go
    (checked Nov 24, 2026; deckie.io/demo without the slash is redirected to deckie.io/demo/).
 2. The explicit App ID and the app record above created (done Nov 24, 2026).
 3. Archive and upload from `deck-app/` (README, "TestFlight"). Build 3 was uploaded on Nov 24, 2026. The Release
-   archive of build 4 was made and checked on Nov 24, 2026, signed with what was already on the Mac (the development certificate and the wildcard development
+   archive of build 4 was made and checked on Nov 24, 2026 (made again with the chosen icon on Nov 25, 2026, and
+   uploaded that day), signed with what was already on the Mac (the development certificate and the wildcard development
    profile), with nothing changed in the developer account. The export for App Store Connect needs an Apple
    Distribution certificate and an App Store profile for `io.deckie.booth`; neither is on the Mac yet, so the export
    command carries `-allowProvisioningUpdates`, with which Xcode makes both on the first export, through an account

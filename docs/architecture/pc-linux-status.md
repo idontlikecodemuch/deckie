@@ -6,6 +6,10 @@ Mac) reviews and merges this track's branch, `pc-linux`, and runs anything that 
 
 ## Where things stand
 
+As of Nov 29, 2026 this section is history: it describes the track as it stood in late October. Where Desk for
+Windows and Linux stand today is in `docs/product/roadmap.md`, and which Windows zip testers have, and from which
+commit, is in `docs/product/tester-builds.md`.
+
 - **Step 1, the spike, is complete and passed on both halves** (entry 3). On Linux the Swift package reproduces
   the lab's grid fit, Camelot mapping and all 138,608 pair scores number for number; on GitHub's Windows machine
   the same package installs Swift 6.4.1, builds and passes the same 13 tests. The Swift-everywhere decision holds.

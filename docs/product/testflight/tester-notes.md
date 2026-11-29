@@ -3,7 +3,8 @@
 ## What you need
 
 - An iPad with iPadOS 17 or later, and the TestFlight app.
-- Deckie Desk on your computer, from deckie.io: for Mac, or for Windows PC.
+- Deckie Desk on your computer, from the link in your invitation: for Mac (Apple silicon, macOS 14 or later), or
+  for Windows PC (Windows 10 or 11, 64-bit).
 - Some of your own music on that computer.
 
 ## Try the demo crate first
@@ -59,6 +60,9 @@ playing while Deckie listens.
 
 ## Deckie Desk on a Windows PC
 
+Unzip the whole folder first (right-click the zip, "Extract All"), then double-click "Deckie Desk"; it will not
+work from inside the zip. The folder's "READ ME FIRST" says the rest.
+
 Desk for Windows is not signed yet, so Windows is careful with it the first time:
 
 - The first launch can take a while with nothing on screen. Wait for it; it is only slow the first time.
@@ -70,9 +74,13 @@ Deckie cannot name songs from one, set the song playing by hand (tap it in the C
 ## Your privacy
 
 Deckie hears the room on the iPad and nothing leaves it. No account, no upload. Desk reads your music on your computer
-and keeps it there.
+and keeps it there. The one thing in Desk that uses the internet is "Look up via MusicBrainz", on a Mac, and only when
+you press it. The first time, before anything goes, it says what it will send (a song's title, artist and release,
+for example) to MusicBrainz, a public music encyclopedia; after that the same words sit under the button. On a Windows PC it is not built yet, and sends nothing.
 
 ## Telling us what you found
 
-Use TestFlight's Send Beta Feedback (take a screenshot in Deckie and share it), or reply to your invitation.
+Use TestFlight's Send Beta Feedback (take a screenshot in Deckie and share it), or reply to your invitation. If it is
+about Desk, say which computer it was on, and which Desk you have: on a Mac, Deckie Desk menu > About Deckie Desk; on
+a PC, the test build in its READ ME FIRST, or at the bottom of the window's More menu (⋯).
 Most useful: what Deckie named wrong or late, and which picks you would or would not play.
