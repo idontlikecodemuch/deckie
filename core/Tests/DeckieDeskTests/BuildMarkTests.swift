@@ -45,9 +45,14 @@ import Testing
     /// keep the shape the script reads, or the Mac's words and the pages' would drift apart.
     @Test func theMacReleaseScriptCanReadTheWord() {
         let words = Self.read("core/Sources/DeckieDesk/DeskWords.swift")
-        let lines = words.split(separator: "\n").filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("\"buildMark\": ") }
-        #expect(lines.count == 1)
-        #expect(lines.first.map { $0.trimmingCharacters(in: .whitespaces) } == "\"buildMark\": \"Test build of {mark}\",")
+        #expect(!words.isEmpty)
+        // Any line ending: a Windows checkout has CRLF, which Swift reads as one Character, never "\n"; both are tried.
+        let lf = words.replacingOccurrences(of: "\r\n", with: "\n")
+        for text in [lf, lf.replacingOccurrences(of: "\n", with: "\r\n")] {
+            let lines = text.split(whereSeparator: \.isNewline).filter { $0.trimmingCharacters(in: .whitespaces).hasPrefix("\"buildMark\": ") }
+            #expect(lines.count == 1)
+            #expect(lines.first.map { $0.trimmingCharacters(in: .whitespaces) } == "\"buildMark\": \"Test build of {mark}\",")
+        }
         let script = Self.read("desk-app/tools/release-mac.sh")
         #expect(script.contains("\"buildMark\": "), "release-mac.sh reads the word buildMark from DeskWords.swift")
     }

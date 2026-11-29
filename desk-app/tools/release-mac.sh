@@ -142,7 +142,7 @@ mark_file="$out/build-mark.txt"
 mark_app() {  # app
     [ -s "$mark_file" ] || die "no build mark in $mark_file; run the build stage first"
     local m word; m="$(head -1 "$mark_file")"
-    word="$(sed -n 's/^ *"buildMark": "\(.*\)",$/\1/p' "$repo/core/Sources/DeckieDesk/DeskWords.swift")"
+    word="$(tr -d '\r' < "$repo/core/Sources/DeckieDesk/DeskWords.swift" | sed -n 's/^ *"buildMark": "\(.*\)",$/\1/p')"
     case "$word" in *"{mark}"*) ;; *) die "cannot read the word buildMark from core/Sources/DeckieDesk/DeskWords.swift" ;; esac
     inside "$1/Contents/Info.plist"
     plutil -replace DeckieBuild -string "$m" "$1/Contents/Info.plist" || die "could not write the build mark into Info.plist"
