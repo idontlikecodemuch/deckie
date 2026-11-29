@@ -93,6 +93,8 @@ private final class Lines: @unchecked Sendable {
             #expect(!line.contains("AI") && !line.contains("!"), "\(line)")
         }
         #expect(PCWords.timeLeft(30).hasPrefix("under a minute left"))
+        // The greeting says the program's own name, the one the READ ME and the folder use (D47).
+        #expect(PCWords.hello(version: "1").hasPrefix("Make Crate File (version 1)"))
         #expect(PCWords.timeLeft(600).hasPrefix("about 10 minutes left"))
         #expect(PCWords.timeLeft(3 * 3600).hasPrefix("about 3.0 hours left"))
         #expect(PCWords.found(songs: 1, toRead: 1).hasPrefix("Found 1 music file."))

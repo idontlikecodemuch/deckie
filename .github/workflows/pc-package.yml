@@ -25,6 +25,7 @@ on:
       - desk-shell/**
       - desk-web/**
       - deck-app/tools/icon-base1024.png
+      - tools/build-mark.sh
       - .github/workflows/pc-package.yml
   workflow_dispatch:
 
@@ -65,6 +66,15 @@ jobs:
       ORT_DISABLE_TELEMETRY: "1"
     steps:
       - uses: actions/checkout@v4
+      # The build mark (tools/build-mark.sh, Nov 29, 2026): the day and this commit, "Nov 28, 2026 (d9ccff9)", taken
+      # before anything is built or fetched, while the tree is exactly the commit. package.sh puts it in the zip
+      # (app/build-mark.txt, the READ ME); the engine shows it in the window and logs it; the checks below look for it.
+      - name: The build mark
+        shell: bash
+        run: |
+          mark="$(bash tools/build-mark.sh)"
+          echo "build mark: $mark"
+          echo "DECKIE_BUILD_MARK=$mark" >> "$GITHUB_ENV"
       - uses: compnerd/gha-setup-swift@main
         with:
           swift-version: swift-6.4.1-release
@@ -248,6 +258,13 @@ jobs:
           foreach ($f in "app\desk-web\index.html", "app\desk-web\desk.js", "app\desk-web\desk.css", "app\desk-web\booth.js", "app\desk-web\booth.css", "app\desk-web\quickstart.js", "app\desk-web\quick-start\deckie-desk-quick-start.mp4", "app\desk-web\quick-start\poster.jpg", "app\licences\miniaudio-LICENSE.txt", "app\licences\webview-LICENSE.txt", "app\licences\Microsoft-WebView2-SDK-LICENSE.txt", "app\licences\ACKNOWLEDGEMENTS.txt", "READ ME FIRST.txt") {
             if (-not (Test-Path (Join-Path $root $f) -PathType Leaf)) { Write-Error "not in the zip: $f"; exit 1 }
           }
+          # The build mark: beside the engine and in the READ ME, this run's own.
+          $mark = (Get-Content (Join-Path $root "app\build-mark.txt") -TotalCount 1)
+          "build mark in the zip: $mark"
+          if ($mark -ne $env:DECKIE_BUILD_MARK) { Write-Error "app\build-mark.txt says '$mark', not this run's '$env:DECKIE_BUILD_MARK'"; exit 1 }
+          if (-not $mark.Contains("($($env:GITHUB_SHA.Substring(0, 7)))")) { Write-Error "the build mark does not name this commit"; exit 1 }
+          $readMe = Get-Content (Join-Path $root "READ ME FIRST.txt") -Raw -Encoding UTF8
+          if (-not $readMe.Contains($mark) -or $readMe.Contains("{build}")) { Write-Error "the READ ME does not carry the build mark"; exit 1 }
           # The learned key reader: its file and its credit list, both or neither; both when KEY_MODEL is required.
           $keyName = (Select-String -Path core\Sources\DeckieCore\Key\LearnedKey.swift -Pattern 'public static let pinnedName = "([a-z0-9-]+)"').Matches[0].Groups[1].Value
           $keyFile = Test-Path (Join-Path $root "app\models\$keyName.f16") -PathType Leaf
@@ -305,6 +322,7 @@ jobs:
             if ($said -notmatch 'heading "[^"]+", button "Add music"') { Write-Error "the page did not show the engine's words"; exit 1 }
             if ($said -notmatch 'ready": (1|true)') { Write-Error "the engine did not find ONNX Runtime and the models beside itself"; exit 1 }
             if ($env:KEY_MODEL -eq "required" -and $said -notmatch "key reader: learned") { Write-Error "the engine did not find the learned key reader's file beside itself"; exit 1 }
+            if (-not $said.Contains("build $env:DECKIE_BUILD_MARK")) { Write-Error "the engine did not read the build mark beside itself"; exit 1 }
             if ($said -notmatch "PASSED") { Write-Error "the check did not pass"; exit 1 }
             if ($said -notmatch "at unix ms (\d+)") { Write-Error "no start-up time in the log"; exit 1 }
             $whole = ([double]$Matches[1] - $r.Started) / 1000

@@ -50,6 +50,8 @@ public final class DeskProtocol: @unchecked Sendable {
     /// given to answer it or to open an input (`SoundInputs.answerWithin`; a test gives less).
     public var listSoundInputs: @Sendable () throws -> SoundInputs.Listed = { try SoundInputs.systemList() }
     public var soundWait: Double = SoundInputs.answerWithin
+    /// Which hand-out file this engine came from (`DeskBuildMark`), sent in `hello` as `build`; nil from a checkout.
+    public var buildMark: String?
 
     public init(home: DeskHome, output: @escaping Output, makeRun: @escaping RunMaker,
                 analysisCheck: () throws -> Void = { try Builder.checkEngine() },
@@ -153,7 +155,10 @@ public final class DeskProtocol: @unchecked Sendable {
               "lookup": ["service": "MusicBrainz", "available": lookupClient.available] as [String: Any],
               // The quick start (D46, an addition to protocol 2): the bundled film beside the pages, its length, and
               // whether the first screen offers it and whether it starts by itself (DeskQuickStart).
-              "quickStart": DeskQuickStart.hello(session.home)])
+              "quickStart": DeskQuickStart.hello(session.home),
+              // Which hand-out file this is (an addition to protocol 2, Nov 29, 2026): the page shows it at the foot
+              // of the crate menu, so a tester can say which build they have; null from a checkout.
+              "build": buildMark ?? NSNull()])
         lock.lock(); defer { lock.unlock() }
         sendState(); sendSongs()
     }

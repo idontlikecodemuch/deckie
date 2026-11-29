@@ -72,15 +72,19 @@ app inside it is the notarised part. Testers get `docs/product/mac-first-test.md
 
 **The stages**, each runnable alone and in order (`release-mac.sh sign verify`, and so on):
 
-- *build*: a clean Release build for Apple silicon only (`ARCHS=arm64`; the runtime in `Vendor/` is arm64),
-  `nice -n 19`, two jobs, with 30 GB free on the disk. It makes sure the app ships what the Windows zip ships:
+- *build*: first the build mark (`tools/build-mark.sh`: the day and the commit, "Nov 29, 2026 (a1e8415)"), which
+  refuses a checkout whose tracked files have changes not committed, so the app is exactly that commit; kept in
+  `build/release/build-mark.txt`. Then a clean Release build for Apple silicon only (`ARCHS=arm64`; the runtime in
+  `Vendor/` is arm64), `nice -n 19`, two jobs, with 30 GB free on the disk. It makes sure the app ships what the Windows zip ships:
   the learned key reader's file and its credit list (fetched into `Vendor/models` by `core/Tools/fetch-key-model.sh`
   when missing, checked by their pinned hashes; the stage stops if they cannot be had), and Deckie's own ONNX
   Runtime, the build without Microsoft's usage-reporting client (DEPENDENCIES.md, section 6), fetched into
   `build/release/onnxruntime` from this repository's release, checked by the archive's and the library's pinned
   hashes and by `core/Tools/scan-onnxruntime.sh`, and put in the app in place of whatever library `Vendor/` holds.
   It ends with the app's own `--check-engine`, which must say `key reader: learned`.
-- *sign*: every piece of code in the app, found by looking at each file (today only the ONNX Runtime library; the
+- *sign*: first writes the build mark into the app: Info.plist's `DeckieBuild`, and `Contents/Resources/Credits.html`,
+  which the Mac's own About box shows under the version, in the words of `DeskWords`' `buildMark` ("Test build of
+  ..."). Then every piece of code in the app, found by looking at each file (today only the ONNX Runtime library; the
   Swift packages are linked into the app's program), then the app, with `--options runtime --timestamp` and
   `Desk/Desk.entitlements`. The identity is the keychain's one "Developer ID Application" identity, or
   `DECKIE_SIGN_IDENTITY`; with neither, it stops and says what is missing.
@@ -117,7 +121,8 @@ app inside it is the notarised part. Testers get `docs/product/mac-first-test.md
   taken off), `stapler validate`, and `spctl` accepting it as Notarized Developer ID. Then it puts it in place of the
   app, makes and signs the disk image from it (the package stage), makes the zip (`ditto -c -k --keepParent`), and
   marks a copy of the image as a browser marks a download and says what Gatekeeper makes of it and of the app
-  inside.
+  inside. It ends by printing the build mark and both files' SHA-256, for the row in
+  `docs/product/tester-builds.md`; the Windows zip goes out with it only from the same commit.
 - If Xcode cannot use the account for the upload (not signed in, keychain locked), the stage ends saying so: unlock
   the login keychain and sign in at Xcode > Settings > Accounts.
 
@@ -157,10 +162,12 @@ SUCCEEDED **`); while Apple worked, `-exportNotarizedApp` answered that the arch
 Xcode's account stopped being usable by `xcodebuild` mid-wait though Xcode's window still showed it signed in, which
 is why collecting now staples instead. The stapling path was tried with stand-ins for `xcrun`, `xcodebuild` and
 `spctl` (no ticket yet, a ticket on the third try, the time limit with Xcode processing or without an account, one or
-several uploads), not yet against a real ticket. **Not proven:** Apple's answer, the stapled app and Gatekeeper's
-yes;
-whether a tester's Mac opens a disk image that is signed but not notarised without a warning (only a second Mac can
-show it; the zip is the fallback); the microphone question under the release signature, which needs a person.
+several uploads). **Apple's answer, Nov 26, 2026:** the first upload was notarised; notarise-finish stapled the
+ticket to the app Xcode sent, `stapler validate` passed, and Gatekeeper accepts the app as "Notarized Developer ID"
+(checked again on the hand-out zip's copy, Nov 29, 2026). The disk image and the zip were made from it on Nov 27,
+2026; which commit, and both checksums, are in `docs/product/tester-builds.md`. **Not proven:** whether a tester's
+Mac opens a disk image that is signed but not notarised without a warning (only a second Mac can show it; the zip is
+the fallback); the microphone question under the release signature, which needs a person.
 
 **Bundle id and the crate file's type.** The bundle id is `io.deckie.desk` (until November 2026 it was under an
 earlier prefix). Desk declares the crate file's type as the booth does (`project.yml`, `UTExportedTypeDeclarations`):

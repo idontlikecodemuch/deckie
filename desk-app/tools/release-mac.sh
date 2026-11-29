@@ -4,8 +4,10 @@
 #
 #   desk-app/tools/release-mac.sh [stage ...]
 #
-#   build      a clean Release build for Apple silicon, with the learned key reader and Deckie's own ONNX Runtime
-#   sign       signs every piece of code in the app from the inside out, then the app, with the hardened runtime
+#   build      a clean Release build for Apple silicon, with the learned key reader and Deckie's own ONNX Runtime;
+#              only from a checkout whose tracked files are exactly a commit, which the build mark names
+#   sign       writes the build mark into the app, then signs every piece of code in the app from the inside out,
+#              then the app, with the hardened runtime
 #   verify     checks the signature and prints its flags, its entitlements and Gatekeeper's answer
 #   package    makes "Deckie Desk.dmg" (the app, an Applications alias, Desk's icon on the volume), signs it and
 #              checks it mounts
@@ -129,9 +131,31 @@ by_depth() { awk '{ print gsub("/", "/"), $0 }' | sort -rn | cut -d' ' -f2-; }
 
 # --- build -----------------------------------------------------------------------------------------------------------
 
+# --- the build mark ----------------------------------------------------------------------------------------------------
+
+# Which hand-out file this is (Nov 29, 2026): the day and the commit, "Nov 28, 2026 (d9ccff9)", from
+# tools/build-mark.sh, which the Windows zip takes its mark from too, and which refuses a checkout with changes not
+# committed. The build stage takes it before it builds and keeps it in build-mark.txt; the sign stage writes it into the
+# app before signing it: Info.plist's DeckieBuild, and Credits.html, which macOS's own About box shows under the
+# version, in the words of DeskWords' "buildMark". Never written by hand.
+mark_file="$out/build-mark.txt"
+mark_app() {  # app
+    [ -s "$mark_file" ] || die "no build mark in $mark_file; run the build stage first"
+    local m word; m="$(head -1 "$mark_file")"
+    word="$(tr -d '\r' < "$repo/core/Sources/DeckieDesk/DeskWords.swift" | sed -n 's/^ *"buildMark": "\(.*\)",$/\1/p')"
+    case "$word" in *"{mark}"*) ;; *) die "cannot read the word buildMark from core/Sources/DeckieDesk/DeskWords.swift" ;; esac
+    inside "$1/Contents/Info.plist"
+    plutil -replace DeckieBuild -string "$m" "$1/Contents/Info.plist" || die "could not write the build mark into Info.plist"
+    printf '<p style="font: 11px -apple-system, sans-serif; text-align: center">%s</p>\n' "${word//\{mark\}/$m}" \
+        > "$1/Contents/Resources/Credits.html"
+    say "build mark: $m (Info.plist DeckieBuild, and the About box)"
+}
+
 stage_build() {
     step "build"
     for tool in xcodegen xcodebuild curl shasum; do command -v "$tool" >/dev/null || die "needs $tool"; done
+    local mark; mark="$(bash "$repo/tools/build-mark.sh")" || die "no build mark (above): a hand-out file must be built from a commit exactly"
+    say "build mark: $mark"
     local free; free="$(df -g / | awk 'NR == 2 { print $4 }')"
     [ "${free:-0}" -ge 30 ] || die "only ${free} GB free on the start-up disk; a build here needs at least 30 GB free"
 
@@ -189,7 +213,8 @@ stage_build() {
     [ "$arch" = arm64 ] || die "the app's program is built for \"$arch\", not arm64 alone"
     say "engine check (scratch storage):"
     run_desk "$app" --check-engine
-    say "built: $app ($(du -sh "$app" | cut -f1))"
+    printf '%s\n' "$mark" > "$mark_file"
+    say "built: $app ($(du -sh "$app" | cut -f1)), build mark $mark"
 }
 
 # --- sign ------------------------------------------------------------------------------------------------------------
@@ -210,6 +235,7 @@ stage_sign() {
     say "identity: $identity"
     [ "$timestamp" = 0 ] && say "no secure timestamp (DECKIE_SIGN_TIMESTAMP=0): notarisation will refuse this signature"
     inside "$app"
+    mark_app "$app"
     local main="$app/Contents/MacOS/$app_name" f n=0
     # Loose code first, deepest first: every Mach-O file but the app's own program.
     while IFS= read -r f; do
@@ -253,6 +279,8 @@ stage_verify() {
     if spctl -a -vv "$app" 2>&1; then say "Gatekeeper accepts the app"
     else say "Gatekeeper rejects the app for now; until Apple notarises a Developer ID signature, that is expected"; fi
     say "size: $(du -sh "$app" | cut -f1)"
+    local m; m="$(plutil -extract DeckieBuild raw -o - "$app/Contents/Info.plist" 2>/dev/null)" || die "the app has no build mark; run the sign stage again"
+    say "build mark: $m"
 }
 
 # --- package ---------------------------------------------------------------------------------------------------------
@@ -368,6 +396,10 @@ check_release_app() {  # app, label, [notarised]
         say "  ${f#$a/}: $(printf '%s\n' "$finfo" | flags_of), timestamp $(printf '%s\n' "$finfo" | grep -q '^Timestamp=' && echo yes || echo no), same team: $([ "$(printf '%s\n' "$finfo" | sed -n 's/^TeamIdentifier=//p')" = "$team" ] && echo yes || echo no)"
     done < <(code_files "$a" | by_depth)
     [ "$bad" = 0 ] || die "$label: some code inside is not signed as the app is"
+    local m; m="$(plutil -extract DeckieBuild raw -o - "$a/Contents/Info.plist" 2>/dev/null || true)"
+    [ -n "$m" ] && [ -f "$a/Contents/Resources/Credits.html" ] || die "$label: no build mark (Info.plist DeckieBuild, Credits.html)"
+    [ ! -s "$mark_file" ] || [ "$m" = "$(head -1 "$mark_file")" ] || die "$label: its build mark ($m) is not this build's ($(head -1 "$mark_file"))"
+    say "  build mark: $m"
     check_onnxruntime "$a/Contents/Frameworks/$ORT_LIB" "$label"
     if [ "${3:-}" = notarised ]; then
         xcrun stapler validate "$a" || die "$label: the stapled ticket does not validate"
@@ -537,6 +569,13 @@ stage_notarise_finish() {
     say "zip, the fallback hand-out: $zip ($(du -h "$zip" | cut -f1))"
     downloaded_check
     say "ready to hand out: $dmg ($(du -h "$dmg" | cut -f1)), or $zip"
+    local m; m="$(plutil -extract DeckieBuild raw -o - "$app/Contents/Info.plist")"
+    say "
+For the record in docs/product/tester-builds.md, one row each:
+  build mark  $m
+  $app_name.dmg  SHA-256 $(sha256 "$dmg")
+  $app_name.zip  SHA-256 $(sha256 "$zip")
+Desk for Windows goes out with it only from the same commit: a pc-package zip whose build mark ends (${m##*(}."
 }
 
 # The app Xcode sent, as it keeps it in the archive after the upload: Submissions/<id>/Deckie Desk.app. One upload

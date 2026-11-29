@@ -1,59 +1,117 @@
 # Tester builds: what each hand-out file was made from
 
-Started Nov 29, 2026. One row per file a tester can get, so a tester's report can be tied to the code it came from,
-and so the three programs are not handed out from different states of the code without anyone noticing. Update this
-page every time a hand-out file is replaced. The tester pages are `mac-first-test.md`, `windows-first-test.md` and
-`testflight/tester-notes.md`; how each file is made is in `desk-app/README.md` ("Releasing Desk for Mac"), the
-`pc-package` check, and `testflight/README.md`.
+Started Nov 29, 2026; checked against the files themselves the same day. This page is the one record of every file a
+tester can get: one row per file, so a tester's report can be tied to the code it came from, and so the programs are
+not handed out from different states of the code without anyone noticing. Other pages point here rather than repeat
+it. Update it every time a hand-out file is replaced.
 
-All three programs are built from one shared core (`core/`), so the code itself cannot drift apart. What can drift
-is which commit each hand-out file was built from. The rule from Nov 29, 2026: the two Desk files handed out together
-are built from the same commit; if one is rebuilt for a fix, the other is rebuilt too, or the difference is written
-here with what it means for a tester.
+- What testers are told: `windows-first-test.md` (whose words are the zip's READ ME), `mac-first-test.md` and
+  `testflight/tester-notes.md`.
+- How each file is made: Desk for Mac by `desk-app/tools/release-mac.sh` (`desk-app/README.md`, "Releasing Desk for
+  Mac"); Desk for Windows by the `pc-package` check (`.github/workflows/pc-package.yml`); the iPad app as
+  `testflight/README.md` says.
+
+## The rule, and how it is kept
+
+All three programs are built from one shared core (`core/`), so the code cannot drift apart inside one commit. What
+can drift is which commit each hand-out file was built from. The rule, decided Nov 29, 2026 (D47 in
+`00-decisions.md`): the two Desk files handed out together are built from the same commit; if one is rebuilt for a
+fix, the other is rebuilt too, or the difference is written on this page with what it means for a tester.
+
+Decided the same day (D47):
+
+- **The files in hand below are not handed out.** Both Desk files are rebuilt from one commit, once the build mark is
+  on `main`, before anything goes to a tester; each new file gets its row here.
+- **The Mac link is the zip,** `Deckie Desk.zip`, until a second Mac has opened the disk image.
+- **`mac-first-test.md` goes out with the Mac link,** since the Mac download has no READ ME.
+- **The invitation asks** which computer and which Desk build a tester has.
+- **The build mark is the build's name** during the test period; version numbers stay as they are.
+
+Since Nov 29, 2026, every Desk file built carries a **build mark**: the day it was built and the commit, such as
+"Nov 28, 2026 (d9ccff9)", made by `tools/build-mark.sh`, which refuses a checkout with changes not committed. It is
+set when the file is built, never by hand:
+
+- Desk for Windows: in `app/build-mark.txt`, in the READ ME ("If something goes wrong"), as the last line of the
+  window's More menu ("Test build of ..."), and in the engine's log. The `pc-package` check fails if any of these is
+  missing or names another commit.
+- Desk for Mac: in the app's Info.plist (`DeckieBuild`) and in its About box (Deckie Desk > About Deckie Desk). The
+  release script checks it on the notarised app and ends by printing the mark and both files' SHA-256 for this page.
+
+So two Desk files go out together only when their marks name the same commit (the days may differ). The files in hand
+below were made before the mark existed: for them, the checksum is the only way to tell one from another.
+
+Where a tester finds the mark: on a Mac, Deckie Desk menu > About Deckie Desk (`mac-first-test.md`, "If something
+goes wrong"); on a PC, the READ ME's "If something goes wrong" and the bottom of the window's More menu (⋯); both are
+in `testflight/tester-notes.md`, "Telling us what you found".
 
 ## The files in hand on Nov 29, 2026
 
-None of the Desk files has gone to a tester yet. The iPad build is on TestFlight.
+None of the Desk files has gone to a tester yet, and these two will not (D47): they are kept here as the record of
+what was checked. The iPad build is on TestFlight.
 
 | Program | File | Built from | Made | SHA-256 |
 |---|---|---|---|---|
-| Deckie for iPad | TestFlight, 0.1.0 (4) | the icon branch merged as `8d1cf2c` (the exact commit of the archive was not written down) | Uploaded Nov 25, 2026 | (Apple's copy) |
-| Deckie Desk for Mac | `Deckie Desk.zip` | `3d01b2c` | `release-mac.sh`, notarised Nov 26, 2026 | `1bf551c53f3668e1344ddd521b9519a94607fdbea937501d225604825d95fcb8` |
-| Deckie Desk for Mac | `Deckie Desk.dmg` | `3d01b2c` | the same run; the image is signed, the app inside is notarised | `33f3d095488c8c0e004fa900c4ca29cb6f7ae35c56954a09633194b82e3e2def` |
-| Deckie Desk for Windows | `Deckie-Desk-for-Windows-first-test.zip` | `d9ccff9` | `pc-package` run 46091431464, Nov 28, 2026 | `4e920df7af06e6c725295c90cddf66dd7373151476f8c6adfbf59afe69754e84` |
+| Deckie for iPad | TestFlight, 0.1.0 (4) | the icon merge `8d1cf2c` or the docs commit after it, `00844e5` (the same app code); the archive's commit was not written down | Archived Nov 25, 2026; uploaded Nov 25, 2026 | (Apple's copy) |
+| Deckie Desk for Mac | `Deckie Desk.zip` | very likely `3d01b2c`; not provable from the file (below) | Built Nov 25, 2026; sent to Apple Nov 26, 2026 and notarised; zipped Nov 27, 2026 | `1bf551c53f3668e1344ddd521b9519a94607fdbea937501d225604825d95fcb8` |
+| Deckie Desk for Mac | `Deckie Desk.dmg` | the same app as the zip, byte for byte | Made and signed Nov 27, 2026; the image is signed, the app inside is notarised | `33f3d095488c8c0e004fa900c4ca29cb6f7ae35c56954a09633194b82e3e2def` |
+| Deckie Desk for Windows | `Deckie-Desk-for-Windows-first-test.zip` | `d9ccff9`, proven (below) | `pc-package` run 46091431464, Nov 28, 2026 (UTC); the zip inside the run's artifact | `4e920df7af06e6c725295c90cddf66dd7373151476f8c6adfbf59afe69754e84` |
+
+**How each was tied to its commit.**
+
+- *Desk for Windows, proven.* The run's own log prints the zip's size and SHA-256 (the "Assemble the zip" step,
+  `package-report.md`): 139,252,112 bytes and the checksum above, on commit `d9ccff9`. The run on the branch with the
+  same code, a few hours earlier, made a zip with another checksum. The file itself names no commit. The artifact
+  expires on Dec 28, 2026, and the run's log after GitHub's log retention; this page is then the only record.
+- *Desk for Mac, very likely, not proven.* `release-mac.sh` built the app from the main checkout's working folder,
+  starting 14 seconds after the merge `3d01b2c` was made there (its build log), so any change not yet committed would
+  be in it unseen. Its program holds the words added on Nov 25, 2026 (the drive taken out part-way) and not the one
+  added in `d9ccff9`, which fits `3d01b2c` and nothing later. Its version is 0.1 (1), as every Desk for Mac build so
+  far has been. The app in the zip and the one in the disk image are the same files; Gatekeeper accepts it as
+  "Notarized Developer ID" and its stapled ticket validates (checked Nov 29, 2026 on a copy).
+- *iPad.* Apple holds the build; version 0.1.0, build 4.
 
 ## Where they differ
 
-**Desk for Mac is one merge behind Desk for Windows.** `d9ccff9` adds the naming fix of Nov 27, 2026 (72 lines in
-six files of the core): a Windows drive with no label is named "Drive E"; a new source's name is made safe for its
-songs' paths; a run whose name would still break stops before it reads anything. On a Mac this matters only for a
-folder or drive whose name has a colon as its second character (a folder Finder shows as "A/B"): the Mac file in hand
-would analyse its songs and then refuse them, as the Windows build did for an unlabelled stick. Everything else in
-the two Desk files is the same code.
+**Desk for Mac is one merge behind Desk for Windows.** `d9ccff9` adds the naming fix of Nov 27, 2026 (72 lines in six
+files of the core): a Windows drive with no label is named "Drive E"; every new source's name is made safe for its
+songs' paths (a slash, a backslash, a colon as the second character, an empty name or dots only); a run whose name
+would still break stops before it reads anything. On a Mac this touches only those unusual names: a folder or drive
+named "A:B" (Finder shows it as "A/B"), or a music CD whose title has a slash in it. The one case seen to fail is the
+colon, where the songs are read and then all refused, as the Windows build did with an unlabelled stick; the others
+were not tried on the Mac file. Everything else in the two Desk files is the same code.
 
 **The iPad build is older than both Desk files.** Since it was made, the crate file changed by addition only: two
-new reasons a file was not read (`source_gone`, `folder_gone`), which a reader that does not know them shows as it
-shows any other. A crate file written by either Desk file above has not yet been opened in build 4 by hand.
+new reasons a file was not read (`source_gone`, `folder_gone`) in the crate's import log, which a reader that does
+not know a reason treats as any other. A crate file written by either Desk file above has not yet been opened in
+build 4 by hand.
 
-**Neither Desk file tells a tester which build it is.** Desk for Mac reads 0.1 (1); the Windows folder carries no
-build mark. Until Desk shows its build, the file's checksum in the table above is the only way to tell.
+**Neither Desk file in hand tells a tester which build it is.** Desk for Mac reads 0.1 (1); the Windows folder
+carries no build mark. The files made from now on carry one (above).
 
 ## What was checked, and how
 
 | | Machine checks | By hand |
 |---|---|---|
-| Desk for Mac, `3d01b2c` | All five checks green on `3d01b2c`; signature, hardened runtime, notarisation ticket and Gatekeeper's answer checked by the release script; the image opened as a download on the build Mac | Not yet opened on a second Mac; the window not yet used by a person in this build |
-| Desk for Windows, `d9ccff9` | All five checks green on `d9ccff9` (core on Windows and Linux, the window, the package, the privacy check) | Windows 11 in a virtual machine, Nov 29, 2026: an unlabelled stick is listed as "Drive E" and its whole-drive read puts songs in (17 of 66 in, none refused, when first reported; the run was left to finish) |
-| Desk for Windows, the build before (`3d01b2c`) | All five checks green | Nov 27, 2026, the same machine: one folder of a stick, 8 of 8 in; tags of M4A files read; "Key from" in plain words; a stick taken out mid-read stops the run plainly with the unread songs counted (10 not read, 2 kept); the whole-drive read of an unlabelled stick failed, which `d9ccff9` fixes |
+| Desk for Mac, the file in hand | The five GitHub checks were green on `3d01b2c`, but none of them builds or tests Desk for Mac's window (no check does; roadmap Risk-19): they test the shared core on Windows and Linux, the Windows window, the Windows package and the privacy check. The release script checked the signature, the hardened runtime, the ticket and Gatekeeper's answer, and made the image | Not yet opened on a second Mac; the window not yet used by a person in this build. The Mac hand tests of Nov 25, 2026 were on an earlier build (`00844e5`) |
+| Desk for Windows, the file in hand (`d9ccff9`) | All five checks green on `d9ccff9` | Windows 11 in a virtual machine on Nov 29, 2026, reported in that day's session (not yet in the test notes): an unlabelled stick is listed as "Drive E" and its whole-drive read puts songs in |
+| Desk for Windows, the build before (`3d01b2c`, run 45739106972) | All five checks green | Nov 27, 2026, the same machine: one folder of a stick, 8 of 8 in; tags of M4A files read; "Key from" in plain words; a stick taken out mid-read stops the run plainly with the unread songs counted (10 not read, 2 kept); the whole-drive read of an unlabelled stick failed, which `d9ccff9` fixes |
 
 Not yet tried by hand on any build: two sticks with one name; a labelled stick read whole on Windows; a stick put
-back in after being taken out; a real DJ-program stick (rekordbox, Engine DJ, Serato).
+back in after being taken out; a real DJ-program stick (rekordbox, Engine DJ, Serato); a crate file from either Desk
+opened in iPad build 4.
 
 ## Known small faults in these files
 
-Seen in the hand tests, not fixed in these files:
+Seen in the hand tests of Nov 25, 2026 (a Mac build from before these, `00844e5`) and Nov 27, 2026, and not fixed in
+any commit since:
 
 - When the stick is taken out while one of its folders is being read, the words say the folder was moved or removed,
   not that the drive was taken out.
 - The stopped screen's "songs a minute" counts the songs that were not read.
 - A run stopped after many refusals shows a box of raw check messages.
+- Early in a read, "time left" is far too low (about 2 minutes at 2 songs of 42).
+- Boxes do not close on a click outside them, on the Mac or on Windows (Escape closes the Windows one).
+- Plugging a stick back in does nothing by itself; adding it again reads only the songs not yet read.
+- On the Mac, the text-size button is read out by VoiceOver as "Insert Text", and the line "Your music never leaves
+  this Mac." on the first screen is very low in contrast.
+- On Windows, the "Look up via MusicBrainz" buttons show, and say looking up is not built for this computer yet.

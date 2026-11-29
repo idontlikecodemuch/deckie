@@ -16,14 +16,16 @@
 #
 # What it makes, in <output folder>:
 #   Deckie Desk for Windows (first test)/
-#     READ ME FIRST.txt
-#     Deckie Desk.exe              the starter for the window (core/Tools/windows/launcher.c, built with DECKIE_DESK)
+#     READ ME FIRST.txt            with the build mark in its blank {build}
+#     Deckie Desk.exe             the starter for the window (core/Tools/windows/launcher.c, built with DECKIE_DESK)
 #     Make Crate File.exe          the starter for the program a music folder is dropped on (the same file)
 #     app/deckie-desk.exe          Desk's window (desk-shell), marked as a program that opens no console window
 #     app/deckie-desk-engine.exe   Desk's engine (core/Sources/deckie-desk-engine), marked the same way, so that no
 #                                  console window opens when the window starts it
 #     app/desk-web/                the pages the window shows (desk-web/: every .html, .css and .js), and the quick
 #                                  start's film and poster (desk-web/quick-start/, D46)
+#     app/build-mark.txt           the build mark, "Nov 28, 2026 (d9ccff9)": the day and the commit (tools/build-mark.sh;
+#                                  DECKIE_BUILD_MARK passes one in), which the engine sends the window (DeskBuildMark)
 #     app/deckie-make.exe          the program without a window (core/Sources/deckie-make), a console program
 #     app/deckie-listen.exe        the command-line listening tool (core/Sources/deckie-listen), a console program, for
 #                                  troubleshooting a tester's microphone: its inputs (--inputs), and a crate heard live
@@ -181,8 +183,20 @@ for want in "Deckie Desk.exe: window icon" "Make Crate File.exe: console icon" "
     grep -q -F "$want" "$out/kinds.txt" || die "expected \"$want\" (see above); deckie-desk must be built with -Xlinker <icon folder>/desk.res"
 done
 
-# The words, with Windows line endings so every Notepad shows them as written.
-sed 's/\r$//; s/$/\r/' "$here/READ ME FIRST.txt" > "$root/READ ME FIRST.txt"
+# The build mark (Nov 29, 2026): the day and the commit this zip is built from, "Nov 28, 2026 (d9ccff9)", from
+# tools/build-mark.sh, which refuses a checkout with changes not committed. pc-package.yml takes it right after the
+# checkout and passes it in DECKIE_BUILD_MARK, before the build writes anything. It goes beside the engine, which shows
+# it in the window (DeskBuildMark), and into the READ ME's one blank, {build}; never written by hand.
+mark="${DECKIE_BUILD_MARK:-}"
+[ -n "$mark" ] || mark="$(bash "$repo/tools/build-mark.sh")" || die "no build mark (above); a zip must name the commit it is built from"
+case "$mark" in *[![:print:]]*|*"|"*|*"/"*|*"\\"*|*"&"*) die "the build mark \"$mark\" is not a plain line" ;; esac
+printf '%s\r\n' "$mark" > "$app/build-mark.txt"
+
+# The words, with Windows line endings so every Notepad shows them as written, and the build mark in its blank.
+grep -c -F '{build}' "$here/READ ME FIRST.txt" | grep -qx 1 || die "READ ME FIRST.txt must hold the blank {build} exactly once"
+sed 's/\r$//; s/{build}/'"$mark"'/; s/$/\r/' "$here/READ ME FIRST.txt" > "$root/READ ME FIRST.txt"
+! grep -q -F '{build}' "$root/READ ME FIRST.txt" || die "the READ ME's {build} was not filled"
+echo "package.sh: build mark $mark"
 
 # Licences and acknowledgements (DEPENDENCIES.md, section 3 and the table at its top).
 lic="$app/licences"
@@ -276,6 +290,7 @@ PY
     echo "| | |"
     echo "|---|---|"
     echo "| The zip | \`$(basename "$zip")\`, $(wc -c < "$zip") bytes, SHA-256 \`$(sha256sum "$zip" | cut -d' ' -f1)\` |"
+    echo "| The build mark | $mark (\`app/build-mark.txt\`, the READ ME, and the window's More menu) |"
     echo "| Unzipped | $(cd "$root" && find . -type f | wc -l) files, $(du -sb "$root" | cut -f1) bytes |"
     echo "| The window | \`app/deckie-desk.exe\`, $(wc -c < "$app/deckie-desk.exe") bytes |"
     echo "| The engine | \`app/deckie-desk-engine.exe\`, $(wc -c < "$app/deckie-desk-engine.exe") bytes |"

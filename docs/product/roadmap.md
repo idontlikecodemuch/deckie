@@ -1,10 +1,11 @@
 # Roadmap
 
 The single ordered list of Deckie's work: what exists, what comes next and in what order, and what is waiting on a
-decision. It records work; the reasons live in `00-decisions.md` (D1 to D43) and in the research letters under
+decision. It records work; the reasons live in `00-decisions.md` (D1 to D47) and in the research letters under
 `docs/research/`. Each item points at the decision, letter or branch behind it and does not argue it again.
 
-Last updated: Nov 21, 2026. Publisher: App Hold Media.
+Last updated: Nov 29, 2026 (the first test build's items, Now-1 to Now-14, brought to what is on `main`; the hand-out
+files themselves are recorded in `tester-builds.md`). Publisher: App Hold Media.
 
 ## How to read this
 
@@ -16,7 +17,7 @@ Last updated: Nov 21, 2026. Publisher: App Hold Media.
   (needs the owner's decision first); **idea only**.
 - **Sizes**: **small** (a day or two), **medium** (up to about two weeks), **large** (more).
 - **Ids** (Now-1, Next-1, Design-1, Later-1, Idea-1, Ask-1, Risk-1) are for pointing at an item in a message.
-  They are not decision numbers (D1 to D43) or research letters (A to AG).
+  They are not decision numbers (D1 to D47) or research letters (A to AG).
 - **Words** follow `voice.md` and D21: the *library* is all of a DJ's music, a *crate* is a group of songs from it,
   the *crate file* is the `.deckie` that Deckie Desk writes and the iPad app (Deckie) carries.
 - **Decisions** are written as plain dated statements of what was decided and why; chat messages are never quoted
@@ -80,20 +81,23 @@ suggest the next one with no Desk. Booth already shows "Try the demo crate" when
 - *Why:* without it, nothing past the first screen can be seen, and the review notes have a gap where the sample goes.
 - *Depends on:* choosing songs whose licences allow bundling and playing them (CC0 or CC BY, credits shown); the owner
   on the site rule of D23 (disagreement 8 below).
-- *State:* decided, not started. *Size:* medium.
+- *State:* built, unseen (Nov 24, 2026): seven public-domain (CC0) dance songs in a demo crate inside the iPad app
+  since build 3, and deckie.io/demo/ published and answering (`testflight/README.md`). Not yet tried by a tester.
+  *Size:* medium.
 
 **Now-2. A privacy page at deckie.io/privacy.** The drafted policy published at its own address.
 - *Why:* TestFlight asks for one before outside testing.
 - *Depends on:* the owner's approval of `testflight/privacy-policy.md`.
-- *State:* drafted, not published. *Size:* small.
+- *State:* done: published Nov 24, 2026, and answering (`testflight/README.md`). *Size:* small.
 
 **Now-3. The App Store Connect record.** The app's record under `io.deckie.booth`, the review form's contact details,
 the beta description, what to test and the review notes copied in.
 - *Why:* nothing can be uploaded without it, and the id is permanent once the record exists (D1).
 - *Depends on:* the owner (the account holder); Now-1 and Now-2 for the review notes.
-- *State:* owner's call. *Size:* small.
+- *State:* the explicit App ID and the app record made by hand, Nov 24, 2026 (`testflight/README.md`); still open:
+  the review form's contact details. *Size:* small.
 
-**Now-4. Booth on the real iPad, in this form.** Install 0.1.0 (1) on the test iPad and walk the "what to test" list:
+**Now-4. Booth on the real iPad, in this form.** Install 0.1.0 (4) from TestFlight on the test iPad and walk the "what to test" list:
 the first screen, opening a crate file from Desk for Mac and from Desk for Windows, naming a song from the room,
 picks, memory, launch time, the screen locked during a set.
 - *Why:* the recogniser, the first screen and the single-file crate file have never been seen on an iPad (letter W4,
@@ -103,7 +107,8 @@ picks, memory, launch time, the screen locked during a set.
 
 **Now-5. Upload and beta review.** Archive, upload, answer the review, add testers.
 - *Depends on:* Now-1 to Now-4.
-- *State:* decided, not started. *Size:* small, plus Apple's wait.
+- *State:* build 3 uploaded Nov 24, 2026, and build 4 (the icon) Nov 25, 2026, the build testers get; Beta App Review
+  and adding testers are the owner's call. *Size:* small, plus Apple's wait.
 
 ### Desk to testers as files
 
@@ -113,20 +118,20 @@ on another Mac. Today Desk is signed ad hoc (it opens only on the Mac that built
 - *Why:* without it a DJ cannot open Desk at all (`desk.md`, section 5).
 - *Depends on:* a Developer ID certificate on the App Hold Media team; the models and runtime bundled, not read from
   the developer's checkout (Now-9).
-- *State:* merged to `main` (`desk-app/tools/release-mac.sh`; `desk-app/README.md`, "Releasing Desk for Mac"): it
-  builds, signs with the hardened runtime, verifies and makes the disk image; one entitlement, the microphone. The
-  Developer ID signature is proven, Nov 25, 2026 (Gatekeeper: unnotarised, as expected). The upload for notarisation
-  goes through Xcode's signed-in account (decided Nov 25, 2026; no app-specific password or API key) and worked on
-  Nov 25, 2026; collecting the notarised app staples Apple's ticket to the app Xcode sent and needs no sign-in (on
-  branch `pc/mac-release-staple`, tried with stand-ins, not yet against a real ticket). Xcode notarises the app only, so
-  the disk image is signed, not notarised; the zip of the stapled app is the fallback. Not proven: Apple's answer,
-  Gatekeeper's yes, a second Mac. The tester's page is `mac-first-test.md`. *Size:* medium.
+- *State:* done on the build Mac, unseen on any other (`desk-app/tools/release-mac.sh`; `desk-app/README.md`,
+  "Releasing Desk for Mac"): it builds, signs with the hardened runtime, verifies and makes the disk image; one
+  entitlement, the microphone. The upload for notarisation goes through Xcode's signed-in account (decided Nov 25,
+  2026; no app-specific password or API key); collecting the notarised app staples Apple's ticket to the app Xcode
+  sent and needs no sign-in (merged Nov 25, 2026). Apple notarised the first upload on Nov 26, 2026, and Gatekeeper
+  accepts the app. Xcode notarises the app only, so the disk image is signed, not notarised; the zip of the stapled
+  app is the fallback. Since Nov 29, 2026 each build carries a build mark in its About box (`tester-builds.md`). Not
+  proven: a second Mac, the disk image there. The tester's page is `mac-first-test.md`. *Size:* medium.
 
 **Now-7. An app icon and a credits screen for Desk.** Desk for Mac had no icon set; neither Desk shows the credits that
 Booth now shows (`CreditsView.swift`), which D15 and the licences ask for.
 - *Why:* the credits are a licence duty for the models and libraries shipped (D15, `DEPENDENCIES.md`).
 - *Depends on:* `core/dependencies.json` (the source the screens read, note on D13).
-- *State:* the icon is done on branch `pc/mac-desk-icon` (Nov 25, 2026): Desk for Mac uses the same word-free record
+- *State:* the icon is done (merged Nov 25, 2026): Desk for Mac uses the same word-free record
   as Desk for Windows, in Apple's Mac icon shape, drawn by `desk-app/tools/draw_mac_icon.py`, and the disk image
   carries it as its volume icon (`desk-app/README.md`, "The icon"). The credits screen is not started. *Size:* small.
 
@@ -151,24 +156,38 @@ lab folder path sits in `DeckieLab`, which Desk links.
 by the page's own boxes; a heading repeated a name ("Adding Stick 1 to Stick 1"); a music CD's file is let go before
 sending; and the Windows compiler toolset pinned in CI so builds keep working.
 - *Why:* each is something a tester meets on the first run.
-- *State:* on branch `pc/win-export`. *Size:* small.
+- *State:* built, unseen by a person on a real PC (merged as `734c609`, Nov 19, 2026). *Size:* small.
 
 **Now-11. The privacy line for Desk's lookup.** Desk for Mac already has "Look up songs via MusicBrainz". D36 says the
 public privacy line is reworded before the lookup reaches anyone outside; the tester notes must say what a lookup
 sends.
 - *Why:* it is the first thing in Deckie that uses the network, and the promise must stay true.
 - *Depends on:* the owner's approval of the words.
-- *State:* decided, not started. *Size:* small.
+- *State:* the tester notes say what a lookup sends (drafted Nov 29, 2026, `testflight/tester-notes.md`, "Your
+  privacy"); the public privacy line is not reworded yet. *Size:* small.
 
-**Now-12. A lasting place for the downloads.** The Windows zip exists only as a CI artifact, which expires (the current
-one on Dec 14, 2026). The Mac download has no home yet.
+**Now-12. A lasting place for the downloads.** The Windows zip exists only as a CI artifact, which expires 30 days
+after its run (the one in hand on Dec 28, 2026). The Mac download has no home yet. Until there is one, the files go to
+testers from a shared drive, recorded in `tester-builds.md`.
 - *Why:* a tester's link must still work next month.
 - *Depends on:* Now-6.
 - *State:* owner's call (where: a GitHub release, the site, or another host). *Size:* small.
 
-**Now-13. Tester pages for Desk.** `windows-first-test.md` is the Windows page; a Mac page is needed, and both updated
-for the log and the lookup (`pc/lookup-transports` rewrites the Windows one).
-- *State:* Windows drafted; Mac drafted on branch `pc/mac-release` (`mac-first-test.md`, Nov 25, 2026). *Size:* small.
+**Now-13. Tester pages for Desk.** The Windows zip's READ ME (`core/Tools/windows/READ ME FIRST.txt`, the one source
+since Nov 29, 2026; `windows-first-test.md` keeps only what the person handing it out needs), `mac-first-test.md`,
+and `testflight/tester-notes.md`; which build each file is, in `tester-builds.md`.
+- *State:* all three drafted and checked against the files in hand, Nov 29, 2026. The Mac download carries no READ
+  ME, so its page goes out with the Mac link (decided Nov 29, 2026, D47). *Size:* small.
+
+**Now-14. Every hand-out file says which build it is.** The day and the commit ("Nov 28, 2026 (d9ccff9)") set when the
+file is built, by `tools/build-mark.sh`: in the Windows zip's READ ME and More menu, in the Mac's About box; the two
+Desk files go out together only from one commit (`tester-builds.md`).
+- *Why:* the Desk files were rebuilt several times for fixes, at different commits; a tester's report must name the
+  code it came from.
+- *State:* decided (D47, Nov 29, 2026); built, unseen (branch `pc/tester-builds-tighten`): the Windows side is
+  checked by the package check; the Mac side waits for the next release run. The files in hand carry no mark and are
+  not handed out: both Desks are rebuilt from one commit once this is on `main`. The Mac link is
+  the zip until a second Mac has opened the disk image. *Size:* small.
 
 ---
 
@@ -185,8 +204,8 @@ plus the audit's wording: "Total playing time", key as "9A E minor", whole tempo
 **Next-2. The quick start.** A silent, captioned film of about 52 seconds, started by the DJ, never on its own, plus three
 lines on the screens (Stop keeps what was read; how the crate file gets to the iPad; "then open it in Deckie on the iPad").
 - *Why:* a first-time DJ learns the whole flow in under a minute.
-- *State:* on branch `pc/quick-start` (first cut, not wired in); owner's call. *Size:* small to medium.
-  *Behind:* letter AG.
+- *State:* done in both Desks (D46, merged Nov 21, 2026): the film bundled, offered on the first screen and in the
+  Help or More menu. *Size:* small to medium. *Behind:* letter AG.
 
 **Next-3. The dictionary inside Desk.** The public dictionary's words bundled into Desk from the shared word list
 (`docs/vocabulary/terms.json`), so a new DJ can look up a word without leaving the app.
@@ -220,7 +239,9 @@ engine is built and matches the reference tool exactly; it is in no window.
 
 **Next-8. The lookup on Windows and Linux.** MusicBrainz lookups through Windows' and Linux's own networking, a log a
 DJ can send back, and a report-only check on Windows for Arm.
-- *State:* on branch `pc/lookup-transports`, ready to merge; a real request from a real PC never made. *Size:* small.
+- *State:* not on `main`: the work was on `pc/lookup-transports` in the earlier repository, which is not in this
+  one (D45); today a PC says looking up is not built for it yet. A real request from a real PC never made.
+  *Size:* small.
 
 **Next-9. Real discs and sticks.** Read real burned CDs, music CDs and USB sticks on a Mac and a Windows PC: order of
 songs as the player shows it, names, CD-Text, the time it takes.
@@ -228,7 +249,8 @@ songs as the player shows it, names, CD-Text, the time it takes.
 - *Depends on:* a drive and real discs.
 - *State:* decided, not started. *Size:* medium. Nov 27, 2026: a stick with no label, read whole in Desk for Windows,
   had every song refused after it was analysed (the stick was named "E:"); it is named "Drive E" now, and a run stops
-  before reading anything when a source's name would break its songs' paths (branch `pc/drive-letter-name`).
+  before reading anything when a source's name would break its songs' paths (merged as `d9ccff9`; in the Windows
+  file in hand, not in the Mac one, `tester-builds.md`).
 
 **Next-10. Desk for Windows signed.** The letter recommends the Microsoft Store for the first testers (free, no warning)
 and Azure Artifact Signing started in parallel (identity checks take days to weeks).
@@ -335,7 +357,7 @@ could reuse Booth (see Next-6); for Windows Booth is a rebuild, not a port.
 - *State:* under way, in the steps of `docs/research/booth-in-desk.md` (on `research/booth-in-desk`). Step 1 (Desk
   listens, Nov 21) and step 2 (Nov 21, D42: the switching rule, the picks and their words moved into the shared core,
   the iPad app running them unchanged, Desk showing the iPad's song and the picks as a plain first look) are done.
-  Step 3, the designed Booth screen in Desk (Mac and pages, D44), is built on branch `pc/booth-in-desk-3` (Nov 21):
+  Step 3, the designed Booth screen in Desk (Mac and pages, D44), is built and merged (Nov 21, in `6b9e2a5`):
   the window takes Booth's own ground while it shows, the song playing big with its place along its wave, the picks
   as rows with the iPad's Shuffle dial working live and its More, the listening controls at the foot. **Waiting on
   the owner's look**, his choice of the ground made (violet; D44). Pictured on the pages only; the
@@ -366,7 +388,8 @@ these.
 been judged on a real night; then Apple's go.
 - *Depends on:* a real night with Booth (Now-4, Next-16). *State:* decided (note on D35). *Size:* small.
 
-**Later-8. More file types and machines.** Ogg, Opus and WMA; music CDs on Windows and Linux; a native build for Windows
+**Later-8. More file types and machines.** Ogg, Opus and WMA; music CDs on Windows and Linux on a real drive (the
+core has read them on all three systems since Nov 13, 2026, tried only with a stand-in drive there); a native build for Windows
 on Arm (today it runs emulated, about nine times slower); a Linux package; Intel Macs, or say plainly they are not
 supported.
 - *State:* not started; Linux packaging and Intel are owner's calls. *Size:* medium each. *Behind:* letters Y, Z,
@@ -422,6 +445,7 @@ Open decisions gathered from every document and branch. Each gives the options a
 | Ask-19 | Lookup terms for a paid app | MusicBrainz commercial plan (from about $100 a month once public); Discogs (terms unread) | Before any paid release | letters AA, B |
 | Ask-20 | The demo and the site rule | A demo page with freely licensed, credited songs; D23's "never a real song or artist" | None written | Now-1, D23 |
 | Ask-21 | The TestFlight paperwork | Approve the five drafts in `testflight/` as written, or change them | None written | `testflight/README.md` |
+| Ask-22 | Which Desk files go to the first testers | **Decided Nov 29 (D47):** both rebuilt from one commit with the build mark; the Mac link is the zip; the Mac page goes with it; the build mark is the build's name, versions unchanged | (decided) | D47, `tester-builds.md`, Now-14 |
 
 ---
 
@@ -435,8 +459,8 @@ Open decisions gathered from every document and branch. Each gives the options a
 - **Risk-2.** No loud room has been tested. In simulated crowd noise about half the songs are named by 5 seconds
   (letter W5).
 - **Risk-3.** Desk for Windows has never run on a real PC: SmartScreen, antivirus, Windows 10, an account without
-  administrator rights, OneDrive and network drives (letter Y, `windows-first-test.md`). Windows on Arm only
-  emulated.
+  administrator rights, OneDrive and network drives (letter Y, `windows-first-test.md`). It has been used by hand
+  only in Windows 11 in a virtual machine on a Mac (Nov 19 to Nov 29, 2026), running the x64 build emulated.
 - **Risk-4.** No crate file made on Windows has been opened on a real iPad; no real disc has been read by Desk.
 - **Risk-5.** No DJ outside the project has used either app. The run screen's motion, the layouts and the quick start
   are unseen by any DJ.
@@ -510,12 +534,13 @@ Listed, not settled. Each needs a fix to the document, the code, or a decision.
 12. **Training data.** D15 lets weights ship whatever their training sets' terms, with disclosure; the key work
     follows a stricter rule (no non-commercial or share-alike data in our own weights). Whether the difference is
     intended is Ask-7.
-13. **Fingerprints from Windows.** `what-to-test-build-1.md` and `windows-first-test.md` say a crate file made on a
-    PC carries no fingerprint; the shared engine now writes one on every computer (`Analysis.swift`, D35). Unproven
-    on a real PC.
+13. ~~**Fingerprints from Windows.** `what-to-test-build-1.md` and `windows-first-test.md` say a crate file made on a
+    PC carries no fingerprint.~~ Settled Nov 29, 2026: the READ ME, `windows-first-test.md` and the tester notes say
+    the fingerprint is written but untried on an iPad; `what-to-test-build-1.md` is kept as it was sent.
 14. **The lookup's sending method.** "Look up by sound" needs to post; `main` can post only on the Mac, and
     `pc/lookup-transports`' Windows and Linux method cannot post yet.
-15. **`windows-first-test.md` on `main`** says nothing is looked up; `pc/lookup-transports` rewrites it.
+15. ~~**`windows-first-test.md` on `main`** says nothing is looked up.~~ Settled Nov 29, 2026: true of `main`; the
+    READ ME now also says what the lookup buttons do on a PC.
 16. **Letter AE** describes a Desk with no Stop; Stop and three ways to add music are built since.
 17. **Letter ids.** `q-vocal-uses.md` titles itself "Research O"; the recognition check-in's header names an old
     branch.

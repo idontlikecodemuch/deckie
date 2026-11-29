@@ -386,7 +386,7 @@ struct RunLog {
         let info = ProcessInfo.processInfo
         let f = ISO8601DateFormatter()
         lines = [
-            "Deckie for PC, first test: log of one run",
+            PCWords.title + ": log of one run",
             "What is in this file: the program's version, this computer's type, counts, timings, and the files that could",
             "not be added with the reason for each. No song audio. File names only for files that could not be added or",
             "have a damaged spot or an uncertain start.",

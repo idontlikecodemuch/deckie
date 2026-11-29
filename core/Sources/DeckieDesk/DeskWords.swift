@@ -249,6 +249,11 @@ public enum DeskWords {
         "quickStartWatch": "Watch the quick\u{00A0}start (1\u{00A0}minute)",
         "quickStartPlay": "Play the quick start",
         "quickStartMenu": "Watch the quick start",
+        // new (Nov 29, 2026): which hand-out file this Desk is, the day it was built and its code in brackets
+        // ("Nov 28, 2026 (d9ccff9)", `DeskBuildMark`), so a tester can say which one they have. Windows and Linux:
+        // the last line of the ⋯ menu. Mac: the About box, written there by desk-app/tools/release-mac.sh, which
+        // reads this line, so keep it on one line of its own.
+        "buildMark": "Test build of {mark}",
         "quickStartTitle": "Quick start",
         "quickStartClose": "Close",
         "quickStartHide": "Hide",
