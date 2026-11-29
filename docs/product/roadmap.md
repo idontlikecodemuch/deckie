@@ -1,7 +1,7 @@
 # Roadmap
 
 The single ordered list of Deckie's work: what exists, what comes next and in what order, and what is waiting on a
-decision. It records work; the reasons live in `00-decisions.md` (D1 to D43) and in the research letters under
+decision. It records work; the reasons live in `00-decisions.md` (D1 to D47) and in the research letters under
 `docs/research/`. Each item points at the decision, letter or branch behind it and does not argue it again.
 
 Last updated: Nov 29, 2026 (the first test build's items, Now-1 to Now-14, brought to what is on `main`; the hand-out
@@ -17,7 +17,7 @@ files themselves are recorded in `tester-builds.md`). Publisher: App Hold Media.
   (needs the owner's decision first); **idea only**.
 - **Sizes**: **small** (a day or two), **medium** (up to about two weeks), **large** (more).
 - **Ids** (Now-1, Next-1, Design-1, Later-1, Idea-1, Ask-1, Risk-1) are for pointing at an item in a message.
-  They are not decision numbers (D1 to D43) or research letters (A to AG).
+  They are not decision numbers (D1 to D47) or research letters (A to AG).
 - **Words** follow `voice.md` and D21: the *library* is all of a DJ's music, a *crate* is a group of songs from it,
   the *crate file* is the `.deckie` that Deckie Desk writes and the iPad app (Deckie) carries.
 - **Decisions** are written as plain dated statements of what was decided and why; chat messages are never quoted
@@ -177,15 +177,17 @@ testers from a shared drive, recorded in `tester-builds.md`.
 since Nov 29, 2026; `windows-first-test.md` keeps only what the person handing it out needs), `mac-first-test.md`,
 and `testflight/tester-notes.md`; which build each file is, in `tester-builds.md`.
 - *State:* all three drafted and checked against the files in hand, Nov 29, 2026. The Mac download carries no READ
-  ME, so its page reaches a tester only if it is sent with the link (owner's call). *Size:* small.
+  ME, so its page goes out with the Mac link (decided Nov 29, 2026, D47). *Size:* small.
 
 **Now-14. Every hand-out file says which build it is.** The day and the commit ("Nov 28, 2026 (d9ccff9)") set when the
 file is built, by `tools/build-mark.sh`: in the Windows zip's READ ME and More menu, in the Mac's About box; the two
 Desk files go out together only from one commit (`tester-builds.md`).
 - *Why:* the Desk files were rebuilt several times for fixes, at different commits; a tester's report must name the
   code it came from.
-- *State:* built, unseen (Nov 29, 2026, branch `pc/tester-builds-tighten`): the Windows side is checked by the
-  package check; the Mac side waits for the next release run. The files in hand carry no mark. *Size:* small.
+- *State:* decided (D47, Nov 29, 2026); built, unseen (branch `pc/tester-builds-tighten`): the Windows side is
+  checked by the package check; the Mac side waits for the next release run. The files in hand carry no mark and are
+  not handed out: both Desks are rebuilt from one commit once this is on `main` (the owner runs it). The Mac link is
+  the zip until a second Mac has opened the disk image. *Size:* small.
 
 ---
 
@@ -443,7 +445,7 @@ Open decisions gathered from every document and branch. Each gives the options a
 | Ask-19 | Lookup terms for a paid app | MusicBrainz commercial plan (from about $100 a month once public); Discogs (terms unread) | Before any paid release | letters AA, B |
 | Ask-20 | The demo and the site rule | A demo page with freely licensed, credited songs; D23's "never a real song or artist" | None written | Now-1, D23 |
 | Ask-21 | The TestFlight paperwork | Approve the five drafts in `testflight/` as written, or change them | None written | `testflight/README.md` |
-| Ask-22 | Which Desk files go to the first testers | Rebuild both from one commit, each with its build mark; hand out the files in hand (Mac one merge behind Windows, no marks), with the difference written | Rebuild both | `tester-builds.md`, Now-14 |
+| Ask-22 | Which Desk files go to the first testers | **Decided Nov 29 (D47):** both rebuilt from one commit with the build mark; the Mac link is the zip; the Mac page goes with it; the build mark is the build's name, versions unchanged | (decided) | D47, `tester-builds.md`, Now-14 |
 
 ---
 

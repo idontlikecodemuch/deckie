@@ -843,6 +843,26 @@ opening video. Built on the branch `pc/quick-start-2`.
   the iPad beside the decks."; and on the Mac's finished screen, which has no "To get it to your iPad" box, how Send to
   iPad gets it there.
 
+### D47. The two Desk hand-out files come from one commit, and each says which (Nov 29)
+Decided by the owner on Nov 29, 2026, after a check of the files in hand found Desk for Mac one merge behind Desk for
+Windows, and neither file able to say which commit it came from (`docs/product/tester-builds.md`).
+
+- **One commit.** Desk for Mac and Desk for Windows go out to testers together only when both are built from the same
+  commit. If one is rebuilt for a fix, the other is rebuilt too, or the difference is written in `tester-builds.md`
+  with what it means for a tester. The files in hand on Nov 29, 2026 are not handed out: both are rebuilt from one
+  commit, once the build mark is on `main`, before anything goes to a tester. The owner runs that rebuild.
+- **The build mark is the build's name** during the test period: the day it was built and the commit, such as
+  "Nov 28, 2026 (d9ccff9)", set when the file is built (`tools/build-mark.sh`), never by hand. The Windows zip shows it
+  in its READ ME and its More menu, Desk for Mac in its About box. Version numbers stay as they are (Desk for Mac 0.1
+  (1), the iPad app 0.1.0 with its build number).
+- **The Mac link is the zip,** `Deckie Desk.zip`, until a second Mac has opened the disk image; the disk image is
+  signed, and only the app inside it is notarised.
+- **The Mac tester page goes out with the Mac link,** since the Mac download carries no READ ME
+  (`docs/product/mac-first-test.md`).
+- **The invitation asks testers** which computer and which Desk build they have.
+- **Make Crate File says its own name.** The program a music folder is dropped on greeted testers as "Deckie for PC,
+  first test", a name nothing else uses; it now says "Make Crate File", as the READ ME and the folder call it.
+
 ### Note on D22 (Nov 21): the iPad app is now called Deckie
 D22 named the iPad app "Deckie Booth". Since D43 it is called just "Deckie"; Desk's listening mode is "Booth".
 

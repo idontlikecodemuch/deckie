@@ -14,9 +14,18 @@ it. Update it every time a hand-out file is replaced.
 ## The rule, and how it is kept
 
 All three programs are built from one shared core (`core/`), so the code cannot drift apart inside one commit. What
-can drift is which commit each hand-out file was built from. The rule, Nov 29, 2026: the two Desk files handed out
-together are built from the same commit; if one is rebuilt for a fix, the other is rebuilt too, or the difference is
-written on this page with what it means for a tester.
+can drift is which commit each hand-out file was built from. The rule, decided Nov 29, 2026 (D47 in
+`00-decisions.md`): the two Desk files handed out together are built from the same commit; if one is rebuilt for a
+fix, the other is rebuilt too, or the difference is written on this page with what it means for a tester.
+
+Decided the same day (D47):
+
+- **The files in hand below are not handed out.** Both Desk files are rebuilt from one commit, once the build mark is
+  on `main`, before anything goes to a tester; each new file gets its row here.
+- **The Mac link is the zip,** `Deckie Desk.zip`, until a second Mac has opened the disk image.
+- **`mac-first-test.md` goes out with the Mac link,** since the Mac download has no READ ME.
+- **The invitation asks** which computer and which Desk build a tester has.
+- **The build mark is the build's name** during the test period; version numbers stay as they are.
 
 Since Nov 29, 2026, every Desk file built carries a **build mark**: the day it was built and the commit, such as
 "Nov 28, 2026 (d9ccff9)", made by `tools/build-mark.sh`, which refuses a checkout with changes not committed. It is
@@ -31,9 +40,14 @@ set when the file is built, never by hand:
 So two Desk files go out together only when their marks name the same commit (the days may differ). The files in hand
 below were made before the mark existed: for them, the checksum is the only way to tell one from another.
 
+Where a tester finds the mark: on a Mac, Deckie Desk menu > About Deckie Desk (`mac-first-test.md`, "If something
+goes wrong"); on a PC, the READ ME's "If something goes wrong" and the bottom of the window's More menu (⋯); both are
+in `testflight/tester-notes.md`, "Telling us what you found".
+
 ## The files in hand on Nov 29, 2026
 
-None of the Desk files has gone to a tester yet. The iPad build is on TestFlight.
+None of the Desk files has gone to a tester yet, and these two will not (D47): they are kept here as the record of
+what was checked. The iPad build is on TestFlight.
 
 | Program | File | Built from | Made | SHA-256 |
 |---|---|---|---|---|

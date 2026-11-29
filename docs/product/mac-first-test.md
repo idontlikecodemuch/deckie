@@ -1,8 +1,8 @@
 # Deckie Desk for Mac, first test
 
 Nov 25, 2026; brought up to date Nov 29, 2026. What a tester of Deckie Desk for Mac is told, written to
-`docs/product/voice.md`. The Mac download carries no READ ME, so this page reaches a tester only if it is sent with
-the link. Most of what the Windows zip's READ ME (`core/Tools/windows/READ ME FIRST.txt`) says about adding music,
+`docs/product/voice.md`. The Mac download carries no READ ME, so this page goes out with the Mac link (decided Nov 29,
+2026, D47). Most of what the Windows zip's READ ME (`core/Tools/windows/READ ME FIRST.txt`) says about adding music,
 the crate file and the iPad is true here too. How the disk image is made is in `desk-app/README.md`, "Releasing Desk
 for Mac"; which file is which build is in `tester-builds.md`.
 
@@ -17,8 +17,8 @@ Desk** is the program that makes it.
 
 ## How to start it
 
-1. Open `Deckie Desk.dmg`. A window shows Deckie Desk and your Applications folder.
-2. Drag Deckie Desk onto Applications.
+1. Double-click `Deckie Desk.zip`. Deckie Desk appears beside it (your Mac may put it in Downloads).
+2. Drag Deckie Desk into your Applications folder (in a Finder window, Go > Applications).
 3. Open Deckie Desk from Applications. The first time, the Mac says it was downloaded from the internet and asks if
    you want to open it. Click Open.
 
@@ -57,8 +57,9 @@ damaged", say that word for word: it is the most useful thing this test can tell
   only; the notarised app is then collected by stapling, with no sign-in needed. The disk image is signed with
   Developer ID but not itself notarised; the app inside it is the notarised part. On the build Mac, Gatekeeper
   rejects a copy of such an image marked as downloaded ("Unnotarized Developer ID"). Whether a tester's Mac then
-  warns before opening the image is not known until it is tried on a second Mac. Until then `Deckie Desk.zip` is the
-  safer hand-out: double-click it, then drag Deckie Desk to Applications.
+  warns before opening the image is not known until it is tried on a second Mac. So the Mac link given to testers is
+  `Deckie Desk.zip` until a second Mac has opened the disk image (decided Nov 29, 2026, D47): double-click it, then
+  drag Deckie Desk to Applications.
 - Proven: on the build Mac, Nov 25, 2026, the Developer ID signature with the hardened runtime and its one
   entitlement, the app reading songs end to end under the hardened runtime (with a trial signature), the disk image
   mounting with the app inside verifying, and Xcode's Developer ID re-sign keeping the runtime and the entitlement;
