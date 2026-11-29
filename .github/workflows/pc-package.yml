@@ -25,6 +25,7 @@ on:
       - desk-shell/**
       - desk-web/**
       - deck-app/tools/icon-base1024.png
+      - tools/build-mark.sh
       - .github/workflows/pc-package.yml
   workflow_dispatch:
 
