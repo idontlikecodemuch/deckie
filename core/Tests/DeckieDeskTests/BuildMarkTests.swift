@@ -63,4 +63,27 @@ import Testing
         #expect(readMe.components(separatedBy: "{build}").count == 2, "READ ME FIRST.txt holds {build} exactly once")
         #expect(Self.read("core/Tools/windows/package.sh").contains("{build}"))
     }
+
+    /// The download names (D48, Nov 30, 2026): DeckieDesk_Mac_<commit> and DeckieDesk_Windows_<commit>, the commit
+    /// taken from the build mark inside; the Windows zip holds the folder "Deckie Desk for Windows". Every script that
+    /// names them says the same, and none keeps the names from before.
+    @Test func theDownloadsAreNamedOneWayEverywhere() {
+        let package = Self.read("core/Tools/windows/package.sh"), workflow = Self.read(".github/workflows/pc-package.yml")
+        let tryDesk = Self.read("core/Tools/windows/try-desk.ps1"), mac = Self.read("desk-app/tools/release-mac.sh")
+        let readMe = Self.read("core/Tools/windows/READ ME FIRST.txt")
+        for text in [package, workflow, tryDesk, mac, readMe] { #expect(!text.isEmpty) }
+        let folder = "Deckie Desk for Windows"
+        #expect(package.contains("name=\"\(folder)\""))
+        #expect(tryDesk.contains("A DJ's PC\\\(folder)\""))
+        #expect(workflow.contains("A DJ's PC\\\(folder)\\"))
+        #expect(readMe.split(whereSeparator: \.isNewline).first.map(String.init) == folder)
+        #expect(package.contains("zip=\"$out/DeckieDesk_Windows_$commit.zip\""))
+        #expect(workflow.contains("DeckieDesk_Windows_${{ env.DECKIE_BUILD_COMMIT }}.zip"))
+        #expect(mac.contains("printf 'DeckieDesk_Mac_%s'"))
+        for text in [package, workflow, tryDesk, mac] {
+            for old in ["(first test)\"", "first-test.zip\"", "first-test.zip\")", "$app_name.dmg\"", "$app_name.zip\""] {
+                #expect(!text.contains(old), "an old name is still used: \(old)")
+            }
+        }
+    }
 }

@@ -1,11 +1,11 @@
 # Roadmap
 
 The single ordered list of Deckie's work: what exists, what comes next and in what order, and what is waiting on a
-decision. It records work; the reasons live in `00-decisions.md` (D1 to D47) and in the research letters under
+decision. It records work; the reasons live in `00-decisions.md` (D1 to D48) and in the research letters under
 `docs/research/`. Each item points at the decision, letter or branch behind it and does not argue it again.
 
-Last updated: Nov 29, 2026 (the first test build's items, Now-1 to Now-14, brought to what is on `main`; the hand-out
-files themselves are recorded in `tester-builds.md`). Publisher: App Hold Media.
+Last updated: Nov 30, 2026 (the first test build's items, Now-1 to Now-14, brought to what is on `main`; the hand-out
+files themselves are recorded in `tester-builds.md`; their names, D48). Publisher: App Hold Media.
 
 ## How to read this
 
@@ -17,7 +17,7 @@ files themselves are recorded in `tester-builds.md`). Publisher: App Hold Media.
   (needs the owner's decision first); **idea only**.
 - **Sizes**: **small** (a day or two), **medium** (up to about two weeks), **large** (more).
 - **Ids** (Now-1, Next-1, Design-1, Later-1, Idea-1, Ask-1, Risk-1) are for pointing at an item in a message.
-  They are not decision numbers (D1 to D47) or research letters (A to AG).
+  They are not decision numbers (D1 to D48) or research letters (A to AG).
 - **Words** follow `voice.md` and D21: the *library* is all of a DJ's music, a *crate* is a group of songs from it,
   the *crate file* is the `.deckie` that Deckie Desk writes and the iPad app (Deckie) carries.
 - **Decisions** are written as plain dated statements of what was decided and why; chat messages are never quoted
@@ -187,7 +187,10 @@ Desk files go out together only from one commit (`tester-builds.md`).
 - *State:* decided (D47, Nov 29, 2026); built, unseen. On `main` since `b77ea45`; both Desks were rebuilt from that
   commit on Nov 29 and 30, 2026 and carry the mark "Nov 29, 2026 (b77ea45)" (`tester-builds.md`). The Windows side is
   checked by the package check, the Mac side by the release script; neither line has been seen on screen by a person.
-  The Mac link is the zip until a second Mac has opened the disk image. *Size:* small.
+  The Mac link is the zip until a second Mac has opened the disk image. Since Nov 30, 2026 (D48) the files are named
+  by the mark's commit, `DeckieDesk_Mac_<commit>.zip` (and `.dmg`) and `DeckieDesk_Windows_<commit>.zip`, whose
+  folder is "Deckie Desk for Windows"; the release script and the package check fail if a name and its mark disagree
+  (on branch `pc/build-number-names`). The two files from `b77ea45` are renamed by hand. *Size:* small.
 
 ---
 

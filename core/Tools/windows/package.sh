@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# package.sh: assemble the Windows zip a DJ downloads, "Deckie Desk for Windows (first test)".
+# package.sh: assemble the Windows zip a DJ downloads, DeckieDesk_Windows_<commit>.zip, holding the folder "Deckie
+# Desk for Windows" (D48: the download is named by its build mark's commit; until Nov 30, 2026 the folder's name
+# ended in the words first test, and the zip was named for them too).
 #
 #   bash core/Tools/windows/package.sh <output folder>
 #
@@ -15,7 +17,7 @@
 # with the clang that comes with Swift.
 #
 # What it makes, in <output folder>:
-#   Deckie Desk for Windows (first test)/
+#   Deckie Desk for Windows/
 #     READ ME FIRST.txt            with the build mark in its blank {build}
 #     Deckie Desk.exe             the starter for the window (core/Tools/windows/launcher.c, built with DECKIE_DESK)
 #     Make Crate File.exe          the starter for the program a music folder is dropped on (the same file)
@@ -37,7 +39,7 @@
 #                                  and the models' training sets), the licence files themselves, FILES.txt (every file
 #                                  here with its size and SHA-256, and what is expected from Windows), and with the
 #                                  key reader's file its credit list, deckie-key-<version>-credits.tsv
-#   Deckie-Desk-for-Windows-first-test.zip   the folder, zipped
+#   DeckieDesk_Windows_<commit>.zip   the folder, zipped; <commit> is the build mark's, taken from the mark itself
 #   package-report.md              sizes, the library list and what Windows must provide, for the workflow's summary
 #
 # The engine finds onnxruntime.dll and models/ beside itself (OnnxRuntime.programFolder), as deckie-make does; the
@@ -69,7 +71,7 @@ core="$(cd "$here/../.." && pwd)"
 repo="$(cd "$core/.." && pwd)"
 mkdir -p "$1"
 out="$(cd "$1" && pwd)"
-name="Deckie Desk for Windows (first test)"
+name="Deckie Desk for Windows"
 root="$out/$name"
 app="$root/app"
 py="$(command -v python || command -v python3)" || die "needs Python"
@@ -190,6 +192,9 @@ done
 mark="${DECKIE_BUILD_MARK:-}"
 [ -n "$mark" ] || mark="$(bash "$repo/tools/build-mark.sh")" || die "no build mark (above); a zip must name the commit it is built from"
 case "$mark" in *[![:print:]]*|*"|"*|*"/"*|*"\\"*|*"&"*) die "the build mark \"$mark\" is not a plain line" ;; esac
+# The commit in the mark's brackets names the zip (D48), so the file's name and the mark inside it cannot disagree.
+commit="${mark##*(}"; commit="${commit%)}"
+[[ "$commit" =~ ^[0-9a-f]{7}$ ]] || die "the build mark \"$mark\" does not end with a commit in brackets"
 printf '%s\r\n' "$mark" > "$app/build-mark.txt"
 
 # The words, with Windows line endings so every Notepad shows them as written, and the build mark in its blank.
@@ -274,7 +279,7 @@ PY
 } > "$lic/FILES.txt"
 
 # The zip (compressed, for the download; nothing to do with the crate file's own uncompressed form).
-zip="$out/Deckie-Desk-for-Windows-first-test.zip"
+zip="$out/DeckieDesk_Windows_$commit.zip"
 rm -f "$zip"
 "$py" - "$out" "$name" "$zip" <<'PY'
 import os, sys, zipfile

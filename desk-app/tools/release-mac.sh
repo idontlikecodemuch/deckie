@@ -9,7 +9,7 @@
 #   sign       writes the build mark into the app, then signs every piece of code in the app from the inside out,
 #              then the app, with the hardened runtime
 #   verify     checks the signature and prints its flags, its entitlements and Gatekeeper's answer
-#   package    makes "Deckie Desk.dmg" (the app, an Applications alias, Desk's icon on the volume), signs it and
+#   package    makes DeckieDesk_Mac_<commit>.dmg (the app, an Applications alias, Desk's icon on the volume), signs it and
 #              checks it mounts
 #   notarise   sends the app to Apple's notary service through the account signed in to Xcode, then does what
 #              notarise-finish does; never part of a run without stage names
@@ -47,7 +47,18 @@ repo="$(cd "$desk/.." && pwd -P)"
 out="$desk/build/release"
 app_name="Deckie Desk"
 app="$out/$app_name.app"
-dmg="$out/$app_name.dmg"
+# The hand-out files are named by the commit in the build mark inside the app (D48, Nov 30, 2026):
+# DeckieDesk_Mac_b77ea45.dmg and DeckieDesk_Mac_b77ea45.zip, as the Windows zip is DeckieDesk_Windows_b77ea45.zip. The
+# name is read from the app itself, so the file's name and the mark inside it cannot disagree. The app stays
+# "Deckie Desk.app". Set by the package stage.
+dmg=""
+hand_name() {  # app: DeckieDesk_Mac_<commit>, from the app's own build mark
+    local m c
+    m="$(plutil -extract DeckieBuild raw -o - "$1/Contents/Info.plist" 2>/dev/null)" || die "the app has no build mark; run the sign stage first"
+    c="${m##*(}"; c="${c%)}"
+    [[ "$c" =~ ^[0-9a-f]{7}$ ]] || die "the app's build mark \"$m\" does not end with a commit in brackets"
+    printf 'DeckieDesk_Mac_%s' "$c"
+}
 entitlements="$desk/Desk/Desk.entitlements"
 timestamp="${DECKIE_SIGN_TIMESTAMP:-1}"
 
@@ -290,6 +301,7 @@ stage_package() {
     [ -d "$app" ] || die "no $app_name.app in desk-app/build/release; run build and sign first"
     codesign --verify --deep --strict "$app" 2>/dev/null || die "the app's signature does not verify; run the sign stage first"
     find_identity
+    dmg="$out/$(hand_name "$app").dmg"
     local root="$out/dmg-root" mnt="$out/mnt" rw="$out/dmg-rw.dmg" iconset="$out/volume.iconset"
     fresh "$root"; fresh "$dmg"; fresh "$rw"; fresh "$iconset"; mkdir -p "$root" "$iconset"
     ditto "$app" "$root/$app_name.app"
@@ -564,18 +576,23 @@ stage_notarise_finish() {
     fresh "$app"; ditto "$got" "$app"
     stage_package
     say "the disk image is signed with Developer ID but not itself notarised (Xcode notarises the app only); the app inside is notarised and stapled"
-    local zip="$out/$app_name.zip"
+    local zip="$out/$(hand_name "$app").zip"
     fresh "$zip"; ditto -c -k --keepParent "$app" "$zip"
-    say "zip, the fallback hand-out: $zip ($(du -h "$zip" | cut -f1))"
+    say "zip, the link testers get (D47): $zip ($(du -h "$zip" | cut -f1))"
     downloaded_check
-    say "ready to hand out: $dmg ($(du -h "$dmg" | cut -f1)), or $zip"
+    say "ready to hand out: $zip ($(du -h "$zip" | cut -f1)); the disk image $dmg ($(du -h "$dmg" | cut -f1)) waits for a second Mac"
     local m; m="$(plutil -extract DeckieBuild raw -o - "$app/Contents/Info.plist")"
+    # The files' names and the mark inside them name the same commit (D48).
+    case "$(basename "$zip" .zip) $(basename "$dmg" .dmg)" in
+        "DeckieDesk_Mac_${m: -8:7} DeckieDesk_Mac_${m: -8:7}") ;;
+        *) die "the files' names ($(basename "$zip"), $(basename "$dmg")) and the mark inside ($m) name different commits" ;;
+    esac
     say "
 For the record in docs/product/tester-builds.md, one row each:
   build mark  $m
-  $app_name.dmg  SHA-256 $(sha256 "$dmg")
-  $app_name.zip  SHA-256 $(sha256 "$zip")
-Desk for Windows goes out with it only from the same commit: a pc-package zip whose build mark ends (${m##*(}."
+  $(basename "$zip")  $(wc -c < "$zip" | tr -d ' ') bytes, SHA-256 $(sha256 "$zip")
+  $(basename "$dmg")  $(wc -c < "$dmg" | tr -d ' ') bytes, SHA-256 $(sha256 "$dmg")
+Desk for Windows goes out with it only from the same commit: DeckieDesk_Windows_${m: -8:7}.zip, from the pc-package run on it."
 }
 
 # The app Xcode sent, as it keeps it in the archive after the upload: Submissions/<id>/Deckie Desk.app. One upload
@@ -691,17 +708,18 @@ downloaded_check() {
     step "the image as a download (a copy, marked with the quarantine flag a browser sets)"
     local q="$out/as-downloaded" mnt="$out/as-downloaded-mnt"
     fresh "$q"; fresh "$mnt"; mkdir -p "$q" "$mnt"
-    cp "$dmg" "$q/$app_name.dmg"
-    xattr -w com.apple.quarantine "0083;$(printf '%x' "$(date +%s)");Safari;$(uuidgen)" "$q/$app_name.dmg"
+    local qd; qd="$q/$(basename "$dmg")"
+    cp "$dmg" "$qd"
+    xattr -w com.apple.quarantine "0083;$(printf '%x' "$(date +%s)");Safari;$(uuidgen)" "$qd"
     say "the image: spctl -a -vv -t open --context context:primary-signature"
-    local g; g="$(spctl -a -vv -t open --context context:primary-signature "$q/$app_name.dmg" 2>&1 || true)"
+    local g; g="$(spctl -a -vv -t open --context context:primary-signature "$qd" 2>&1 || true)"
     printf '%s\n' "$g" | sed 's/^/  /'
     if printf '%s\n' "$g" | grep -q 'Unnotarized'; then
         say "  Gatekeeper rejects the image itself: it is signed but not notarised, and Xcode notarises only the app.
   Whether a tester's Mac then refuses to open the image, or only checks the notarised app inside, can only be seen on
   a second Mac; until then the zip (the stapled app alone) is the safer hand-out."
     fi
-    if hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$mnt" "$q/$app_name.dmg"; then
+    if hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$mnt" "$qd"; then
         say "the app inside it, mounted: spctl -a -vv"
         spctl -a -vv "$mnt/$app_name.app" 2>&1 | sed 's/^/  /' || true
         if xattr -p com.apple.quarantine "$mnt/$app_name.app" >/dev/null 2>&1; then say "  (the app inside carries the quarantine flag too)"; fi

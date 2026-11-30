@@ -82,5 +82,6 @@ for example) to MusicBrainz, a public music encyclopedia; after that the same wo
 
 Use TestFlight's Send Beta Feedback (take a screenshot in Deckie and share it), or reply to your invitation. If it is
 about Desk, say which computer it was on, and which Desk you have: on a Mac, Deckie Desk menu > About Deckie Desk; on
-a PC, the test build in its READ ME FIRST, or at the bottom of the window's More menu (⋯).
+a PC, the test build in its READ ME FIRST, or at the bottom of the window's More menu (⋯). The code at the end of the
+file you downloaded (`DeckieDesk_Mac_b77ea45.zip`, say) names the build too.
 Most useful: what Deckie named wrong or late, and which picks you would or would not play.

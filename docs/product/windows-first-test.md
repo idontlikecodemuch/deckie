@@ -23,8 +23,9 @@ Windows, from Microsoft, that draws a web page inside a program's own window; De
 
 ## For whoever hands this to a tester
 
-- **Which file.** The zip is the artifact `Deckie-Desk-for-Windows-first-test` of a run of the `pc-package` check
-  (the artifact is itself a zip holding the zip: unzip it once). It is not a release, and it expires 30 days after
+- **Which file.** The zip is `DeckieDesk_Windows_<commit>.zip`, named by the commit of the build mark inside it (D48;
+  `DeckieDesk_Windows_b77ea45.zip`, say), and holds the folder "Deckie Desk for Windows". It is the artifact of the
+  same name of a run of the `pc-package` check (the artifact is itself a zip holding the zip: unzip it once). It is not a release, and it expires 30 days after
   its run. Which run, which commit and which checksum each hand-out zip is, is in `tester-builds.md`, and only there.
   From Nov 29, 2026 each zip also says its build mark in its READ ME and in the window's More menu.
 - **Hand it out with Desk for Mac from the same commit** (`tester-builds.md`, "The rule").

@@ -126,7 +126,8 @@ with AudioSet's attribution in the acknowledgements.
 
 **The first Windows build exists, as a workflow artifact only** (Nov 13, 2026, D29; not a release, not handed to
 anyone yet). Since Nov 14, 2026 it is Deckie Desk with its window (D32), on the branch `pc/package-desk`. The
-workflow `.github/workflows/pc-package.yml` builds the zip "Deckie Desk for Windows (first test)" with
+workflow `.github/workflows/pc-package.yml` builds the zip `DeckieDesk_Windows_<commit>.zip`, the folder "Deckie Desk for
+Windows" (until Nov 30, 2026 "Deckie Desk for Windows (first test)"; D48), with
 `core/Tools/windows/package.sh`, which downloads nothing. **What the zip carries:**
 
 | In the zip | What it is | From |

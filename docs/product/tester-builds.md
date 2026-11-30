@@ -1,6 +1,7 @@
 # Tester builds: what each hand-out file was made from
 
-Started Nov 29, 2026; checked against the files themselves the same day; the rebuilt files added Nov 30, 2026. This page is the one record of every file a
+Started Nov 29, 2026; checked against the files themselves the same day; the rebuilt files added Nov 30, 2026; the
+names of the files decided the same day (D48). This page is the one record of every file a
 tester can get: one row per file, so a tester's report can be tied to the code it came from, and so the programs are
 not handed out from different states of the code without anyone noticing. Other pages point here rather than repeat
 it. Update it every time a hand-out file is replaced.
@@ -22,7 +23,7 @@ Decided the same day (D47):
 
 - **The files made before the build mark are not handed out.** Both Desk files were rebuilt from one commit,
   `b77ea45`, on Nov 29 and 30, 2026 (the first table below).
-- **The Mac link is the zip,** `Deckie Desk.zip`, until a second Mac has opened the disk image.
+- **The Mac link is the zip,** `DeckieDesk_Mac_<commit>.zip` since D48, until a second Mac has opened the disk image.
 - **`mac-first-test.md` goes out with the Mac link,** since the Mac download has no READ ME.
 - **The invitation asks** which computer and which Desk build a tester has.
 - **The build mark is the build's name** during the test period; version numbers stay as they are.
@@ -37,7 +38,14 @@ set when the file is built, never by hand:
 - Desk for Mac: in the app's Info.plist (`DeckieBuild`) and in its About box (Deckie Desk > About Deckie Desk). The
   release script checks it on the notarised app and ends by printing the mark and both files' SHA-256 for this page.
 
-So two Desk files go out together only when their marks name the same commit (the days may differ). The files of the
+**The files' names** (D48, decided Nov 30, 2026) follow one pattern, the build mark's commit after the computer:
+`DeckieDesk_Mac_<commit>.zip` (the link testers get), `DeckieDesk_Mac_<commit>.dmg` and
+`DeckieDesk_Windows_<commit>.zip`, whose folder is "Deckie Desk for Windows". No date in the name. The scripts take the
+commit from the mark inside the file, and the release script and the `pc-package` check each fail if a name and its
+mark disagree. The pattern replaces `Deckie Desk.zip`, `Deckie Desk.dmg` and `Deckie-Desk-for-Windows-first-test.zip`.
+
+So two Desk files go out together only when their marks name the same commit (the days may differ), which their names
+now show too. The files of the
 second table below were made before the mark existed: for them, the checksum is the only way to tell one from another.
 
 Where a tester finds the mark: on a Mac, Deckie Desk menu > About Deckie Desk (`mac-first-test.md`, "If something
@@ -66,6 +74,12 @@ What was checked on these two files:
   check builds or tests Desk for Mac's window (roadmap Risk-19).
 - *By hand.* Nothing yet: neither file has been opened by a person, and the Mac's About box line ("Test build of
   Nov 29, 2026 (b77ea45)") has not been seen on screen.
+
+**Their names.** Both were made before D48 and named by the old pattern, as the table says. They are renamed by hand
+to the new one, `DeckieDesk_Mac_b77ea45.zip`, `DeckieDesk_Mac_b77ea45.dmg` and `DeckieDesk_Windows_b77ea45.zip`; their
+contents and checksums do not change. Inside, they keep what they were made with: the mark "Nov 29, 2026 (b77ea45)",
+and the folder inside the Windows zip is still "Deckie Desk for Windows (first test)", with the READ ME's title of
+then. The first files made after D48 are named, and their Windows folder called, by the new pattern.
 
 Against the files before: these add the naming fix of Nov 27, 2026 to the Mac file (so the two Desks no longer
 differ), the build mark, the READ ME's words about the lookup buttons, and Make Crate File's own name in its greeting.
