@@ -863,6 +863,26 @@ Windows, and neither file able to say which commit it came from (`docs/product/t
 - **Make Crate File says its own name.** The program a music folder is dropped on greeted testers as "Deckie for PC,
   first test", a name nothing else uses; it now says "Make Crate File", as the READ ME and the folder call it.
 
+### D48. The download files are named by their build's commit (Nov 30)
+Decided by the owner on Nov 30, 2026. The Desk hand-out files had three unrelated names (`Deckie Desk.zip`,
+`Deckie Desk.dmg`, `Deckie-Desk-for-Windows-first-test.zip`), none of which said which build a file was.
+
+- **One pattern.** `DeckieDesk_Mac_<commit>` and `DeckieDesk_Windows_<commit>`, where `<commit>` is the seven-letter
+  commit in the file's build mark (D47): `DeckieDesk_Mac_b77ea45.zip`, `DeckieDesk_Mac_b77ea45.dmg`,
+  `DeckieDesk_Windows_b77ea45.zip`. No date in the name. Two Desk files that may go out together (D47) carry the
+  same commit in their names.
+- **Name and mark cannot disagree.** The scripts that make the files take the commit from the build mark inside them
+  (`desk-app/tools/release-mac.sh` from the app's own mark; `core/Tools/windows/package.sh` from the mark it writes),
+  and the release script and the package check each fail if a file's name and its mark name different commits.
+  `tools/build-mark.sh --commit` prints the commit alone for anything else that needs it.
+- **The build mark itself is unchanged** (D47): "Nov 29, 2026 (b77ea45)", shown as "Test build of Nov 29, 2026
+  (b77ea45)". The Mac app stays "Deckie Desk.app"; version numbers stay as they are.
+- **The folder inside the Windows zip** is "Deckie Desk for Windows", without "(first test)", and the READ ME's title
+  and words follow: Desk is still an early version made for testing, but no longer only a first test.
+- **The two files made from `b77ea45`** on Nov 29 and 30, 2026 were named by the old pattern when made. They are
+  renamed by hand to the new one; their contents and checksums do not change, and the folder inside the Windows one
+  still says "(first test)" (`docs/product/tester-builds.md`).
+
 ### Note on D22 (Nov 21): the iPad app is now called Deckie
 D22 named the iPad app "Deckie Booth". Since D43 it is called just "Deckie"; Desk's listening mode is "Booth".
 

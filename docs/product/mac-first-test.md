@@ -17,7 +17,8 @@ Desk** is the program that makes it.
 
 ## How to start it
 
-1. Double-click `Deckie Desk.zip`. Deckie Desk appears beside it (your Mac may put it in Downloads).
+1. Double-click the zip you downloaded, `DeckieDesk_Mac_` and a code, such as `DeckieDesk_Mac_b77ea45.zip`. Deckie
+   Desk appears beside it (your Mac may put it in Downloads).
 2. Drag Deckie Desk into your Applications folder (in a Finder window, Go > Applications).
 3. Open Deckie Desk from Applications. The first time, the Mac says it was downloaded from the internet and asks if
    you want to open it. Click Open.
@@ -58,8 +59,9 @@ damaged", say that word for word: it is the most useful thing this test can tell
   Developer ID but not itself notarised; the app inside it is the notarised part. On the build Mac, Gatekeeper
   rejects a copy of such an image marked as downloaded ("Unnotarized Developer ID"). Whether a tester's Mac then
   warns before opening the image is not known until it is tried on a second Mac. So the Mac link given to testers is
-  `Deckie Desk.zip` until a second Mac has opened the disk image (decided Nov 29, 2026, D47): double-click it, then
-  drag Deckie Desk to Applications.
+  the zip, `DeckieDesk_Mac_<commit>.zip`, until a second Mac has opened the disk image (decided Nov 29, 2026, D47;
+  the name, Nov 30, 2026, D48: the commit of the build mark inside, as the Windows zip is
+  `DeckieDesk_Windows_<commit>.zip`): double-click it, then drag Deckie Desk to Applications.
 - Proven: on the build Mac, Nov 25, 2026, the Developer ID signature with the hardened runtime and its one
   entitlement, the app reading songs end to end under the hardened runtime (with a trial signature), the disk image
   mounting with the app inside verifying, and Xcode's Developer ID re-sign keeping the runtime and the entitlement;

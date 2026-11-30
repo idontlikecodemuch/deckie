@@ -66,7 +66,9 @@ Run `notarise` once per build. If the wait stops (the time limit, a closed termi
 
 The first command needs no network but for the two pinned downloads below and Apple's timestamp server. `notarise`
 is the only stage that sends anything to Apple, and it runs only when named. It ends with the notarised, stapled app
-in place, `desk-app/build/release/Deckie Desk.dmg` made from it and signed, and `Deckie Desk.zip` beside it.
+in place, `desk-app/build/release/DeckieDesk_Mac_<commit>.dmg` made from it and signed, and
+`DeckieDesk_Mac_<commit>.zip` beside it, the link testers get (D47). Both are named by the commit of the build mark
+inside the app (D48), read from the app itself; the app stays `Deckie Desk.app`.
 Xcode's route notarises the app only: the disk image is signed with Developer ID but not itself notarised, and the
 app inside it is the notarised part. Testers get `docs/product/mac-first-test.md`.
 
@@ -91,7 +93,7 @@ app inside it is the notarised part. Testers get `docs/product/mac-first-test.md
 - *verify*: `codesign --verify --deep --strict`, the signature's flags and entitlements, each piece of code checked
   for the runtime flag and the app's team (what library validation asks), and `spctl -a -vv`, which rejects the app
   until it is notarised; reported, not a failure.
-- *package*: `Deckie Desk.dmg`, volume name "Deckie Desk", holding the app and an alias to Applications, with Desk's
+- *package*: `DeckieDesk_Mac_<commit>.dmg` (the commit from the app's build mark), volume name "Deckie Desk", holding the app and an alias to Applications, with Desk's
   icon as the volume's icon (made writable to set the volume's custom-icon flag with `SetFile`, then compressed),
   signed with the same identity, then mounted read-only to check that the app inside verifies.
 - *notarise-check*: local only, nothing sent. The archive and the export options as below, then an export with
