@@ -1,4 +1,5 @@
-# The Windows zip a DJ downloads: "Deckie Desk for Windows (first test)". Built on a Windows runner: Deckie Desk (the
+# The Windows zip a DJ downloads: DeckieDesk_Windows_<commit>.zip, the folder "Deckie Desk for Windows" (D48: named
+# by its build mark's commit). Built on a Windows runner: Deckie Desk (the
 # window `deckie-desk` from desk-shell/, its engine `deckie-desk-engine` and the pages from desk-web/), the program
 # without a window (`deckie-make`), the listening tool for troubleshooting a microphone (`deckie-listen`), Swift's
 # runtime libraries, Deckie's own ONNX Runtime, the two models, the icon,
@@ -69,12 +70,17 @@ jobs:
       # The build mark (tools/build-mark.sh, Nov 29, 2026): the day and this commit, "Nov 28, 2026 (d9ccff9)", taken
       # before anything is built or fetched, while the tree is exactly the commit. package.sh puts it in the zip
       # (app/build-mark.txt, the READ ME); the engine shows it in the window and logs it; the checks below look for it.
+      # Its commit names the zip and the artifact (D48), taken from the mark itself and checked against the script's
+      # --commit and this run's commit, so the name and the mark cannot disagree.
       - name: The build mark
         shell: bash
         run: |
           mark="$(bash tools/build-mark.sh)"
-          echo "build mark: $mark"
+          commit="${mark##*(}"; commit="${commit%)}"
+          [ "$commit" = "$(bash tools/build-mark.sh --commit)" ] && [ "$commit" = "${GITHUB_SHA:0:7}" ] || { echo "the build mark '$mark' does not name this commit" >&2; exit 1; }
+          echo "build mark: $mark; the zip: DeckieDesk_Windows_$commit.zip"
           echo "DECKIE_BUILD_MARK=$mark" >> "$GITHUB_ENV"
+          echo "DECKIE_BUILD_COMMIT=$commit" >> "$GITHUB_ENV"
       - uses: compnerd/gha-setup-swift@main
         with:
           swift-version: swift-6.4.1-release
@@ -148,8 +154,8 @@ jobs:
       - name: Keep the zip
         uses: actions/upload-artifact@v4
         with:
-          name: Deckie-Desk-for-Windows-first-test
-          path: ${{ runner.temp }}\package\Deckie-Desk-for-Windows-first-test.zip
+          name: DeckieDesk_Windows_${{ env.DECKIE_BUILD_COMMIT }}
+          path: ${{ runner.temp }}\package\DeckieDesk_Windows_${{ env.DECKIE_BUILD_COMMIT }}.zip
           retention-days: 30
           compression-level: 0
           if-no-files-found: error
@@ -162,7 +168,10 @@ jobs:
         shell: pwsh
         run: |
           $dest = Join-Path $env:RUNNER_TEMP "A DJ's PC"
-          Expand-Archive -Path (Join-Path $env:RUNNER_TEMP "package\Deckie-Desk-for-Windows-first-test.zip") -DestinationPath $dest
+          $zip = Join-Path $env:RUNNER_TEMP "package\DeckieDesk_Windows_$env:DECKIE_BUILD_COMMIT.zip"
+          if (-not (Test-Path $zip -PathType Leaf)) { Write-Error "no zip named by this build's commit: $zip"; exit 1 }
+          Expand-Archive -Path $zip -DestinationPath $dest
+          if (-not (Test-Path (Join-Path $dest "Deckie Desk for Windows") -PathType Container)) { Write-Error "the zip does not hold the folder 'Deckie Desk for Windows'"; exit 1 }
           Get-ChildItem -Recurse $dest | Select-Object -First 60 FullName, Length | Format-Table -AutoSize | Out-String -Width 200
       - name: "Try it: the test MP3 made on Linux in this run"
         uses: actions/download-artifact@v4
@@ -178,7 +187,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $saved = $env:PATH
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows (first test)\Make Crate File.exe"
+          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows\Make Crate File.exe"
           & $exe $music --no-wait
           $code = $LASTEXITCODE
           $env:PATH = $saved
@@ -196,7 +205,7 @@ jobs:
         shell: pwsh
         run: |
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows (first test)\Make Crate File.exe"
+          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows\Make Crate File.exe"
           $said = & $exe (Join-Path $env:RUNNER_TEMP "tester\My Müsic") --no-wait | Out-String
           $said
           if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -205,7 +214,7 @@ jobs:
         shell: pwsh
         run: |
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows (first test)\Make Crate File.exe"
+          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows\Make Crate File.exe"
           $music = Join-Path $env:RUNNER_TEMP "tester\My Müsic"
           # A wrong path first, then the right one in quotes, as Windows pastes a dropped folder.
           $said = "C:\no such folder", "`"$music`"" | & $exe --no-wait | Out-String
@@ -221,7 +230,7 @@ jobs:
         shell: pwsh
         run: |
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows (first test)\app\deckie-listen.exe"
+          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows\app\deckie-listen.exe"
           $said = & $exe --inputs 2>&1 | Out-String
           $code = $LASTEXITCODE
           $said
@@ -233,7 +242,7 @@ jobs:
         run: |
           $alone = Join-Path $env:RUNNER_TEMP "alone"
           New-Item -ItemType Directory -Force $alone | Out-Null
-          Copy-Item (Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows (first test)\Make Crate File.exe") $alone
+          Copy-Item (Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows\Make Crate File.exe") $alone
           $said = "" | & (Join-Path $alone "Make Crate File.exe") | Out-String
           $said
           if ($LASTEXITCODE -ne 3) { Write-Error "expected the starter to end with 3, got $LASTEXITCODE"; exit 1 }
@@ -248,7 +257,7 @@ jobs:
       - name: "Try Desk: every program is the kind it should be (console window or not, icon or not)"
         shell: pwsh
         run: |
-          $root = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows (first test)"
+          $root = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows"
           $said = python core\Tools\windows\pe_kind.py "$root\Deckie Desk.exe" "$root\Make Crate File.exe" "$root\app\deckie-desk.exe" "$root\app\deckie-desk-engine.exe" "$root\app\deckie-make.exe" "$root\app\deckie-listen.exe" | Out-String
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $said
@@ -263,6 +272,8 @@ jobs:
           "build mark in the zip: $mark"
           if ($mark -ne $env:DECKIE_BUILD_MARK) { Write-Error "app\build-mark.txt says '$mark', not this run's '$env:DECKIE_BUILD_MARK'"; exit 1 }
           if (-not $mark.Contains("($($env:GITHUB_SHA.Substring(0, 7)))")) { Write-Error "the build mark does not name this commit"; exit 1 }
+          # The zip's name and the mark inside it name the same commit (D48).
+          if (-not $mark.EndsWith("($env:DECKIE_BUILD_COMMIT)")) { Write-Error "the zip is named DeckieDesk_Windows_$env:DECKIE_BUILD_COMMIT, but the mark inside says '$mark'"; exit 1 }
           $readMe = Get-Content (Join-Path $root "READ ME FIRST.txt") -Raw -Encoding UTF8
           if (-not $readMe.Contains($mark) -or $readMe.Contains("{build}")) { Write-Error "the READ ME does not carry the build mark"; exit 1 }
           # The learned key reader: its file and its credit list, both or neither; both when KEY_MODEL is required.
@@ -480,7 +491,7 @@ jobs:
           $music = Join-Path $env:RUNNER_TEMP "timing\Four Songs"
           & $tool songs $music --count 4 --seconds 240
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows (first test)\Make Crate File.exe"
+          $exe = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows\Make Crate File.exe"
           & $exe $music --no-wait
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $log = Get-Content (Join-Path $env:RUNNER_TEMP "timing\Four Songs Deckie log.txt")

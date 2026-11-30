@@ -62,7 +62,7 @@ BEGIN
             VALUE "InternalName", "$3"
             VALUE "OriginalFilename", "$3"
             VALUE "ProductName", "Deckie"
-            VALUE "ProductVersion", "$version (first test)"
+            VALUE "ProductVersion", "$version (test build)"
         END
     END
     BLOCK "VarFileInfo"

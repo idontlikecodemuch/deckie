@@ -18,7 +18,7 @@
 # When a program does not end in time, or ends with a code that is not expected, this says what it can find out:
 # which of Deckie's programs are still running, and what Windows wrote in its log about a program that stopped.
 
-$DeckieFolder = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows (first test)"
+$DeckieFolder = Join-Path $env:RUNNER_TEMP "A DJ's PC\Deckie Desk for Windows"
 
 function Show-WhatWindowsSaw {
     param([datetime]$Since)

@@ -1,5 +1,5 @@
-Deckie Desk for Windows, first test
-===================================
+Deckie Desk for Windows
+=======================
 
 Thank you for trying this. It is an early version, made for testing.
 
@@ -141,7 +141,7 @@ What does not work yet
     "Look up via MusicBrainz" buttons are there, and on a PC they say looking
     up is not built for this computer yet. Nothing is sent.
 
-  - This test has not been tried on many PCs yet. Reading a music CD, and
+  - Deckie Desk has not been tried on many PCs yet. Reading a music CD, and
     dragging a folder onto the window, are the two things least tried.
 
 File types it reads:    MP3, FLAC, WAV, AIFF, and M4A (AAC and Apple Lossless,
@@ -183,7 +183,7 @@ Please tell the person who gave you Deckie:
      its "More" menu (the ⋯ button).
 
 If Deckie Desk does not open at all and says nothing, say that too. It is the
-most useful thing we can learn from this test.
+most useful thing we can learn while Deckie is being tested.
 
 To remove Deckie: delete this folder. It installed nothing. It keeps your
 crates, and its notes on what it has already read, in two folders called
