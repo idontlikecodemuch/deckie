@@ -1,6 +1,6 @@
 # Tester builds: what each hand-out file was made from
 
-Started Nov 29, 2026; checked against the files themselves the same day. This page is the one record of every file a
+Started Nov 29, 2026; checked against the files themselves the same day; the rebuilt files added Nov 30, 2026. This page is the one record of every file a
 tester can get: one row per file, so a tester's report can be tied to the code it came from, and so the programs are
 not handed out from different states of the code without anyone noticing. Other pages point here rather than repeat
 it. Update it every time a hand-out file is replaced.
@@ -20,8 +20,8 @@ fix, the other is rebuilt too, or the difference is written on this page with wh
 
 Decided the same day (D47):
 
-- **The files in hand below are not handed out.** Both Desk files are rebuilt from one commit, once the build mark is
-  on `main`, before anything goes to a tester; each new file gets its row here.
+- **The files made before the build mark are not handed out.** Both Desk files were rebuilt from one commit,
+  `b77ea45`, on Nov 29 and 30, 2026 (the first table below).
 - **The Mac link is the zip,** `Deckie Desk.zip`, until a second Mac has opened the disk image.
 - **`mac-first-test.md` goes out with the Mac link,** since the Mac download has no READ ME.
 - **The invitation asks** which computer and which Desk build a tester has.
@@ -37,17 +37,43 @@ set when the file is built, never by hand:
 - Desk for Mac: in the app's Info.plist (`DeckieBuild`) and in its About box (Deckie Desk > About Deckie Desk). The
   release script checks it on the notarised app and ends by printing the mark and both files' SHA-256 for this page.
 
-So two Desk files go out together only when their marks name the same commit (the days may differ). The files in hand
-below were made before the mark existed: for them, the checksum is the only way to tell one from another.
+So two Desk files go out together only when their marks name the same commit (the days may differ). The files of the
+second table below were made before the mark existed: for them, the checksum is the only way to tell one from another.
 
 Where a tester finds the mark: on a Mac, Deckie Desk menu > About Deckie Desk (`mac-first-test.md`, "If something
 goes wrong"); on a PC, the READ ME's "If something goes wrong" and the bottom of the window's More menu (⋯); both are
 in `testflight/tester-notes.md`, "Telling us what you found".
 
-## The files in hand on Nov 29, 2026
+## The files to hand out, made Nov 29 and 30, 2026
 
-None of the Desk files has gone to a tester yet, and these two will not (D47): they are kept here as the record of
-what was checked. The iPad build is on TestFlight.
+Both Desk files are built from one commit, `b77ea45` (D47), and both carry the mark "Nov 29, 2026 (b77ea45)". Neither
+has gone to a tester yet. The iPad build is the one on TestFlight (the row in the next table).
+
+| Program | File | Built from | Made | SHA-256 |
+|---|---|---|---|---|
+| Deckie Desk for Mac | `Deckie Desk.zip`, 104,305,034 bytes | `b77ea45`, by its build mark (Info.plist `DeckieBuild`) | Built and signed Nov 29, 2026 by `release-mac.sh` from a checkout with nothing uncommitted; sent to Apple and notarised Nov 30, 2026 (submission 2B4289E2-3EE7-4981-B268-26929D5169FE); stapled and zipped the same day | `ed75dbcea599095ea290a15a3dc19ef0ceed1b0a26a9582b70c16aaa01d63736` |
+| Deckie Desk for Mac | `Deckie Desk.dmg`, 106,334,667 bytes (not the link given out: D47) | the same app as the zip | The same run; the image is signed, the app inside is notarised | `e25d9d10db3651faffd02bf132f6d47574ce4f79b76a6818d3ad9f5f23b76c01` |
+| Deckie Desk for Windows | `Deckie-Desk-for-Windows-first-test.zip`, 139,259,742 bytes | `b77ea45`, by its build mark (`app/build-mark.txt`, the READ ME) and the run's log | `pc-package` run 46316595281, Nov 29, 2026 (UTC); the zip inside the run's artifact | `82235380ca3512edbd904c3faf6969095bf3ea5727d3374580ef255e7899ee96` |
+
+What was checked on these two files:
+
+- *By machine.* All five checks are green on `b77ea45`. The window check (`desk-window`, run 46316595399) passed on
+  its second run: on the first, one Windows test of exporting a crate file to a folder failed once
+  (`anExportThatCannotBeWrittenIsAPlainRefusal`); the same code had passed it on the branch 26 minutes before, and the
+  check on its eleven runs before that. Not looked into further; if it comes back it is a fault to find. For the Mac
+  file, the release script checked the signature, the hardened runtime, the build mark, the stapled ticket and
+  Gatekeeper's answer ("Notarized Developer ID"), and a copy of the zip's app was checked again after unzipping. No
+  check builds or tests Desk for Mac's window (roadmap Risk-19).
+- *By hand.* Nothing yet: neither file has been opened by a person, and the Mac's About box line ("Test build of
+  Nov 29, 2026 (b77ea45)") has not been seen on screen.
+
+Against the files before: these add the naming fix of Nov 27, 2026 to the Mac file (so the two Desks no longer
+differ), the build mark, the READ ME's words about the lookup buttons, and Make Crate File's own name in its greeting.
+
+## The files before, not handed out
+
+None of these Desk files went to a tester (D47): they are kept here as the record of what was checked. The iPad build
+is on TestFlight.
 
 | Program | File | Built from | Made | SHA-256 |
 |---|---|---|---|---|
@@ -70,7 +96,7 @@ what was checked. The iPad build is on TestFlight.
   "Notarized Developer ID" and its stapled ticket validates (checked Nov 29, 2026 on a copy).
 - *iPad.* Apple holds the build; version 0.1.0, build 4.
 
-## Where they differ
+## Where the files before differ
 
 **Desk for Mac is one merge behind Desk for Windows.** `d9ccff9` adds the naming fix of Nov 27, 2026 (72 lines in six
 files of the core): a Windows drive with no label is named "Drive E"; every new source's name is made safe for its
@@ -100,7 +126,7 @@ Not yet tried by hand on any build: two sticks with one name; a labelled stick r
 back in after being taken out; a real DJ-program stick (rekordbox, Engine DJ, Serato); a crate file from either Desk
 opened in iPad build 4.
 
-## Known small faults in these files
+## Known small faults, in the files to hand out too
 
 Seen in the hand tests of Nov 25, 2026 (a Mac build from before these, `00844e5`) and Nov 27, 2026, and not fixed in
 any commit since:

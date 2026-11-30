@@ -184,10 +184,10 @@ file is built, by `tools/build-mark.sh`: in the Windows zip's READ ME and More m
 Desk files go out together only from one commit (`tester-builds.md`).
 - *Why:* the Desk files were rebuilt several times for fixes, at different commits; a tester's report must name the
   code it came from.
-- *State:* decided (D47, Nov 29, 2026); built, unseen (branch `pc/tester-builds-tighten`): the Windows side is
-  checked by the package check; the Mac side waits for the next release run. The files in hand carry no mark and are
-  not handed out: both Desks are rebuilt from one commit once this is on `main`. The Mac link is
-  the zip until a second Mac has opened the disk image. *Size:* small.
+- *State:* decided (D47, Nov 29, 2026); built, unseen. On `main` since `b77ea45`; both Desks were rebuilt from that
+  commit on Nov 29 and 30, 2026 and carry the mark "Nov 29, 2026 (b77ea45)" (`tester-builds.md`). The Windows side is
+  checked by the package check, the Mac side by the release script; neither line has been seen on screen by a person.
+  The Mac link is the zip until a second Mac has opened the disk image. *Size:* small.
 
 ---
 
