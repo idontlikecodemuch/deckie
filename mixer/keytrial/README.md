@@ -158,6 +158,24 @@ The rules fixed before scoring (the lean, the candidate, the thresholds, what "b
 top of `kt_x4.py` and above `main_ship`. `core/.models/deckie-key.f16` and the list `record` writes are not in the
 repository: no trained numbers are committed, and the list names people.
 
+## Research X9: more songs to test on (Dec 4, 2026)
+
+Fetched Dec 4, 2026, for evaluation only, none committed, by `x9_fetch.sh <folder>` (each file checked). The
+candidates, the number of clips needed and Deckie's figures are in `x9_more_songs.md`.
+
+| Set | Source | What | Licence |
+|---|---|---|---|
+| GiantSteps Key with GiantSteps+ | as above; the one GiantSteps+ clip not among the 604 (140603) out of Zenodo 1095691's `audio.zip` by range requests | 605 Beatport previews | as above |
+| GTZAN | audio from `github.com/audiocontentanalysis/dataset-gtzan` (the copy the labels point to), labels from `github.com/alexanderlerch/gtzan_key`, both at pinned commits | 1,000 thirty-second clips in ten genres, 837 with a key | labels MIT; audio none stated (excerpts of commercial recordings) |
+
+```bash
+python kt_x9.py need                                              # the clips a paired comparison with Apple needs
+python kt_x9.py run giantsteps <folder> <path>/deckie-keyparity <path>/deckie-key-2b4fe8fa.f16   # -> x9_gs_key.tsv, x9_gsplus.tsv
+python kt_x9.py run gtzan <folder> <path>/deckie-keyparity <path>/deckie-key-2b4fe8fa.f16        # -> x9_gtzan.tsv
+python kt_x9.py tables                                            # Deckie's figures -> x9_more_songs.md
+python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: what tools/mubench reads; then apple, compare
+```
+
 ## Files
 
 | File | What |
@@ -172,6 +190,9 @@ repository: no trained numbers are committed, and the list names people.
 | `kt_three.py` | the three-answer reader's Python reference, its parity run against the Swift port, and the test fixture |
 | `kt_ship.py`, `kt_made.py`, `kt_scores.py`, `kt_remote_zip.py` | research X3: readers trained only on data that could ship |
 | `kt_x4.py` | research X4: pseudo-labels, no-label pretraining, the lean, the reader as shipped, its export, record, fixture and parity |
+| `kt_x5.py` | research X5: the learned reader against Apple on the same MTG clips |
+| `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
+| `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
