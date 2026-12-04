@@ -154,8 +154,27 @@ OMP_NUM_THREADS=1 venv/bin/python kt_x4.py fixture            # the Swift test's
 venv/bin/python kt_x4.py parity mix "<path>/deckie-keyparity --learned <path>/deckie-key.f16"   # Swift against this file
 ```
 
+`kt_fetch.py` (written for X7) fetches all of the data above again, checking every file's checksum:
+
+```bash
+venv/bin/python kt_fetch.py tests && venv/bin/python kt_fetch.py lists      # the test sets; the lists of usable clips
+venv/bin/python kt_fetch.py fsl && venv/bin/python kt_fetch.py fmak && venv/bin/python kt_fetch.py fma && venv/bin/python kt_fetch.py wtc
+```
+
 The rules fixed before scoring (the lean, the candidate, the thresholds, what "beats" means) are written at the
-top of `kt_x4.py` and above `main_ship`. `core/.models/deckie-key.f16` and the list `record` writes are not in the
+top of `kt_x4.py` and above `main_ship`.
+
+## Research X7: five trainings averaged, against Apple
+
+```bash
+venv/bin/python kt_x7.py step1 --jobs 4                  # the shipped file and one retrain (kt_x4.py cnn mix) on MTG
+venv/bin/python kt_x7.py train 1 --threads 1             # and 2, 3, 4, 5: the shipped recipe with seeds 1 to 5 (about 2 hours each on one thread)
+venv/bin/python kt_x7.py read --jobs 4                   # every reader on the validation recordings and the three sets
+venv/bin/python kt_x7.py tables                          # -> x7_averaged_results.md, x7_clips_*.tsv
+```
+
+The rules, fixed before any test score was looked at, and the one change made after step 1, are at the top of
+`kt_x7.py`. `core/.models/deckie-key.f16` and the list `record` writes are not in the
 repository: no trained numbers are committed, and the list names people.
 
 ## Research X9: more songs to test on (Dec 4, 2026)
@@ -190,6 +209,8 @@ python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: 
 | `kt_three.py` | the three-answer reader's Python reference, its parity run against the Swift port, and the test fixture |
 | `kt_ship.py`, `kt_made.py`, `kt_scores.py`, `kt_remote_zip.py` | research X3: readers trained only on data that could ship |
 | `kt_x4.py` | research X4: pseudo-labels, no-label pretraining, the lean, the reader as shipped, its export, record, fixture and parity |
+| `kt_fetch.py` | every data set of X2 to X4 fetched again, each file's checksum checked |
+| `kt_x7.py` | research X7: five trainings averaged and read at twelve pitch shifts, against Apple |
 | `kt_x5.py` | research X5: the learned reader against Apple on the same MTG clips |
 | `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
