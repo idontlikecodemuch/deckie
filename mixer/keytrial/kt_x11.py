@@ -112,6 +112,7 @@ _model = None
 def _teach(L):
     import torch, kt_cnn as C
     torch.set_num_threads(1)
+    if L.shape[0] < 8: return np.full(24, -np.log(24.0))     # too short to read: no key, so not taught (the shipped reader's rule)
     with torch.no_grad():                                    # kt_cnn.predict's sum over C.TTA, the 12 shifts in one batch
         x = torch.from_numpy(np.stack([C.crop(L, s).astype(np.float32) for s in C.TTA]))[:, None]
         lp = torch.log_softmax(_model(x), dim=1).numpy()
