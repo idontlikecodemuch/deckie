@@ -163,6 +163,8 @@ remade by `kt_x4.py cnn mix`, `export mix` and `record mix` (about an hour and a
 - **The tools' scores on these exact clips**: Mixed In Key 7's is from 2017 on 1,160 clips of the collection;
   rekordbox 3's from 2015. Today's versions were not run.
 - **Apple on the other two sets**: not measured (no Mac in this session).
+- **Apple on the same songs as Deckie's shown keys** (added Dec 4, 2026): measured since, on MTG, in
+  `mixer/keytrial/x5_same_songs_results.md`.
 - **Music that is not dance music**, and whole songs longer than two minutes: every score here is on two-minute
   Beatport clips. A long song is read in two-minute stretches whose answers are averaged; that was tested for
   correctness, not for accuracy.
