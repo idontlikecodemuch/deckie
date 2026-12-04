@@ -13,6 +13,9 @@
 #                                                  repository's MD5. The repository's script falls back to Beatport's
 #                                                  own preview server; that is a shop, so this script does not.
 #               <folder>/giantsteps/GiantSteps+.xlsx   GiantSteps+'s revised labels, Zenodo record 1095691, MD5 checked
+#               <folder>/giantsteps/audio_plus/140603.mp3   the one GiantSteps+ clip that is not among the 604, read out of
+#                                                  that record's audio.zip by range requests (kt_remote_zip.py, python3)
+#                                                  and checked against the zip's own CRC-32 for it
 #   gtzan       <folder>/gtzan/gtzan_key           the GTZAN key labels' repository, at a pinned commit
 #               <folder>/gtzan/dataset-gtzan       GTZAN's 1,000 thirty-second clips as WAV (about 1.3 GB), from the copy
 #                                                  the labels' repository points to (its KeyEnumeration.txt), at a pinned
@@ -22,6 +25,7 @@
 #
 # Ends with a count per set and exits 1 if any file is missing or does not match.
 set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [ $# -ge 1 ] || { sed -n '2,20p' "$0"; exit 2; }
 root="$1"; shift
 sets="${*:-giantsteps gtzan}"
@@ -63,6 +67,24 @@ fetch_giantsteps() {
     say "giantsteps: $ok of $n previews in place, each matching the repository's MD5"
     if [ ! -f "$d/GiantSteps+.xlsx" ] || [ "$(md5_of "$d/GiantSteps+.xlsx")" != "$GSPLUS_MD5" ]; then curl -sSL --retry 4 -o "$d/GiantSteps+.xlsx" "$GSPLUS_XLSX"; fi
     if [ "$(md5_of "$d/GiantSteps+.xlsx")" = "$GSPLUS_MD5" ]; then say "giantsteps: GiantSteps+.xlsx matches Zenodo's MD5"; else say "giantsteps: GiantSteps+.xlsx does not match"; bad=1; fi
+    mkdir -p "$d/audio_plus"
+    if python3 -I - "$here" "$d/audio_plus/140603.mp3" <<'PY'
+import sys, struct, zlib
+sys.path.insert(0, sys.argv[1])
+from kt_remote_zip import RemoteZip
+z = RemoteZip("https://zenodo.org/api/records/1095691/files/audio.zip/content")
+name = [k for k in z.members if k.startswith("audio/140603 ")][0]
+off, csize, usize, method = z.members[name]
+head = z._get(off, off + 29); flags, = struct.unpack("<H", head[6:8]); crc, = struct.unpack("<I", head[14:18])
+nl, el = struct.unpack("<HH", head[26:30])
+if flags & 8:
+    tail = z._get(off + 30 + nl + el + csize, off + 30 + nl + el + csize + 15)
+    crc, = struct.unpack("<I", tail[4:8] if tail[:4] == b"PK\x07\x08" else tail[0:4])
+data = z.read(name)
+if zlib.crc32(data) != crc or len(data) != usize: sys.exit(1)
+open(sys.argv[2], "wb").write(data)
+PY
+    then say "giantsteps: 140603.mp3 read out of GiantSteps+'s audio.zip, CRC-32 matched"; else say "giantsteps: 140603.mp3 could not be read or does not match"; bad=1; fi
 }
 
 fetch_gtzan() {

@@ -21,6 +21,7 @@
 Sources and the sheets they make (the data folder's layout is the one x9_fetch.sh writes):
   giantsteps   <data>/giantsteps/audio/<id>.LOFI.mp3, 604 Beatport previews (GiantSteps Key, MD5 per file)
                -> x9_gs_key.tsv  the original labels, <data>/giantsteps/repo/annotations/key/<id>.LOFI.key (604)
+               <data>/giantsteps/audio_plus/140603.mp3, the one GiantSteps+ clip not among the 604
                -> x9_gsplus.tsv  GiantSteps+'s revised labels, <data>/giantsteps/GiantSteps+.xlsx, column global-key;
                                  the plain ones, and those with a mode name read by their third (as letter X4 did)
   gtzan        <data>/gtzan/dataset-gtzan/genres/<genre>/<genre>.<nnnnn>.wav, 1,000 thirty-second clips (GTZAN, the copy
@@ -99,7 +100,11 @@ def _gsplus_labels(data):
     return {r["id"]: r.get("global-key", "") for r in kt.read_xlsx(os.path.join(data, "giantsteps", "GiantSteps+.xlsx"))}
 
 def gs_recordings(data):
-    return {cid: os.path.join(data, "giantsteps", "audio", f"{cid}.LOFI.mp3") for cid in _gs_labels(data)}
+    """The 604 GiantSteps Key previews, and the one GiantSteps+ clip not among them (140603, from GiantSteps+'s own
+    audio.zip; x9_fetch.sh)."""
+    out = {cid: os.path.join(data, "giantsteps", "audio", f"{cid}.LOFI.mp3") for cid in _gs_labels(data)}
+    out["140603"] = os.path.join(data, "giantsteps", "audio_plus", "140603.mp3")
+    return out
 
 GTZAN_LABELS = "gtzan/gtzan_key/gtzan_key/genres"
 def gtzan_labels(data):
