@@ -9,6 +9,13 @@ key reader is behind Apple: on the clips where Deckie shows a key it is right 73
 revised GiantSteps+ labels (392 clips, 3.6 points behind, interval -7.1 to 0.0). None of X6's seven rules puts Deckie
 ahead. Apple reads the same today as it did in October: 150 of 150 re-read MTG clips gave the same key.
 
+**Over every song now read by both (letter X9's pooled set: MTG, GiantSteps Key and GTZAN, 2,016 recordings where
+Deckie shows a key), Deckie is level with Apple:** 72.8 against 74.3 percent right, 1.5 points behind with a 95 percent
+interval of -3.3 to +0.3, so not ahead and not clearly behind. It is ahead on major-labelled songs (+8.2 points) and
+behind on minor-labelled ones (-6.1). On GTZAN alone (pop, hip-hop, disco, reggae, rock and others) it is level
+(+0.5 points, interval -2.8 to +3.6), and on GTZAN's five party genres together also level (-0.9, interval -5.3 to
++3.6).
+
 ## How Apple was read
 
 - **The audio**, fetched Dec 4, 2026 into a folder outside the repository: the 604 GiantSteps Key previews from the
@@ -23,6 +30,9 @@ ahead. Apple reads the same today as it did in October: 150 of 150 re-read MTG c
 - **Apple's key** for a clip is its longest key range, the rule used for MTG (`kt_x6.py apple`, the same reading as
   `mixer/key_outside_apple.py`). Apple reported one key range on 604 clips and none on clip 1234670, which is left
   out. `kt_x9.py apple giantsteps`, written separately for letter X9, reads the same files to the same 605 keys.
+- **GTZAN, for letter X9**, the same day on the same simulator: the 837 clips with a key label, fetched and checked
+  with `x9_fetch.sh`; 837 read, none failed, 1,559 seconds; Apple gave no key on one. `kt_x9.py apple gtzan` wrote
+  `x9_gtzan_apple.tsv`, and `kt_x9.py compare` its table in `x9_more_songs.md`.
 - **The comparison** is `kt_x6b.py tables`, fixed and committed before any score was looked at; the rules are
   `kt_x6.py`'s, unchanged, on the probabilities already in `x6_probs_gs.tsv` and `x6_probs_gsplus.tsv`.
 
@@ -150,8 +160,9 @@ under X6's floor.
 
 **Beside the MTG result.** On MTG the shipped reader was level with Apple: 69.9 against 71.2 percent (-1.3 points,
 interval -4.3 to +1.7, letter X5), and X6's best rule there, R2b, was +0.7 (interval -2.2 to +3.7). On these new songs
-it is 3.6 to 4.3 points behind. So far Deckie is not ahead of Apple on any set: level on MTG, behind on GiantSteps,
-with its edge on major-key songs and its deficit on minor-key songs, which are most of dance music. The drift check
+it is 3.6 to 4.3 points behind. Deckie is not ahead of Apple on any set: level on MTG and on GTZAN, behind on
+GiantSteps, and level over all three together (the last table), with its edge on major-key songs and its deficit on
+minor-key songs, which are most of dance music. The drift check
 rules out Apple having changed in between: 150 MTG clips re-read on this system gave exactly the keys recorded in
 October, so the MTG and GiantSteps readings are of the same Apple reader.
 
@@ -168,3 +179,28 @@ October, so the MTG and GiantSteps readings are of the same Apple reader.
   not re-check how the shipped reader's training treated those clips.
 - **One clip without an Apple key** (1234670) is left out of both sets; the GiantSteps+ plain-only secondary row has
   229 clips rather than 230 for that reason.
+
+<!-- x9: written by kt_x6b.py tables; begin -->
+
+### GTZAN by genre, and every set together by the label's mode (letter X9's sets)
+
+kt_x5.compare unchanged, on the recordings where Deckie shows a key. The pooled set is kt_x9.py compare's: MTG (letter X5), GiantSteps Key with its original labels, and GTZAN.
+
+| Recordings where Deckie shows a key | Clips | Deckie right, percent | Apple right, percent | Deckie minus Apple, points | 95 percent interval | Only Deckie right | Only Apple right | Sign test, p |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| GTZAN, blues | 74 | 44.6 | 28.4 | +16.2 | +6.8 to +25.7 | 13 | 1 | 0.0018 |
+| GTZAN, country | 92 | 88.0 | 92.4 | -4.3 | -12.0 to +3.3 | 4 | 8 | 0.388 |
+| GTZAN, disco | 80 | 75.0 | 80.0 | -5.0 | -13.8 to +3.8 | 5 | 9 | 0.424 |
+| GTZAN, hiphop | 34 | 64.7 | 64.7 | 0.0 | -20.6 to +20.6 | 7 | 7 | 1.000 |
+| GTZAN, jazz | 36 | 63.9 | 72.2 | -8.3 | -22.2 to +5.6 | 2 | 5 | 0.453 |
+| GTZAN, metal | 65 | 83.1 | 81.5 | +1.5 | -7.7 to +10.8 | 5 | 4 | 1.000 |
+| GTZAN, pop | 77 | 89.6 | 89.6 | 0.0 | -7.8 to +7.8 | 5 | 5 | 1.000 |
+| GTZAN, reggae | 79 | 87.3 | 92.4 | -5.1 | -10.1 to -1.3 | 0 | 4 | 0.125 |
+| GTZAN, rock | 68 | 79.4 | 72.1 | +7.4 | -4.4 to +17.6 | 10 | 5 | 0.302 |
+| GTZAN, the five party genres together (disco, hiphop, pop, reggae, rock) | 338 | 81.1 | 82.0 | -0.9 | -5.3 to +3.6 | 27 | 30 | 0.791 |
+| GTZAN, every genre | 605 | 76.9 | 76.4 | +0.5 | -2.8 to +3.6 | 51 | 48 | 0.841 |
+| All sets together | 2,016 | 72.8 | 74.3 | -1.5 | -3.3 to +0.3 | 166 | 196 | 0.127 |
+| All sets together, major-labelled | 648 | 71.6 | 63.4 | +8.2 | +4.8 to +11.4 | 91 | 38 | under 0.0001 |
+| All sets together, minor-labelled | 1,368 | 73.3 | 79.4 | -6.1 | -8.3 to -3.9 | 75 | 158 | under 0.0001 |
+
+<!-- x9: end -->

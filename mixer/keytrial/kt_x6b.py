@@ -6,7 +6,9 @@
   python kt_x6b.py tables
         every table, from files already in this folder (no audio, no model): x6_apple_gs.tsv (kt_x6.py apple),
         x6_apple_mtg_recheck.tsv, x6_probs_gs.tsv, x6_probs_gsplus.tsv and the clip tables
-        -> the part of x6_apple_gs_results.md between its two "tables" marks
+        -> the part of x6_apple_gs_results.md between its two "tables" marks; and, when letter X9's Apple sheets are
+        present (x9_giantsteps_apple.tsv, x9_gtzan_apple.tsv), GTZAN by genre and X9's pooled set by the label's mode,
+        between its two "x9" marks (x9_lines)
 
 EVALUATION ONLY. Nothing that ships is changed, nothing is fitted or tuned.
 
@@ -175,8 +177,45 @@ def tables():
         l, res[s] = rule_lines(s, E[s]); out += l
     return out, ok_all, res
 
+X9_BEGIN, X9_END = "<!-- x9: written by kt_x6b.py tables; begin -->", "<!-- x9: end -->"
+
+def x9_lines():
+    """Letter X9's paired measure (kt_x5.compare, unchanged) on GTZAN by genre and its five party genres together, and the
+    pooled set of kt_x9.py compare (MTG, GiantSteps Key, GTZAN) split by the label's mode. Requested Dec 4, 2026, after
+    the GiantSteps scores and before the GTZAN and pooled scores were looked at; secondary to kt_x9.py compare's rows."""
+    import kt_x9 as X9
+    if not os.path.exists(X9.apple_path("gtzan")) or not os.path.exists(X9.apple_path("giantsteps")): return []
+    def shown_pairs(sheet, apple):
+        out = []
+        for r in csv.DictReader(open(sheet), delimiter="\t"):
+            y = kt.key_of(r["label"]); a = kt.key_of(apple.get(r["id"], "")) if apple is not None else kt.key_of(r["apple"])
+            if y is None or a is None or r["answer"] != "key": continue
+            out.append((r["id"], y, kt.key_of(r["top_key"]) == y, a == y))
+        return out
+    ap = lambda s: {r["id"]: r["apple"] for r in csv.DictReader(open(X9.apple_path(s)), delimiter="\t")}
+    mtg = shown_pairs(X9.X5_SHEET, None); gs = shown_pairs(X9.sheet_path("gs_key"), ap("giantsteps")); gt = shown_pairs(X9.sheet_path("gtzan"), ap("gtzan"))
+    cmp_ = lambda rows: X5.compare([r[2] for r in rows], [r[3] for r in rows])
+    out = ["### GTZAN by genre, and every set together by the label's mode (letter X9's sets)", "",
+           "kt_x5.compare unchanged, on the recordings where Deckie shows a key. The pooled set is kt_x9.py compare's: MTG (letter X5), "
+           "GiantSteps Key with its original labels, and GTZAN.", "", X5.HEAD.format(what="Recordings where Deckie shows a key")]
+    for g in sorted({r[0].split(".")[0] for r in gt}):
+        out.append(X5.row(f"GTZAN, {g}", cmp_([r for r in gt if r[0].split(".")[0] == g])))
+    out.append(X5.row("GTZAN, the five party genres together (" + ", ".join(X9.DJ_GENRES) + ")", cmp_([r for r in gt if r[0].split(".")[0] in X9.DJ_GENRES])))
+    out.append(X5.row("GTZAN, every genre", cmp_(gt)))
+    pool = mtg + gs + gt
+    out.append(X5.row("All sets together", cmp_(pool)))
+    out.append(X5.row("All sets together, major-labelled", cmp_([r for r in pool if r[1] < 12])))
+    out.append(X5.row("All sets together, minor-labelled", cmp_([r for r in pool if r[1] >= 12])))
+    return out + [""]
+
 def main_tables():
     body, ok, _ = tables(); body = "\n".join([BEGIN, ""] + body + ["", END])
+    x9 = x9_lines()
+    if x9:
+        text = open(RESULTS).read()
+        if X9_BEGIN not in text: text = text.rstrip("\n") + "\n\n" + X9_BEGIN + "\n" + X9_END + "\n"
+        a, b = text.index(X9_BEGIN), text.index(X9_END) + len(X9_END)
+        open(RESULTS, "w").write(text[:a] + "\n".join([X9_BEGIN, ""] + x9 + [X9_END]) + text[b:]); print("\n".join(x9))
     text = open(RESULTS).read() if os.path.exists(RESULTS) else "# Apple on the GiantSteps clips (key trial X6, part two)\n\n" + BEGIN + "\n" + END + "\n"
     if BEGIN not in text or END not in text: sys.exit(f"{os.path.basename(RESULTS)} has lost its two tables marks")
     a, b = text.index(BEGIN), text.index(END) + len(END)
