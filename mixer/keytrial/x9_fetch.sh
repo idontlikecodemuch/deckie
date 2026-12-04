@@ -92,7 +92,7 @@ fetch_gtzan() {
     mkdir -p "$d"
     pinned_clone "$GTZAN_KEY_REPO" "$GTZAN_KEY_COMMIT" "$d/gtzan_key"
     pinned_clone "$GTZAN_REPO" "$GTZAN_COMMIT" "$d/dataset-gtzan"
-    git -C "$d/dataset-gtzan" fsck -q --no-dangling 2>/dev/null || { say "gtzan: the audio copy fails git's own check"; bad=1; }
+    git -C "$d/dataset-gtzan" fsck --no-dangling --no-progress >/dev/null 2>&1 || { say "gtzan: the audio copy fails git's own check"; bad=1; }
     if [ -n "$(git -C "$d/dataset-gtzan" status --porcelain)" ]; then say "gtzan: the audio copy differs from its pinned commit"; bad=1; fi
     n="$(find "$d/dataset-gtzan/genres" -name '*.wav' | wc -l | tr -d ' ')"
     say "gtzan: $n clips at commit $GTZAN_COMMIT; labels at $GTZAN_KEY_COMMIT"

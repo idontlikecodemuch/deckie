@@ -308,7 +308,7 @@ def mtg_by_genre(X5):
     mtg = [r for r in csv.DictReader(open(X5_SHEET), delimiter="\t") if r["answer"] == "key"]
     every = list(csv.DictReader(open(X5_SHEET), delimiter="\t")); n_all = Counter(g[r["id"]] for r in every)
     big = [x for x, k in n_all.most_common() if k >= 60]; order = [x for x in BEYOND if x in big] + sorted(x for x in big if x not in BEYOND)
-    out = ["", "#### MTG by Beatport genre (secondary)", "", X5.HEAD.format(what="Genre (clips in all, shown percent)")]
+    out = ["", "### MTG by Beatport genre (secondary)", "", X5.HEAD.format(what="Genre (clips in all, shown percent)")]
     def part(rows, name, total):
         d = [r["top_key"] == r["label"] for r in rows]; a = [r["apple"] == r["label"] for r in rows]
         out.append(X5.row(f"{name} ({total}, {pct(len(rows), total):.0f})", X5.compare(d, a)))
@@ -335,7 +335,8 @@ def main_compare():
             if not sh: continue
             out.append(X5.row(f"{SHEET_NAMES[name]} ({len(rows):,} with a plain label and an Apple key)", X5.compare(d_ok, a_ok)))
             if name != "gsplus": pool_d += d_ok; pool_a += a_ok           # GiantSteps+ is the same recordings as GiantSteps Key
-    out.append(X5.row("All of them together (GiantSteps Key's labels for the GiantSteps recordings)", X5.compare(pool_d, pool_a)))
+    if len(pool_d) > len(m_ok):
+        out.append(X5.row("All of them together (GiantSteps Key's labels for the GiantSteps recordings)", X5.compare(pool_d, pool_a)))
     tail = mtg_by_genre(X5)
     out += ["", f"Shown recordings in the pooled row: {len(pool_d):,}; the number needed for 80 percent power on a 3-point lead is {int(np.ceil(needed())):,}."] + tail
     write_between("apple", out); print("\n".join(out))
