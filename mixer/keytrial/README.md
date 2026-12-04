@@ -158,6 +158,22 @@ The rules fixed before scoring (the lean, the candidate, the thresholds, what "b
 top of `kt_x4.py` and above `main_ship`. `core/.models/deckie-key.f16` and the list `record` writes are not in the
 repository: no trained numbers are committed, and the list names people.
 
+## Research X8: music made by rule, to teach the mode
+
+Short club-style pieces in chosen keys, made by `kt_x8_made.py` from our own synthesis only, in twin pairs that
+differ only in the notes that carry the mode; added to the shipped recipe's training and compared with three
+retrains without them. Rules fixed at the top of `kt_x8.py` before any test score was looked at; results in
+`x8_made_music_results.md`. No audio, made piece or trained number is committed.
+
+```bash
+venv/bin/python kt_x8_made.py make --pairs 1200 --held 200 --jobs 4   # the twin pool, spectrograms only
+venv/bin/python kt_x8.py feats --jobs 4                               # the test sets' spectrograms
+venv/bin/python kt_x8.py train base 0 --threads 4                     # and base 1-3, made20 1, made40 1
+venv/bin/python kt_x8.py choose                                       # the share, on the validation artists -> x8_share.json
+venv/bin/python kt_x8.py score base 0                                 # each run, read as shipped
+venv/bin/python kt_x8.py check && venv/bin/python kt_x8.py report     # -> x8_made_music_results.md, x8_clips_*.tsv
+```
+
 ## Files
 
 | File | What |
@@ -172,6 +188,7 @@ repository: no trained numbers are committed, and the list names people.
 | `kt_three.py` | the three-answer reader's Python reference, its parity run against the Swift port, and the test fixture |
 | `kt_ship.py`, `kt_made.py`, `kt_scores.py`, `kt_remote_zip.py` | research X3: readers trained only on data that could ship |
 | `kt_x4.py` | research X4: pseudo-labels, no-label pretraining, the lean, the reader as shipped, its export, record, fixture and parity |
+| `kt_x8_made.py`, `kt_x8.py` | research X8: the generator of twin pieces, and the trial (training, reading as shipped, the tables) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
