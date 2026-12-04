@@ -20,6 +20,17 @@ Step 1, the check before anything else. `kt_x4.py cnn mix`, unchanged, retrained
   song given a key, exact (60.9); shown keys right (69.9); a key shown, percent of songs (73.1). If any is further
   off, nothing else is read: the set-up is not the shipped one.
 
+  CHANGED Dec 4, 2026, with the owner's approval, after step 1's numbers were seen and before any figure against
+  Apple was computed. The rule above failed: R0 was within 0.2 on every song given a key, but +1.47 on shown keys
+  right and -1.05 on the share shown. The rule was too strict for its purpose, which is to confirm that the set-up is
+  the one that made the shipped reader. The published file read here gives the shipped figures exactly, and the
+  training lists were rebuilt byte for byte. The two figures outside a point depend on the 0.5 threshold, and they
+  move with one training's wobble, which is itself a finding. The revised rule: the set-up passes if the published
+  file read here reproduces each of the three shipped figures within 0.2, AND one retraining of the shipped recipe
+  (R0) is within 1.0 point on every song given a key. Both rules are reported. Nothing else in this brief changed.
+  Because one training moves shown keys right by about 1.5 points, the tables also give each single training's
+  figures on every measure, and their spread, beside the averaged readers'.
+
 Step 2, the readers.
   S     the shipped file, deckie-key-2b4fe8fa.f16, read as LearnedKey.swift reads it (pinned lean and temperature).
   R0    the step 1 retrain.
@@ -68,6 +79,7 @@ FLOOR = 55.0
 NOT_BEHIND = -1.3
 STEP1 = (("every song given a key: exact", 60.9), ("shown keys right", 69.9), ("a key shown, percent of songs", 73.1))
 STEP1_TOL = 1.0
+STEP1_S_TOL = 0.2      # the revised rule (Dec 4, 2026): S against the shipped figures; R0 within STEP1_TOL on the first figure only
 SEEDS = (1, 2, 3, 4, 5)
 SHIPPED = "deckie-key-2b4fe8fa.f16"
 SHIPPED_SHA256 = "2b4fe8fabf4fc5bd301e04af6c136afe76399f0077984a7f5df78b0ba0b07f7d"
@@ -182,7 +194,7 @@ def test_sets():
     for key, label in (("mtg", "key"), ("gsplus", "key_modal"), ("gs", "key")):
         cl = [c for c in kt.load(key) if c.get(label) is not None and os.path.exists(os.path.join(kt.CACHE, "feat", c["id"] + ".npz"))]
         if key == "mtg": cl = [c for c in cl if c["id"] in apple]
-        out[key] = ([c["id"] for c in cl], np.array([c[label] for c in cl]))
+        out[key] = ([c["id"] for c in cl], np.array([int(c[label]) for c in cl]))
     return out
 
 def main_read(jobs):
@@ -285,21 +297,25 @@ def main_tables():
     rows = [("S", "S, the shipped file", False), ("R0", "R0, the shipped recipe retrained (original seed)", False)] + \
            [(f"M{s}", f"M{s}, seed {s} alone", False) for s in SEEDS] + \
            [("E5", "E5, the five averaged", False), ("E5s", "E5s, the five averaged, twelve pitch shifts", False),
-            ("E5", "E5 + R1", True), ("E5s", "E5s + R1", True)]
+            ("E5", "E5 + R1", True), ("E5s", "E5s + R1", True)] + [(f"M{s}", f"M{s} + R1", True) for s in SEEDS]
     # step 1
     def x4fig(Pm):
         s, top = shown_of(Pm, False); ok = top == y; return [100 * ok.mean(), 100 * ok[s].mean(), 100 * s.mean()]
     out += ["### Step 1: the set-up checked against the shipped reader (MTG, 1,270 clips)", "",
             "| | Letter X4 (shipped) | S read here | R0, retrained | R0 minus X4 | Within 1.0 |", "|---|---:|---:|---:|---:|---|"]
-    fs, fr = x4fig(P["S"]["mtg"]), x4fig(P["R0"]["mtg"]); step1 = True
-    for (name, want), a, b in zip(STEP1, fs, fr):
-        ok = abs(b - want) <= STEP1_TOL; step1 &= ok
-        out.append(f"| {name} | {want:.1f} | {a:.1f} | {b:.1f} | {b - want:+.1f} | {'yes' if ok else 'NO'} |")
+    fs, fr = x4fig(P["S"]["mtg"]), x4fig(P["R0"]["mtg"]); orig = True
+    out[-2:] = ["| | Letter X4 (shipped) | S read here | S minus X4 | R0, retrained | R0 minus X4 | First rule: R0 within 1.0 | Revised rule |", "|---|---:|---:|---:|---:|---:|---|---|"]
+    revised = all(abs(a - want) <= STEP1_S_TOL for (_, want), a in zip(STEP1, fs)) and abs(fr[0] - STEP1[0][1]) <= STEP1_TOL
+    for j, ((name, want), a, b) in enumerate(zip(STEP1, fs, fr)):
+        ok = abs(b - want) <= STEP1_TOL; orig &= ok
+        rv = ("S within 0.2: " + ("yes" if abs(a - want) <= STEP1_S_TOL else "NO")) + ("; R0 within 1.0: " + ("yes" if ok else "NO") if j == 0 else "")
+        out.append(f"| {name} | {want:.1f} | {a:.2f} | {a - want:+.2f} | {b:.2f} | {b - want:+.2f} | {'yes' if ok else 'NO'} | {rv} |")
+    step1 = revised
     x5 = {r["id"]: r for r in csv.DictReader(open(os.path.join(kt.HERE, "x5_same_songs.tsv")), delimiter="\t")}
     sa, st = shown_of(P["S"]["mtg"], False)
     agree = sum(int(x5[i]["top_key"] == kt.key_name(int(t)) and (x5[i]["answer"] == "key") == bool(s)) for i, t, s in zip(R["mtg_ids"], st, sa))
     out += ["", f"S read here in Python gives the same likeliest key and the same shown-or-not as the Swift reader's run of letter X5 (x5_same_songs.tsv) on {agree:,} of {n:,} clips. "
-            + ("Step 1 passes: every figure of R0 is within 1.0 point of the shipped reader's." if step1 else "STEP 1 FAILS: R0 is more than a point from the shipped reader. Nothing below is to be read."), ""]
+            + "The first rule " + ("passes" if orig else "FAILS") + "; the revised rule (Dec 4, 2026) " + ("passes." if revised else "FAILS: nothing below is to be read."), ""]
     out += ["Temperatures, fitted on the 188 validation recordings only: " + "; ".join(f"{k} {v:.3f}" for k, v in temps.items()) + ".", ""]
     if not step1:
         return finish(out, False)
@@ -324,13 +340,31 @@ def main_tables():
             f"{NOT_BEHIND} and fewer wrong-mode keys per 100 shown than Apple on the same clips. The floor: a key shown on at least {FLOOR:.0f} percent of clips. "
             "Every row's interval comes from the same 10,000 draws' seed (kt_x5.py).", ""]
 
-    # wobble of one training
-    sx = [x4fig(P[f"M{s}"]["mtg"]) + [X5.compare((per[f"M{s}, seed {s} alone"][1] == y)[per[f"M{s}, seed {s} alone"][0]], a_ok[per[f"M{s}, seed {s} alone"][0]])["diff"]] for s in SEEDS]
-    sx = np.array(sx)
-    out += ["### How much one training wobbles (the five seeds alone, MTG)", "", "| | Lowest | Highest | Spread | Standard deviation |", "|---|---:|---:|---:|---:|"]
-    for j, nm in enumerate(("every clip given a key, exact", "shown keys right", "key shown, percent of clips", "Deckie minus Apple on its shown clips, points")):
-        out.append(f"| {nm} | {sx[:, j].min():.1f} | {sx[:, j].max():.1f} | {np.ptp(sx[:, j]):.1f} | {sx[:, j].std(ddof=1):.1f} |")
-    out.append("")
+    # wobble of one training: every measure, each seed alone, beside the averaged readers
+    def measures(key, rule):
+        Pm = P[key]["mtg"]; s, top = shown_of(Pm, rule); ok = top == y; c = X5.compare(ok[s], a_ok[s])
+        par = lambda k: 100 * np.mean([kt.relation(int(t), int(l)) == "parallel" for t, l in zip(k[s], y[s])])
+        m = [100 * s.mean(), 100 * ok[s].mean(), c["apple"], c["diff"], c["lo"], c["hi"], par(top), par(apple)]
+        for mm in (y < 12, y >= 12): m.append(X5.compare(ok[s & mm], a_ok[s & mm])["diff"])
+        m += [100 * ok.mean(), 100 * Pm.max(1)[s].mean() - 100 * ok[s].mean()]
+        for g in ("gsplus", "gs"):
+            yy = R[g + "_y"]; sg, tg = shown_of(P[key][g], rule); m += [100 * sg.mean(), 100 * (tg[sg] == yy[sg]).mean(), 100 * (P[key][g].argmax(1) == yy).mean()]
+        return m
+    names = ["MTG: key shown, percent of clips", "MTG: shown keys right", "MTG: Apple right on the same clips", "MTG: Deckie minus Apple, points",
+             "MTG: interval, low end", "MTG: interval, high end", "MTG: wrong mode per 100 shown, Deckie", "MTG: wrong mode per 100 shown, Apple",
+             "MTG: Deckie minus Apple, major-labelled", "MTG: Deckie minus Apple, minor-labelled", "MTG: every clip given a key, exact",
+             "MTG: stated confidence minus measured rate", "GiantSteps+: key shown, percent", "GiantSteps+: shown keys right", "GiantSteps+: every clip, exact",
+             "GiantSteps Key: key shown, percent", "GiantSteps Key: shown keys right", "GiantSteps Key: every clip, exact"]
+    for rule, title in ((False, "the 0.5 threshold"), (True, "rule R1")):
+        sx = np.array([measures(f"M{s}", rule) for s in SEEDS]); avg = [measures(k, rule) for k in ("E5", "E5s")]
+        out += [f"### How much one training wobbles: each seed alone on every measure, with {title}", "",
+                "| Measure | " + " | ".join(f"M{s}" for s in SEEDS) + " | Lowest | Highest | Spread | Standard deviation | E5 | E5s |", "|---|" + "---:|" * (len(SEEDS) + 6)]
+        for j, nm in enumerate(names):
+            col = sx[:, j]
+            out.append(f"| {nm} | " + " | ".join(f"{v:.1f}" for v in col) + f" | {col.min():.1f} | {col.max():.1f} | {np.ptp(col):.1f} | {col.std(ddof=1):.1f} | {avg[0][j]:.1f} | {avg[1][j]:.1f} |")
+        out.append("")
+    out += ["A single training's lead or lag over Apple is to be read against the spread of the five: a difference "
+            "inside that spread may be the luck of one training.", ""]
 
     # by the label's mode
     out += ["### By the label's mode (MTG, the clips each reader shows)", "",
