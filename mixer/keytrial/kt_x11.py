@@ -75,8 +75,23 @@ THE MEASURES.
   Gain or wobble. The candidate's gain counts as more than one training's variation only if, on shown keys right at
     the shipped reader's coverage, all three students are above all three trainings of X4's recipe (the shipped file
     and base 1 and 2) on MTG and on at least one of the other two sets.
-  MTG has been looked at in letters X4 and X5. A result on it here is not a confirmation."""
-import os, sys, json, time, hashlib, collections
+  MTG has been looked at in letters X4 and X5. A result on it here is not a confirmation.
+
+ADDED ON DEC 4, 2026, BEFORE ANY TRAINING OF THIS LETTER WAS SCORED ON A TEST CLIP (the first student was still
+training; nothing above is changed). THE MAIN MEASURE IS NOW THE POOLED ONE. Apple has since read the GiantSteps
+  clips and GTZAN (letter X9: x9_giantsteps_apple.tsv, x9_gtzan_apple.tsv). On every clip of MTG, GiantSteps Key (its
+  original labels) and GTZAN that has a plain label and an Apple key and where the reader shows a key: the reader's
+  share right minus Apple's, kt_x5.compare unchanged, for all such clips and split by the label's mode. Ahead of
+  Apple: the pooled difference is above zero and its interval excludes zero. MTG alone is still reported.
+  GTZAN (837 thirty-second clips with a key label, x9_gtzan.tsv; fetched by x9_fetch.sh) is read here the same way
+  as the other sets: `gtzan` below makes each clip's spectrogram and reads it with the shipped numbers and with
+  every training. It is a test set: nothing is trained, chosen or tuned on it. The lean and the rule for the
+  temperature stay as fixed above whatever the split by mode shows.
+  One training of the shipped recipe moves shown keys right by about 1.5 points (letter X7), so the pooled measure
+  is given for all three students and for the two trainings of X4's recipe, not for the candidate alone.
+
+  python kt_x11.py gtzan <folder x9_fetch.sh filled> [--jobs 4]   # after the trainings, before `tables`"""
+import os, sys, json, time, hashlib, collections, csv
 import numpy as np
 import kt, kt_ship as KS, kt_x4 as X4, kt_x5 as X5
 
@@ -198,6 +213,46 @@ def main_read(kind, seed, jobs):
     np.savez_compressed(cache(f"x11_read_{kind}_{seed}.npz"), **res)
     print(f"{kind} {seed}: read; SHA-256 of its numbers as 16-bit floats {res['sha256']}", flush=True)
 
+# ------------------------------------------------------------------------------------------------ GTZAN (added Dec 4, 2026)
+def gtzan_clips():
+    """GTZAN's clips with a plain key label and an Apple key, from letter X9's sheets: ids, labels, Apple's keys."""
+    import kt_x9 as X9
+    apple = {r["id"]: kt.key_of(r["apple"]) for r in csv.DictReader(open(X9.apple_path("gtzan")), delimiter="\t")}
+    rows = [r for r in csv.DictReader(open(X9.sheet_path("gtzan")), delimiter="\t") if kt.key_of(r["label"]) is not None and apple.get(r["id"]) is not None]
+    return rows, np.array([kt.key_of(r["label"]) for r in rows]), np.array([apple[r["id"]] for r in rows])
+
+def _gt_feat(item):
+    cid, path = item; out = os.path.join(kt.CACHE, "x11_gtzan", cid + ".npz")
+    if os.path.exists(out): return None
+    import soundfile as sf, librosa, kt_extract as KE
+    try:
+        y, sr = sf.read(path, dtype="float32", always_2d=True); y = y.mean(axis=1)
+        if sr != 44100: y = librosa.resample(y, orig_sr=sr, target_sr=44100, res_type="soxr_hq")
+        np.savez_compressed(out, L=KE.logspec(y).astype(np.float16)); return None
+    except Exception as ex: return cid, str(ex)[:80]
+
+def main_gtzan(data, jobs):
+    global _flat
+    import torch, multiprocessing as mp, kt_cnn as C, kt_x9 as X9
+    torch.set_num_threads(1); os.makedirs(cache("x11_gtzan"), exist_ok=True)
+    rows, y, _ = gtzan_clips(); rec = X9.gtzan_recordings(data)
+    with mp.get_context("fork").Pool(jobs) as pool: bad = [b for b in pool.map(_gt_feat, [(r["id"], rec[r["id"]]) for r in rows], chunksize=8) if b]
+    if bad: sys.exit(f"GTZAN clips not read: {bad[:5]}")
+    Ls = [np.load(cache(f"x11_gtzan/{r['id']}.npz"))["L"] for r in rows]
+    todo = [("shipped", "x4_cnn_mix.pt")] + [(f"{k}_{s}", f"x11_{k}_{s}.pt") for k, ss in (("student", STUDENT_SEEDS), ("base", BASE_SEEDS)) for s in ss]
+    for name, pt in todo:
+        if not os.path.exists(cache(pt)) or os.path.exists(cache(f"x11_gtzan_{name}.npy")): continue
+        model = C.Net(); model.load_state_dict(torch.load(cache(pt))); model.eval(); _flat = X4.folded(model).astype("<f2").astype(np.float32)
+        with mp.get_context("fork").Pool(jobs) as pool: np.save(cache(f"x11_gtzan_{name}.npy"), np.array(pool.map(_read, Ls, chunksize=8)))
+        print(f"GTZAN read with {name}", flush=True)
+
+def shipped_gtzan():
+    """The shipped numbers on GTZAN read here, and how many of its answers differ from letter X9's sheet (the Swift core)."""
+    rows, _, _ = gtzan_clips(); lp = np.load(cache("x11_gtzan_shipped.npy")).copy(); lp[:, 12:] += SHIPPED_LEAN; P = X4.softmax(lp / SHIPPED_T)
+    kind, k, _ = answers(P)
+    differ = sum((r["answer"] == "key") != (kind[i] == 0) or (kind[i] == 0 and kt.key_of(r["top_key"]) != k[i]) for i, r in enumerate(rows))
+    return P, differ
+
 # ------------------------------------------------------------------------------------------------ the tables
 def answers(P):
     k = P.argmax(1); home = P[:, :12] + P[:, 12:]; h = home.argmax(1)
@@ -207,7 +262,9 @@ def reader(kind, seed, share):
     R = np.load(cache(f"x11_read_{kind}_{seed}.npz")); tm = float(R["train_minor"]); lean = float(np.log(share / (1 - share)) - np.log(tm / (1 - tm)))
     def lp(key): a = R[key].copy(); a[:, 12:] += lean; return a
     T = X4.temperature(lp("va"), R["va_y"], X4.lean_weights(R["va_y"], share))
-    return {key: X4.softmax(lp(key) / T) for _, key in SETS}, {"T": T, "lean": lean, "tm": tm, "sha": str(R["sha256"]), "info": R["info"]}
+    by = {key: X4.softmax(lp(key) / T) for _, key in SETS}
+    g = np.load(cache(f"x11_gtzan_{kind}_{seed}.npy")).copy(); g[:, 12:] += lean; by["gtzan"] = X4.softmax(g / T)
+    return by, {"T": T, "lean": lean, "tm": tm, "sha": str(R["sha256"]), "info": R["info"]}
 
 def main_tables():
     share = json.load(open(os.path.join(kt.HERE, "x4_lean.json")))["lean_minor_share"]
@@ -215,10 +272,34 @@ def main_tables():
     if [c[0] for c in clips] != list(M["ids"]): sys.exit("the MTG clips are not kt_x5's clips, in order")
     y = M["key"]; apple = np.array([kt.key_of(c[2]) for c in clips]); a_ok = apple == y
     R = {"the shipped reader": ({key: np.load(cache(f"x4_shipped_{key}.npy")) for _, key in SETS}, None)}
+    R["the shipped reader"][0]["gtzan"], gt_differ = shipped_gtzan()
     for s in STUDENT_SEEDS: R[f"student {s}" + (" (THE CANDIDATE)" if s == CANDIDATE else " (for the wobble only)")] = reader("student", s, share)
     for s in BASE_SEEDS: R[f"X4's recipe trained again, seed {s} (for the wobble only)"] = reader("base", s, share)
+    # the pooled measure, added Dec 4, 2026: MTG, GiantSteps Key and GTZAN, clips with an Apple key where the reader shows a key
+    import kt_x9 as X9
+    G = sets[2]; ga = {r["id"]: kt.key_of(r["apple"]) for r in csv.DictReader(open(X9.apple_path("giantsteps")), delimiter="\t")}
+    g_apple = np.array([ga.get(str(i)) if ga.get(str(i)) is not None else -1 for i in G["ids"]]); _, t_y, t_apple = gtzan_clips()
+    parts = (("MTG", "mtg", y, apple), ("GiantSteps Key", "gs", G["key"], g_apple), ("GTZAN", "gtzan", t_y, t_apple))
+    out = ["### The main measure: against Apple on MTG, GiantSteps Key and GTZAN together", "",
+           "On the clips with an Apple key where the reader shows a key; kt_x5.compare unchanged. This measure was added on Dec 4, 2026, before any training of this letter was scored on a test clip.", "",
+           X5.HEAD.format(what="Reader, and the clips")]
+    pooled = {}
+    for name, (by, _) in R.items():
+        d, a_, yy, part = [], [], [], []
+        for label, key, ty, ta in parts:
+            kind, k, _ = answers(by[key]); s = (kind == 0) & (ta >= 0); d += list((k == ty)[s]); a_ += list((ta == ty)[s]); yy += list(ty[s]); part += [label] * int(s.sum())
+        d, a_, yy, part = np.array(d), np.array(a_), np.array(yy), np.array(part); pooled[name] = X5.compare(d, a_)
+        out.append(X5.row(f"**{name}: all three sets**", pooled[name]))
+        out.append(X5.row(f"{name}: major-labelled", X5.compare(d[yy < 12], a_[yy < 12]))); out.append(X5.row(f"{name}: minor-labelled", X5.compare(d[yy >= 12], a_[yy >= 12])))
+        for label, _, _, _ in parts: out.append(X5.row(f"{name}: {label} alone", X5.compare(d[part == label], a_[part == label])))
+    names_ = list(R); c = pooled[names_[CANDIDATE]]; ds = [pooled[n]["diff"] for n in names_]
+    out += ["", f"- **Verdict.** The candidate is {'ahead of Apple' if c['diff'] > 0 and c['lo'] > 0 else 'not ahead of Apple'} on the pooled measure ({X5.signed(c['diff'])} points, interval {X5.signed(c['lo'])} to {X5.signed(c['hi'])}). "
+            f"The pooled difference across the three students: {', '.join(X5.signed(pooled[n]['diff']) for n in names_ if n.startswith('student'))}; across the three trainings of X4's recipe (the shipped file first): "
+            f"{', '.join(X5.signed(pooled[n]['diff']) for n in names_ if not n.startswith('student'))}.",
+            f"- The shipped numbers read here (Python, spectrogram from soundfile and a 44.1 kHz resample) and by the Swift core (x9_gtzan.tsv) give a different answer on {gt_differ} of {len(t_y)} GTZAN clips.", ""]
+    head_pool = out
     wm = lambda pred, sel: 100 * float(np.mean([kt.relation(int(a), int(b)) == "parallel" for a, b in zip(pred[sel], y[sel])]))
-    out = ["### Against Apple, on MTG: the keys each reader shows, against Apple's keys on the same clips", "",
+    out = head_pool + ["### Against Apple, on MTG: the keys each reader shows, against Apple's keys on the same clips", "",
            "| reader | clips shown a key, percent | clips | Deckie right | Apple right | Deckie minus Apple, points | 95 percent interval | only Deckie right | only Apple right | sign test, p | wrong mode per 100 shown: Deckie | Apple | stated confidence of shown keys | verdict |",
            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for name, (by, _) in R.items():
@@ -258,6 +339,9 @@ def main_tables():
         out.append(f"| {name} | `python kt_x11.py train {kind} {seed} --threads 4` | {int(i[0])} | {int(i[5])} | {int(i[2])} | {100 * i[3]:.1f} | {i[4] / 60:.0f} | {100 * n['tm']:.1f} | {n['T']:.3f} | `{n['sha']}` |")
     out.append("")
     P = R[cand][0]
+    with open(os.path.join(kt.HERE, "x11_probs_gtzan.tsv"), "w") as f:
+        f.write("id\tlabel\t" + "\t".join(f"p_{i}" for i in range(24)) + "\n")
+        for r, yi, p in zip(gtzan_clips()[0], t_y, P["gtzan"]): f.write(f"{r['id']}\t{kt.key_name(int(yi))}\t" + "\t".join(f"{v:.5f}" for v in p) + "\n")
     for D, (_, key) in zip(sets, SETS):
         with open(os.path.join(kt.HERE, f"x11_probs_{key}.tsv"), "w") as f:
             f.write("id\tlabel\t" + "\t".join(f"p_{i}" for i in range(24)) + "\n")
@@ -273,4 +357,5 @@ if __name__ == "__main__":
     if a[1] == "teach": main_teach(opt("--jobs", 4))
     elif a[1] == "train": main_train(a[2], int(a[3]), opt("--threads", 4))
     elif a[1] == "read": main_read(a[2], int(a[3]), opt("--jobs", 4))
+    elif a[1] == "gtzan": main_gtzan(a[2], opt("--jobs", 4))
     elif a[1] == "tables": main_tables()
