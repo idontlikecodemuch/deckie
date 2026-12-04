@@ -172,6 +172,7 @@ repository: no trained numbers are committed, and the list names people.
 | `kt_three.py` | the three-answer reader's Python reference, its parity run against the Swift port, and the test fixture |
 | `kt_ship.py`, `kt_made.py`, `kt_scores.py`, `kt_remote_zip.py` | research X3: readers trained only on data that could ship |
 | `kt_x4.py` | research X4: pseudo-labels, no-label pretraining, the lean, the reader as shipped, its export, record, fixture and parity |
+| `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
