@@ -8,6 +8,8 @@
   python kt_x6.py tables
         every table, from those three sheets and files already in this folder (no audio, no model)
         -> the part of x6_mode_clear_results.md between its two "tables" marks
+  python kt_x6.py manifest <out.json>      (needs $DECKIE_KT_DATA) the GiantSteps clip list for tools/mubench on a Mac
+  python kt_x6.py apple <mubench outdir>   Apple's <id>.mu.json files -> x6_apple_gs.tsv (id, Apple, ranges)
 
 EVALUATION ONLY. Nothing that ships is changed, nothing is fitted or tuned, and no audio or trained number is written:
 the sheets hold clip ids, labels, the reader's 24 probabilities and the untrained row A's mode per home note.
@@ -273,7 +275,8 @@ def tables():
             f"below {NOT_BEHIND}, and Deckie's wrong-mode errors per 100 shown keys fewer than Apple's); fails the floor (a key shown on fewer than "
             f"{FLOOR:.0f} percent of the 1,270); fails the GiantSteps check (shown keys right less often than R0's on GiantSteps+ or GiantSteps Key).", ""]
 
-    out += ["### The same, by the label's mode", "", X5.HEAD.format(what="Rule, clips where it shows a key").replace("| Clips |", "| Clips | Shown, percent of the label's clips |")]
+    out += ["### The same, by the label's mode", "", X5.HEAD.format(what="Rule, clips where it shows a key").replace("| Clips |", "| Clips | Shown, percent of the label's clips |")
+            .replace("|---|---:|", "|---|---:|---:|")]
     for rule in RULES:
         r = res[rule]
         for nm, c, sh in (("major-labelled", r["cma"], r["shown_ma"]), ("minor-labelled", r["cmi"], r["shown_mi"])):
@@ -296,8 +299,40 @@ def main_tables():
     open(RESULTS, "w").write(text[:a] + body + text[b:]); print(body)
     if not ok: sys.exit(1)
 
+# ------------------------------------------------------------------------------------------------ Apple on GiantSteps (on a Mac)
+APPLE_GS = os.path.join(kt.HERE, "x6_apple_gs.tsv")
+
+def main_manifest(out):
+    """The clip list for tools/mubench (-manifest): every GiantSteps Key clip and any GiantSteps+ clip with audio of its
+    own, by the paths kt.load gives under $DECKIE_KT_DATA. One reading serves both sets (the same recordings)."""
+    import json
+    jobs = {}
+    for s in ("gs", "gsplus"):
+        for c in kt.load(s): jobs.setdefault(c["id"], c["path"])
+    json.dump([{"id": i, "path": os.path.abspath(p)} for i, p in sorted(jobs.items(), key=lambda x: int(x[0]))], open(out, "w"), indent=0)
+    print(f"{len(jobs)} clips -> {out}")
+
+def main_apple(outdir):
+    """tools/mubench's <id>.mu.json files -> x6_apple_gs.tsv (id, Apple, ranges): Apple's key is its longest key range,
+    as for the MTG clips (mixer/key_outside_apple.py); empty when it gave none."""
+    import json, glob
+    import bench_mu as BM
+    rows = []
+    for f in sorted(glob.glob(os.path.join(outdir, "*.mu.json")), key=lambda f: int(os.path.basename(f).split(".")[0])):
+        cid = os.path.basename(f).split(".")[0]; rngs = ((json.load(open(f)).get("key") or {}).get("ranges")) or []
+        key = ""
+        if rngs:
+            best = max(rngs, key=lambda x: BM.secs(x["range"]["duration"]) if isinstance(x["range"]["duration"], dict) else float(x["range"]["duration"]))
+            cam = BM.camelot(best["value"]); key = kt.key_name(kt.CAM.index(cam)) if cam in kt.CAM else ""
+        rows.append((cid, key, len(rngs)))
+    with open(APPLE_GS, "w") as fh:
+        fh.write("id\tApple\tranges\n"); fh.writelines(f"{a}\t{b}\t{c}\n" for a, b, c in rows)
+    print(f"{len(rows)} clips, {sum(1 for r in rows if r[1])} with a key -> {os.path.basename(APPLE_GS)}")
+
 if __name__ == "__main__":
     a = sys.argv
     if len(a) >= 4 and a[1] == "run": main_run(a[2], a[3], int(a[a.index("--jobs") + 1]) if "--jobs" in a else 4)
     elif len(a) == 2 and a[1] == "tables": main_tables()
+    elif len(a) == 3 and a[1] == "manifest": main_manifest(a[2])
+    elif len(a) == 3 and a[1] == "apple": main_apple(a[2])
     else: sys.exit(__doc__)
