@@ -6,6 +6,8 @@ audio, data set or trained number is written into the repository.
   python kt_x7.py train <seed> [--threads 2]   the shipped recipe (kt_x4.py cnn mix) with another seed -> $CACHE/x7_seed<seed>.pt
   python kt_x7.py read [--jobs 4]              every reader on the validation recordings and the three outside sets
                                                -> $CACHE/x7_read.npz, and the sheets x7_clips_mtg.tsv, x7_clips_gsplus.tsv, x7_clips_gs.tsv
+  python kt_x7.py gtzan <data folder> [--jobs 2]  GTZAN's labelled clips (x9_gtzan.tsv; audio as x9_fetch.sh lays it out)
+                                               -> the spectrogram kt_extract.py makes, $CACHE/x7_gtzan/<id>.npz
   python kt_x7.py step1 [--jobs 4]             step 1 alone: S and R0 on the validation recordings and MTG -> x7_averaged_results.md
   python kt_x7.py tables                       every table -> x7_averaged_results.md, between its two "tables" marks
 
@@ -68,7 +70,22 @@ Step 3, the measure. On the 1,270 MTG clips with a plain label and an Apple read
     It is read for the readers with the plain 0.5 threshold; R1 changes the share shown, so its rows give the share
     shown and the shown keys right on each set beside S's.
   MTG is the set already looked at in letters X4 and X5; whatever is found here needs clips Apple has not yet read to
-  be confirmed."""
+  be confirmed.
+
+ADDED Dec 4, 2026, before any reader here was scored against Apple (no figure against Apple had been computed):
+  The pooled measure. Apple has since read GiantSteps Key and GTZAN (letter X9: x9_giantsteps_apple.tsv,
+    x9_gtzan_apple.tsv). The same paired measure, the same verdict words and the same floor, on every clip of MTG
+    (1,270), GiantSteps Key (604, its original labels) and GTZAN (its clips with a plain label and an Apple key) where
+    the reader shows a key, pooled; and the same split by the label's mode. This is now the main measure. MTG alone
+    is still reported with its verdicts, as fixed above. GTZAN's clips are read from the spectrogram kt_extract.py
+    makes (kt_x7.py gtzan), the whole thirty seconds.
+  The named candidate: E5s, the five averaged and read at twelve pitch shifts, at the shipped 0.5 threshold. It is
+    named because it is the brief's whole proposal (both changes) and changes nothing else; it was named before any
+    test score of it was seen. The other readers are reported beside it and are not candidates chosen after the fact.
+    No lean, threshold or temperature is changed because of these figures.
+  The check of the pooled reading. S read here must agree with the Swift reader's sheets of letter X9 (x9_gs_key.tsv,
+    x9_gtzan.tsv) on the likeliest key and on shown-or-not, and its pooled figures are given beside letter X9's
+    (72.8 against Apple's 74.3 on 2,016 clips)."""
 import os, sys, csv, json, time, hashlib
 import numpy as np
 import kt
@@ -85,6 +102,7 @@ SHIPPED = "deckie-key-2b4fe8fa.f16"
 SHIPPED_SHA256 = "2b4fe8fabf4fc5bd301e04af6c136afe76399f0077984a7f5df78b0ba0b07f7d"
 SETS = (("mtg", "MTG, 1,270"), ("gsplus", "GiantSteps+, 468"), ("gs", "GiantSteps Key, 604"))
 READ = os.path.join(kt.CACHE, "x7_read.npz")
+SHEET_SETS = ("mtg", "gsplus", "gs", "gtzan")
 RESULTS = os.path.join(kt.HERE, "x7_averaged_results.md")
 BEGIN, END = "<!-- tables: written by kt_x7.py tables; begin -->", "<!-- tables: end -->"
 SWIFT = os.path.join(kt.HERE, "..", "..", "core", "Sources", "DeckieCore", "Key", "LearnedKey.swift")
@@ -197,6 +215,29 @@ def test_sets():
         out[key] = ([c["id"] for c in cl], np.array([int(c[label]) for c in cl]))
     return out
 
+GTZAN_DIR = os.path.join(kt.CACHE, "x7_gtzan")
+
+def _gtzan_one(item):
+    import key_parity as KP, kt_extract as KE
+    cid, path = item; dst = os.path.join(GTZAN_DIR, cid + ".npz")
+    if os.path.exists(dst): return True
+    y, _ = KP.load44(path); np.savez_compressed(dst + ".tmp.npz", L=KE.logspec(y).astype(np.float16)); os.replace(dst + ".tmp.npz", dst); return True
+
+def main_gtzan(data, jobs):
+    """The spectrogram of every GTZAN clip with a label in x9_gtzan.tsv, made exactly as kt_extract.py makes L."""
+    from multiprocessing import Pool
+    os.makedirs(GTZAN_DIR, exist_ok=True)
+    ids = [r["id"] for r in csv.DictReader(open(os.path.join(kt.HERE, "x9_gtzan.tsv")), delimiter="\t")]
+    items = [(i, os.path.join(data, "gtzan", "dataset-gtzan", "genres", i.split(".")[0], i + ".wav")) for i in ids]
+    with Pool(jobs) as pool: ok = pool.map(_gtzan_one, items, chunksize=8)
+    print(f"GTZAN: {sum(ok)} of {len(ids)} clips")
+
+def gtzan_set():
+    """GTZAN's clips with a plain label and an Apple key (x9_gtzan.tsv, x9_gtzan_apple.tsv): ids, labels, spectrograms."""
+    apple = {r["id"]: r["apple"] for r in csv.DictReader(open(os.path.join(kt.HERE, "x9_gtzan_apple.tsv")), delimiter="\t")}
+    rows = [r for r in csv.DictReader(open(os.path.join(kt.HERE, "x9_gtzan.tsv")), delimiter="\t") if kt.key_of(r["label"]) is not None and apple.get(r["id"])]
+    return [r["id"] for r in rows], np.array([int(kt.key_of(r["label"])) for r in rows]), [np.load(os.path.join(GTZAN_DIR, r["id"] + ".npz"))["L"] for r in rows]
+
 def main_read(jobs):
     import kt_cnn as C, kt_ship as KS, kt_x4 as X4
     from multiprocessing import Pool
@@ -210,6 +251,7 @@ def main_read(jobs):
         if f"{len(ids):,}" not in name: sys.exit(f"{name}: {len(ids)} clips")
         cl = {c["id"]: c for c in C.get(key)}; clips = [cl[i] for i in ids]; C.load_L(clips)
         groups[key] = (ids, y, [c["L"] for c in clips])
+    groups["gtzan"] = gtzan_set()
     res = {"names": np.array([m[0] for m in models]), "leans": np.array([m[2] for m in models]), "share": np.array(share)}
     t0 = time.time()
     with Pool(jobs, initializer=_init, initargs=(flats,)) as pool:
@@ -237,7 +279,7 @@ def softmax(x): x = x - x.max(-1, keepdims=True); e = np.exp(x); return e / e.su
 def readers(R):
     """name -> {set: (N, 24) probabilities}, and the temperatures. Temperatures are fitted on 'va' only."""
     import kt_x4 as X4
-    names = list(R["names"]); leans = R["leans"]; share = float(R["share"]); groups = ["va"] + [k for k, _ in SETS]
+    names = list(R["names"]); leans = R["leans"]; share = float(R["share"]); groups = ["va"] + [k for k, _ in SETS] + ["gtzan"]
     yv = R["va_y"]; w = X4.lean_weights(yv, share); out = {}; temps = {}
     def lean(lp, k): lp = lp.copy(); lp[..., 12:] += leans[k]; return lp
     # S: as LearnedKey.swift, pinned temperature
@@ -263,6 +305,21 @@ def shown_of(P, rule):
     return s, top
 
 # ------------------------------------------------------------------------------------------------ the tables
+def apple_of(R, g, y_mtg_apple):
+    """Apple's key per clip of a set of the pooled measure (-1 where Apple gave none) and whether Apple read it."""
+    ids = list(R[g + "_ids"])
+    if g == "mtg": return y_mtg_apple, np.ones(len(ids), bool)
+    f = {"gs": "x9_giantsteps_apple.tsv", "gtzan": "x9_gtzan_apple.tsv"}[g]
+    a = {r["id"]: r["apple"] for r in csv.DictReader(open(os.path.join(kt.HERE, f)), delimiter="\t")}
+    key = np.array([-1 if kt.key_of(a.get(i) or "") is None else int(kt.key_of(a[i])) for i in ids]); read = np.array([bool(a.get(i)) for i in ids])
+    return key, read
+
+def swift_agree(R, P, g, sheet):
+    """S read here against the Swift reader's sheet of letter X9: clips with the same likeliest key and shown-or-not."""
+    sw = {r["id"]: r for r in csv.DictReader(open(os.path.join(kt.HERE, sheet)), delimiter="\t")}
+    s, top = shown_of(P["S"][g], False); ids = list(R[g + "_ids"])
+    return sum(int(i in sw and kt.key_of(sw[i]["top_key"]) == int(t) and (sw[i]["answer"] == "key") == bool(x)) for i, t, x in zip(ids, top, s)), len(ids)
+
 def apple_mtg(ids, y):
     rows = {r["id"]: r for r in csv.DictReader(open(os.path.join(kt.HERE, "x_clips_mtg_key.tsv")), delimiter="\t")}
     a = np.array([kt.key_of(rows[i]["Apple"]) for i in ids]); lab = np.array([kt.key_of(rows[i]["key"]) for i in ids])
@@ -270,7 +327,7 @@ def apple_mtg(ids, y):
     return a
 
 def write_sheets(P, R):
-    for key, _ in SETS:
+    for key in SHEET_SETS:
         path = os.path.join(kt.HERE, f"x7_clips_{key}.tsv"); keys = [kt.key_name(k) for k in range(24)]
         with open(path, "w", newline="") as fh:
             w = csv.writer(fh, delimiter="\t", lineterminator="\n")
@@ -281,7 +338,7 @@ def write_sheets(P, R):
 def check_sheets(P, R):
     """the E5 and E5s answers read back from the sheets (five decimals) against the full numbers."""
     diff = 0
-    for key, _ in SETS:
+    for key in SHEET_SETS:
         rows = list(csv.DictReader(open(os.path.join(kt.HERE, f"x7_clips_{key}.tsv")), delimiter="\t"))
         if [r["id"] for r in rows] != list(R[key + "_ids"]): sys.exit(f"x7_clips_{key}.tsv: clips out of order")
         for tag in ("E5", "E5s"):
@@ -340,6 +397,52 @@ def main_tables():
             f"{NOT_BEHIND} and fewer wrong-mode keys per 100 shown than Apple on the same clips. The floor: a key shown on at least {FLOOR:.0f} percent of clips. "
             "Every row's interval comes from the same 10,000 draws' seed (kt_x5.py).", ""]
 
+    # the pooled measure (added Dec 4, 2026, before any reader was scored against Apple)
+    POOL = ("mtg", "gs", "gtzan"); AP = {g: apple_of(R, g, apple) for g in POOL}
+    gs9 = {r["id"]: r["label"] for r in csv.DictReader(open(os.path.join(kt.HERE, "x9_gs_key.tsv")), delimiter="\t")}
+    if any(kt.key_of(gs9[i]) != int(l) for i, l in zip(R["gs_ids"], R["gs_y"])): sys.exit("GiantSteps Key's labels differ from x9_gs_key.tsv")
+    def pooled(key, rule, sets=POOL):
+        d, a, lab, top_s, ap_s, n_all, n_shown = [], [], [], [], [], 0, 0
+        for g in sets:
+            yy = R[g + "_y"]; ak, read = AP[g]; s, top = shown_of(P[key][g], rule); keep = s & read
+            d += list(top[keep] == yy[keep]); a += list(ak[keep] == yy[keep]); lab += list(yy[keep]); top_s += list(top[keep]); ap_s += list(ak[keep])
+            n_all += int(read.sum()); n_shown += int(keep.sum())
+        return np.array(d), np.array(a), np.array(lab), np.array(top_s), np.array(ap_s), 100 * n_shown / n_all
+    def wrong_mode(k, lab): return 100 * np.mean([kt.relation(int(t), int(l)) == "parallel" if t >= 0 else False for t, l in zip(k, lab)])
+    ag = {g: swift_agree(R, P, g, f) for g, f in (("gs", "x9_gs_key.tsv"), ("gtzan", "x9_gtzan.tsv"))}
+    d, a, lab, _, _, sh = pooled("S", False); c = X5.compare(d, a)
+    out += ["### The pooled measure: MTG, GiantSteps Key and GTZAN together (the main measure; added Dec 4, 2026, before any reader was scored against Apple)", "",
+            f"Clips Apple has read: MTG {AP['mtg'][1].sum():,}, GiantSteps Key {AP['gs'][1].sum():,}, GTZAN {AP['gtzan'][1].sum():,}. "
+            f"S read here agrees with the Swift reader's sheets of letter X9 on the likeliest key and shown-or-not on {ag['gs'][0]:,} of {ag['gs'][1]:,} GiantSteps Key clips and {ag['gtzan'][0]:,} of {ag['gtzan'][1]:,} GTZAN clips. "
+            f"S here, pooled: {c['deckie']:.1f} percent right against Apple's {c['apple']:.1f} on {c['n']:,} shown clips (letter X9, the Swift reader: 72.8 against 74.3 on 2,016). "
+            "The named candidate is E5s.", "",
+            "| Reader | Key shown, percent of clips | Clips shown | Deckie right, percent | Apple right, percent | Deckie minus Apple, points | 95 percent interval | Only Deckie right | Only Apple right | Sign test, p | Wrong mode per 100 shown: Deckie | Apple | Major-labelled: minus Apple (interval) | Minor-labelled: minus Apple (interval) | Verdict |",
+            "|---|" + "---:|" * 13 + "---|"]
+    pool_diff = {}
+    for key, name, rule in rows:
+        d, a, lab, tp, ap, sh = pooled(key, rule); c = X5.compare(d, a); wd, wa = wrong_mode(tp, lab), wrong_mode(ap, lab)
+        mj = X5.compare(d[lab < 12], a[lab < 12]); mn = X5.compare(d[lab >= 12], a[lab >= 12])
+        if sh < FLOOR: v = "fails the floor"
+        elif c["diff"] > 0 and c["lo"] > 0: v = "ahead"
+        elif c["diff"] >= NOT_BEHIND and wd < wa: v = "not behind and safer"
+        else: v = "neither"
+        pool_diff[name] = c["diff"]; nm = f"**{name}** (the named candidate)" if (key, rule) == ("E5s", False) else name
+        out.append(f"| {nm} | {sh:.1f} | {c['n']:,} | {c['deckie']:.1f} | {c['apple']:.1f} | {X5.signed(c['diff'])} | {X5.signed(c['lo'])} to {X5.signed(c['hi'])} | {c['only_d']} | {c['only_a']} | {X5.p_text(c['p'])} | {wd:.1f} | {wa:.1f} | "
+                   f"{X5.signed(mj['diff'])} ({X5.signed(mj['lo'])} to {X5.signed(mj['hi'])}) | {X5.signed(mn['diff'])} ({X5.signed(mn['lo'])} to {X5.signed(mn['hi'])}) | {v} |")
+    for rule, tag in ((False, ""), (True, " + R1")):
+        v = np.array([pool_diff[f"M{s}, seed {s} alone" if not rule else f"M{s} + R1"] for s in SEEDS])
+        out.append(f"\nThe five single trainings{tag or ' at the 0.5 threshold'}, pooled Deckie minus Apple: {', '.join(X5.signed(x) for x in v)} "
+                   f"(spread {np.ptp(v):.1f}, standard deviation {v.std(ddof=1):.1f}); E5{tag}: {X5.signed(pool_diff['E5, the five averaged' if not rule else 'E5 + R1'])}, "
+                   f"E5s{tag}: {X5.signed(pool_diff['E5s, the five averaged, twelve pitch shifts' if not rule else 'E5s + R1'])}.")
+    out += ["", "Each set alone (Deckie minus Apple on the clips the reader shows, points; its interval):", "",
+            "| Reader | MTG | GiantSteps Key | GTZAN |", "|---|---:|---:|---:|"]
+    for key, name, rule in rows:
+        cells = []
+        for g in POOL:
+            d, a, *_ = pooled(key, rule, (g,)); c = X5.compare(d, a); cells.append(f"{X5.signed(c['diff'])} ({X5.signed(c['lo'])} to {X5.signed(c['hi'])}), {c['n']:,} shown")
+        out.append(f"| {name} | " + " | ".join(cells) + " |")
+    out.append("")
+
     # wobble of one training: every measure, each seed alone, beside the averaged readers
     def measures(key, rule):
         Pm = P[key]["mtg"]; s, top = shown_of(Pm, rule); ok = top == y; c = X5.compare(ok[s], a_ok[s])
@@ -347,13 +450,15 @@ def main_tables():
         m = [100 * s.mean(), 100 * ok[s].mean(), c["apple"], c["diff"], c["lo"], c["hi"], par(top), par(apple)]
         for mm in (y < 12, y >= 12): m.append(X5.compare(ok[s & mm], a_ok[s & mm])["diff"])
         m += [100 * ok.mean(), 100 * Pm.max(1)[s].mean() - 100 * ok[s].mean()]
+        d, a, lab, _, _, sh = pooled(key, rule); cp = X5.compare(d, a); m += [sh, cp["deckie"], cp["diff"], X5.compare(d[lab < 12], a[lab < 12])["diff"], X5.compare(d[lab >= 12], a[lab >= 12])["diff"]]
         for g in ("gsplus", "gs"):
             yy = R[g + "_y"]; sg, tg = shown_of(P[key][g], rule); m += [100 * sg.mean(), 100 * (tg[sg] == yy[sg]).mean(), 100 * (P[key][g].argmax(1) == yy).mean()]
         return m
     names = ["MTG: key shown, percent of clips", "MTG: shown keys right", "MTG: Apple right on the same clips", "MTG: Deckie minus Apple, points",
              "MTG: interval, low end", "MTG: interval, high end", "MTG: wrong mode per 100 shown, Deckie", "MTG: wrong mode per 100 shown, Apple",
              "MTG: Deckie minus Apple, major-labelled", "MTG: Deckie minus Apple, minor-labelled", "MTG: every clip given a key, exact",
-             "MTG: stated confidence minus measured rate", "GiantSteps+: key shown, percent", "GiantSteps+: shown keys right", "GiantSteps+: every clip, exact",
+             "MTG: stated confidence minus measured rate", "Pooled: key shown, percent", "Pooled: shown keys right", "Pooled: Deckie minus Apple, points",
+             "Pooled: Deckie minus Apple, major-labelled", "Pooled: Deckie minus Apple, minor-labelled", "GiantSteps+: key shown, percent", "GiantSteps+: shown keys right", "GiantSteps+: every clip, exact",
              "GiantSteps Key: key shown, percent", "GiantSteps Key: shown keys right", "GiantSteps Key: every clip, exact"]
     for rule, title in ((False, "the 0.5 threshold"), (True, "rule R1")):
         sx = np.array([measures(f"M{s}", rule) for s in SEEDS]); avg = [measures(k, rule) for k in ("E5", "E5s")]
@@ -416,7 +521,7 @@ def main_tables():
             "| Reader | Files | Bytes | Model readings a song | Python here, one thread, a two-minute song, seconds | Swift, scaled from letter X4's half a second for one reading |", "|---|---:|---:|---:|---:|---:|"]
     for name, files, reads, py in (("S (as shipped)", 1, 1, tm["one_model_no_shift_s"]), ("E5", 5, 5, 5 * tm["one_model_no_shift_s"]), ("E5s", 5, 60, 5 * tm["one_model_twelve_shifts_s"])):
         out.append(f"| {name} | {files} | {files * 471196:,} | {reads} | {py:.2f} | about {0.5 * reads:.1f} |")
-    out += ["", f"The sheets x7_clips_*.tsv give E5's and E5s's 24 probabilities a clip to five decimals; read back from them, the shown-or-not and the key differ from the full numbers on {sheet_diff} clip-readings (of {2 * 2 * sum(len(R[k + '_ids']) for k, _ in SETS):,}).", ""]
+    out += ["", f"The sheets x7_clips_*.tsv give E5's and E5s's 24 probabilities a clip to five decimals; read back from them, the shown-or-not and the key differ from the full numbers on {sheet_diff} clip-readings (of {2 * 2 * sum(len(R[k + '_ids']) for k in SHEET_SETS):,}).", ""]
     return finish(out, True)
 
 def main_step1(jobs):
@@ -453,6 +558,7 @@ if __name__ == "__main__":
     a = sys.argv
     if len(a) >= 3 and a[1] == "train": main_train(int(a[2]), int(a[a.index("--threads") + 1]) if "--threads" in a else 2)
     elif len(a) >= 2 and a[1] == "read": main_read(int(a[a.index("--jobs") + 1]) if "--jobs" in a else 4)
+    elif len(a) >= 3 and a[1] == "gtzan": main_gtzan(a[2], int(a[a.index("--jobs") + 1]) if "--jobs" in a else 2)
     elif len(a) >= 2 and a[1] == "step1": main_step1(int(a[a.index("--jobs") + 1]) if "--jobs" in a else 4)
     elif len(a) == 2 and a[1] == "tables": main_tables()
     else: sys.exit(__doc__)
