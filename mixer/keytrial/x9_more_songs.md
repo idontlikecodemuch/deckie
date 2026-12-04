@@ -136,15 +136,24 @@ Every figure is within 0.2 of letter X4's.
 
 ## Apple on the same songs
 
-Apple has read only MTG so far. Until the Mac step is done, this section holds letter X5's row and MTG by genre.
+Apple read the GiantSteps recordings and GTZAN on Dec 4, 2026, in an iPad simulator (iOS 27.2, build 24B8117; Xcode
+27.2 on macOS 26.6), the same way as MTG; 150 MTG clips re-read then gave the keys recorded in October, all 150
+(`x6_apple_gs_results.md`). Over all 2,016 recordings where Deckie shows a key, Deckie is level with Apple, neither
+ahead nor clearly behind: 72.8 against 74.3 percent right (-1.5 points, 95 percent interval -3.3 to +0.3, sign test
+p = 0.13); with more than the 1,896 needed, a 3-point lead for Deckie would very likely have shown. It is
+ahead on major-labelled recordings and behind on minor-labelled ones (`x6_apple_gs_results.md`, the last table).
 
 <!-- apple: written by kt_x9.py compare; begin -->
 
 | Recordings where Deckie shows a key | Clips | Deckie right, percent | Apple right, percent | Deckie minus Apple, points | 95 percent interval | Only Deckie right | Only Apple right | Sign test, p |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | GiantSteps-MTG-key (letter X5) | 928 | 69.9 | 71.2 | -1.3 | -4.3 to +1.7 | 95 | 107 | 0.439 |
+| GiantSteps Key (603 with a plain label and an Apple key) | 483 | 73.1 | 77.4 | -4.3 | -7.5 to -1.2 | 20 | 41 | 0.0099 |
+| GiantSteps+ (229 with a plain label and an Apple key) | 187 | 87.7 | 90.9 | -3.2 | -9.1 to +2.7 | 13 | 19 | 0.377 |
+| GTZAN (836 with a plain label and an Apple key) | 605 | 76.9 | 76.4 | +0.5 | -2.8 to +3.6 | 51 | 48 | 0.841 |
+| All of them together (GiantSteps Key's labels for the GiantSteps recordings) | 2,016 | 72.8 | 74.3 | -1.5 | -3.3 to +0.3 | 166 | 196 | 0.127 |
 
-Shown recordings in the pooled row: 928; the number needed for 80 percent power on a 3-point lead is 1,896.
+Shown recordings in the pooled row: 2,016; the number needed for 80 percent power on a 3-point lead is 1,896.
 
 ### MTG by Beatport genre (secondary)
 
