@@ -68,6 +68,18 @@ THE MEASURES (MTG: the 1,270 clips with a plain label and an Apple reading, x_cl
   whichever way it falls. MTG is the set already looked at in letters X4 and X5: a result here is a first reading,
   and confirmation needs clips Apple has not yet read.
 =====================================================================================================================
+ADDED ON DEC 4, 2026, AT 22:45 UTC, after the seed-0 check passed and BEFORE the share was chosen or any trial arm
+scored. Base seeds 0 and 1 had been scored; of their test figures only the check's (MTG, every song given a key) had
+been looked at. The addition changes no setting, reader, threshold or rule above; it adds a measure only.
+=====================================================================================================================
+  5. THE MAIN MEASURE, pooled (asked for when Apple's keys for GiantSteps Key and GTZAN arrived on main, be0d0d9):
+     on every clip of MTG (1,270), GiantSteps Key (604) and GTZAN (837, x9_gtzan.tsv) that has an Apple key
+     (x5 sheet, x9_giantsteps_apple.tsv, x9_gtzan_apple.tsv) and where the averaged trial reader shows a key, the
+     share it has right minus the share Apple has right on those clips; kt_x5.compare (the same draws and sign test);
+     the same split by the label's mode; each set alone; the averaged baseline the same way. It is the main measure
+     for the trial reader: AHEAD as in 2. Measures 1 to 4 and MTG alone are reported as fixed above. GTZAN's audio is
+     x9_fetch.sh's ($DECKIE_KT_X9, default $DECKIE_KT_DATA/x9), read exactly as the other sets.
+=====================================================================================================================
 """
 import os, sys, json, csv, time, hashlib, collections, warnings
 warnings.filterwarnings("ignore")
@@ -83,20 +95,30 @@ THRESHOLD = 0.5
 SHARE_FILE = os.path.join(kt.HERE, "x8_share.json")
 RESULTS = os.path.join(kt.HERE, "x8_made_music_results.md")
 BEGIN, END = "<!-- tables: written by kt_x8.py report; begin -->", "<!-- tables: end -->"
-SETS = (("mtg", "MTG, 1,270", "x_clips_mtg_key.tsv"), ("gsplus", "GiantSteps+, 468", "x_clips_gsplus_key_modal.tsv"), ("gs", "GiantSteps Key, 604", "x_clips_gs_key.tsv"))
+SETS = (("mtg", "MTG, 1,270", "x_clips_mtg_key.tsv"), ("gsplus", "GiantSteps+, 468", "x_clips_gsplus_key_modal.tsv"), ("gs", "GiantSteps Key, 604", "x_clips_gs_key.tsv"),
+        ("gtzan", "GTZAN, 837", "x9_gtzan.tsv"))
+APPLE_SHEETS = {"gs": "x9_giantsteps_apple.tsv", "gtzan": "x9_gtzan_apple.tsv"}   # measure 5 (added); MTG's is in its own sheet
+POOLED = ("mtg", "gs", "gtzan")
+X9_DATA = os.environ.get("DECKIE_KT_X9", os.path.join(kt.DATA, "x9"))
 
 def cache(*p): return os.path.join(kt.CACHE, *p)
 
 def test_clips(name):
-    """[(id, label key 0..23, Apple's key or None)] from the committed sheets of letters X4 and X5."""
+    """[(id, label key 0..23, Apple's key or None)] from the committed sheets of letters X4, X5 and X9."""
     sheet = dict((a, c) for a, _, c in SETS)[name]; out = []
+    apple = {r["id"]: r["apple"] for r in csv.DictReader(open(os.path.join(kt.HERE, APPLE_SHEETS[name])), delimiter="\t")} if name in APPLE_SHEETS else {}
     for r in csv.DictReader(open(os.path.join(kt.HERE, sheet)), delimiter="\t"):
-        k = kt.key_of(r["key"], modal=(name == "gsplus"))
+        k = kt.key_of(r["key"] if "key" in r else r["label"], modal=(name == "gsplus"))
         if k is None: continue
-        ap = kt.key_of(r["Apple"]) if "Apple" in r else None
+        ap = kt.key_of(r["Apple"]) if "Apple" in r else kt.key_of(apple.get(r["id"], ""))
         if name == "mtg" and ap is None: continue
         out.append((r["id"], k, ap))
     return out
+
+def clip_paths(name):
+    if name == "gtzan":
+        import kt_x9; return kt_x9.gtzan_recordings(X9_DATA)
+    return {c["id"]: c["path"] for c in kt.load(name)}
 
 # ------------------------------------------------------------------------------------------ features
 def feat_one(item):
@@ -112,7 +134,7 @@ def main_feats(jobs):
     """Only the model's spectrogram (kt_extract.logspec), decoded as kt_extract decodes (key_parity.load44)."""
     os.makedirs(cache("feat"), exist_ok=True); todo = {}
     for name, _, _ in SETS:
-        files = {c["id"]: c["path"] for c in kt.load(name)}
+        files = clip_paths(name)
         for cid, _, _ in test_clips(name): todo[cid] = files[cid]
     from multiprocessing import Pool
     with Pool(jobs) as pool: bad = [x for x in pool.imap_unordered(feat_one, sorted(todo.items()), chunksize=4) if x[1]]
@@ -199,15 +221,22 @@ def main_choose():
 def main_score(arm, seed):
     import kt_cnn as C, kt_x4 as X4, kt_x8_made as MD
     if arm != "base" and not os.path.exists(SHARE_FILE): sys.exit("a trial arm is scored only after `choose` has fixed the share")
-    flat, lean, T, v, info = reader(arm, seed); res = {"lean": lean, "T": T, "val_exact_shipped": v}
-    for name, _, _ in SETS:
-        cl = test_clips(name); P = np.zeros((len(cl), 24))
+    out = cache(f"x8_scored_{arm}_{seed}.npz"); old = dict(np.load(out)) if os.path.exists(out) else {}
+    flat, lean, T, v, info = reader(arm, seed); res = dict(old); res.update({"lean": lean, "T": T, "val_exact_shipped": v})
+    if old and (abs(float(old["T"]) - T) > 1e-9 or abs(float(old["lean"]) - lean) > 1e-12):
+        sys.exit(f"[{arm} {seed}] the reader read again differs from the one scored before; nothing written")
+    for name, _, _ in SETS:                       # a set already scored is kept; a set whose spectrograms are not all there yet is left for later
+        if name in old: continue
+        cl = test_clips(name)
+        if not all(os.path.exists(cache("feat", cid + ".npz")) for cid, _, _ in cl): print(f"[{arm} {seed}] {name}: spectrograms not all made yet; left for later"); continue
+        P = np.zeros((len(cl), 24))
         for i, (cid, _, _) in enumerate(cl):
             L = np.load(cache("feat", cid + ".npz"))["L"].astype(np.float32); P[i] = X4.shipped_probs(X4.shipped_scores(C.crop(L), flat), lean, T)
         res[name] = P
-    held = MD.load(held=True); res["held"] = np.array([X4.shipped_probs(X4.shipped_scores(C.crop(r["L"].astype(np.float32)), flat), lean, T) for r in held])
-    np.savez_compressed(cache(f"x8_scored_{arm}_{seed}.npz"), **res)
-    print(f"[{arm} {seed}] scored; temperature {T:.3f}, lean {lean:+.4f}")
+    if "held" not in old:
+        held = MD.load(held=True); res["held"] = np.array([X4.shipped_probs(X4.shipped_scores(C.crop(r["L"].astype(np.float32)), flat), lean, T) for r in held])
+    np.savez_compressed(out + ".tmp.npz", **res); os.replace(out + ".tmp.npz", out)
+    print(f"[{arm} {seed}] scored ({', '.join(n for n, _, _ in SETS if n in res)}); temperature {T:.3f}, lean {lean:+.4f}")
 
 # ------------------------------------------------------------------------------------------ measures
 def pct(k, n): return 100.0 * k / n if n else float("nan")
@@ -236,7 +265,7 @@ def loaded(arm, seed):
     return dict(np.load(p)) if os.path.exists(p) else None
 
 def averaged(runs):
-    return {k: np.mean([r[k] for r in runs], axis=0) for k in ("mtg", "gsplus", "gs", "held")}
+    return {k: np.mean([r[k] for r in runs], axis=0) for k in [n for n, _, _ in SETS] + ["held"]}
 
 def f1(x): return "" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.1f}"
 
@@ -246,7 +275,7 @@ def main_report():
     y = {name: np.array([c[1] for c in test_clips(name)]) for name, _, _ in SETS}; apple = np.array([c[2] for c in test_clips("mtg")])
     held = MD.load(held=True); yh = np.array([int(r["target"].argmax()) for r in held])
     base = {s: loaded("base", s) for s in SEEDS}; trial = {s: loaded(arm, s) for s in (1, 2, 3)}
-    if any(v is None for v in list(base.values()) + list(trial.values())): sys.exit("not every run is scored")
+    if any(v is None or any(n not in v for n, _, _ in SETS) for v in list(base.values()) + list(trial.values())): sys.exit("not every run is scored on every set")
     B, T = averaged([base[s] for s in (1, 2, 3)]), averaged([trial[s] for s in (1, 2, 3)])
     readers = [("base, seed 0 (the check)", base[0]), ("base, seed 1", base[1]), ("base, seed 2", base[2]), ("base, seed 3", base[3]),
                (f"made {share['share_percent']} %, seed 1", trial[1]), (f"made {share['share_percent']} %, seed 2", trial[2]), (f"made {share['share_percent']} %, seed 3", trial[3]),
@@ -297,11 +326,36 @@ def main_report():
     for nm, m in (("Major-labelled", y["mtg"] < 12), ("Minor-labelled", y["mtg"] >= 12)):
         out.append(X5.row(nm, X5.compare((k == y["mtg"])[s & m], (apple == y["mtg"])[s & m])))
     out += [f"", f"It shows a key on {pct((s & (y['mtg'] < 12)).sum(), (y['mtg'] < 12).sum()):.1f} percent of the major-labelled clips and {pct((s & (y['mtg'] >= 12)).sum(), (y['mtg'] >= 12).sum()):.1f} percent of the minor-labelled ones.", ""]
+    # 2b. the main measure, pooled over the three sets Apple has read (measure 5, added before any trial arm was scored)
+    ap_all = {n: np.array([-1 if c[2] is None else c[2] for c in test_clips(n)]) for n in POOLED}
+    def pooled(R):
+        d, a, lab, per = [], [], [], {}
+        for n in POOLED:
+            P = R[n]; k = P.argmax(1); s_ = (P.max(1) >= THRESHOLD) & (ap_all[n] >= 0)
+            dd, aa = (k == y[n])[s_], (ap_all[n] == y[n])[s_]; per[n] = (dd, aa, int((ap_all[n] >= 0).sum()))
+            d += list(dd); a += list(aa); lab += list(y[n][s_])
+        return np.array(d), np.array(a), np.array(lab), per
+    n_apple = sum(int((ap_all[n] >= 0).sum()) for n in POOLED)
+    out += [f"### The main measure: MTG, GiantSteps Key and GTZAN together ({n_apple:,} clips with an Apple key; added Dec 4, 2026, before any trial arm was scored)", "",
+            "The shipped reader on the same clips (letter X9, `x9_more_songs.md`): 2,016 shown, 72.8 percent right against Apple's 74.3, difference -1.5 points (interval -3.3 to +0.3).", "",
+            X5.HEAD.format(what="Reader, on the clips where it shows a key")]
+    pool_keep = {}
+    for nm, R in readers[1:]:
+        d, a, lab, per = pooled(R); c = X5.compare(d, a); pool_keep[nm] = (c, d, a, lab, per)
+        out.append(X5.row(f"{nm}: {pct(len(d), n_apple):.1f} percent shown", c))
+    out += ["", "Each set alone, and by the label's mode (the averaged readers):", "", X5.HEAD.format(what="Reader and clips")]
+    for nm in (readers[-2][0], readers[-1][0]):
+        c, d, a, lab, per = pool_keep[nm]
+        for n in POOLED:
+            out.append(X5.row(f"{nm}, {dict((x, t) for x, t, _ in SETS)[n].split(',')[0]} ({per[n][2]:,} with an Apple key)", X5.compare(*per[n][:2])))
+        out.append(X5.row(f"{nm}, major-labelled", X5.compare(d[lab < 12], a[lab < 12])))
+        out.append(X5.row(f"{nm}, minor-labelled", X5.compare(d[lab >= 12], a[lab >= 12])))
+    out.append("")
     # 4. without Apple
     out += ["### Without Apple: GiantSteps+ and GiantSteps Key", "", "| reader | set | key shown, percent | shown keys right | the shipped reader's shown keys right | every song given a key: exact | mode given home note |", "|---|---|---:|---:|---:|---:|---:|"]
     keep = {}
     for nm, R in readers[1:]:
-        for name, title, _ in SETS[1:]:
+        for name, title, _ in [s for s in SETS if s[0] in ("gsplus", "gs")]:
             a, e = shown(R[name], y[name]), every_song(R[name], y[name]); keep[(nm, name)] = a["shown_right"]
             out.append(f"| {nm} | {title} | {f1(a['shown'])} | {f1(a['shown_right'])} | {SHIPPED_SHOWN_RIGHT[name]} | {f1(e['exact'])} | {f1(e['mode_home'])} |")
     out.append("")
@@ -311,14 +365,16 @@ def main_report():
         e = every_song(R["held"], yh); out.append(f"| {nm} | {f1(e['exact'])} | {f1(e['major'])} | {f1(e['minor'])} | {f1(e['home'])} | {f1(e['mode_home'])} |")
     out.append("")
     # 6. the verdict, by the rules fixed at the top
-    c = verdict["c"]; ahead = c["diff"] > 0 and c["lo"] > 0; floor = verdict["shown"] >= FLOOR
+    c = verdict["c"]; ahead = c["diff"] > 0 and c["lo"] > 0; floor = verdict["shown"] >= FLOOR; pc = pool_keep[readers[-1][0]][0]
     tname = readers[-1][0]; noapple = all(keep[(tname, n)] >= SHIPPED_SHOWN_RIGHT[n] for n in ("gsplus", "gs"))
     out += ["### The verdict, by the rules fixed before scoring", "",
             f"- The mode check: {'passes' if ok_mode else 'fails'} (MTG gain {gain:+.1f} points, spread {spread:.1f}).",
             f"- Ahead of Apple (the trial reader): {'yes' if ahead else 'no'} (difference {X5.signed(c['diff'])} points, interval {X5.signed(c['lo'])} to {X5.signed(c['hi'])}).",
             f"- The floor (at least {FLOOR:.0f} percent shown): {'holds' if floor else 'fails'} ({verdict['shown']:.1f}).",
             f"- Without Apple (shown keys right not below 89.3 and 73.1): {'holds' if noapple else 'fails'} (GiantSteps+ {keep[(tname, 'gsplus')]:.1f}, GiantSteps Key {keep[(tname, 'gs')]:.1f}).",
-            f"- Made pieces put Deckie's shown keys ahead of Apple's: {'YES' if ahead and floor and noapple else 'NO'}.", ""]
+            f"- Made pieces put Deckie's shown keys ahead of Apple's on MTG (measures 2 to 4, as first fixed): {'YES' if ahead and floor and noapple else 'NO'}.",
+            f"- The main measure, pooled (measure 5): ahead {'yes' if pc['diff'] > 0 and pc['lo'] > 0 else 'no'} (difference {X5.signed(pc['diff'])} points, interval {X5.signed(pc['lo'])} to {X5.signed(pc['hi'])}, {pc['n']:,} shown).",
+            f"- Made pieces put Deckie's shown keys ahead of Apple's by the main measure, with the floor and without-Apple rules: {'YES' if pc['diff'] > 0 and pc['lo'] > 0 and floor and noapple else 'NO'}.", ""]
     # 7. the trained files
     out += ["### The trained models (none published, none committed)", "", "| arm | seed | training clips (human, pseudo, made) | stopping pass | validation exact as trained | as shipped | temperature | SHA-256 of the folded 16-bit numbers |", "|---|---:|---|---:|---:|---:|---:|---|"]
     for a_, ss in (("base", SEEDS), ("made20", (1, 2, 3) if arm == "made20" else (1,)), ("made40", (1, 2, 3) if arm == "made40" else (1,))):
