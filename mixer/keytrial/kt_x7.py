@@ -6,6 +6,7 @@ audio, data set or trained number is written into the repository.
   python kt_x7.py train <seed> [--threads 2]   the shipped recipe (kt_x4.py cnn mix) with another seed -> $CACHE/x7_seed<seed>.pt
   python kt_x7.py read [--jobs 4]              every reader on the validation recordings and the three outside sets
                                                -> $CACHE/x7_read.npz, and the sheets x7_clips_mtg.tsv, x7_clips_gsplus.tsv, x7_clips_gs.tsv
+  python kt_x7.py step1 [--jobs 4]             step 1 alone: S and R0 on the validation recordings and MTG -> x7_averaged_results.md
   python kt_x7.py tables                       every table -> x7_averaged_results.md, between its two "tables" marks
 
 Before it: the set-up of letter X4 (README.md in this folder), `kt_x4.py cnn mix` run once unchanged (the original
@@ -158,7 +159,7 @@ def _read_clip(item):
         else: out0.append(logsoftmax(shipped_scores_shifts(L, flat, (0,))[0]))
     return np.array(out0), np.array(outs)
 
-def load_models():
+def load_models(seeds=SEEDS):
     """[(name, folded float16 numbers, lean, read at twelve shifts)] for S, R0 and M1-M5, and the training mix."""
     import torch, kt_cnn as C, kt_x4 as X4
     share = json.load(open(os.path.join(kt.HERE, "x4_lean.json")))["lean_minor_share"]
@@ -168,11 +169,21 @@ def load_models():
     tm0 = float(np.load(os.path.join(kt.CACHE, "x4_cnn_mix.npz"))["train_minor"])
     lean0 = float(np.log(share / (1 - share)) - np.log(tm0 / (1 - tm0)))
     m = C.Net(); m.load_state_dict(torch.load(os.path.join(kt.CACHE, "x4_cnn_mix.pt"))); m.eval(); out.append(("R0", X4.folded(m), lean0, False))
-    for s in SEEDS:
+    for s in seeds:
         info = json.load(open(os.path.join(kt.CACHE, f"x7_seed{s}.json"))); tm = info["train_minor"]
         m = C.Net(); m.load_state_dict(torch.load(os.path.join(kt.CACHE, f"x7_seed{s}.pt"))); m.eval()
         out.append((f"M{s}", X4.folded(m), float(np.log(share / (1 - share)) - np.log(tm / (1 - tm))), True))
     return out, share
+
+def test_sets():
+    """kt_ship.test_sets' clips and labels, without the features of letters X2 and R that it also loads: MTG's clips with
+    a plain label and an Apple reading, GiantSteps+'s single-key labels, GiantSteps Key's labels; clips that decoded."""
+    apple = kt.apple_keys(); out = {}
+    for key, label in (("mtg", "key"), ("gsplus", "key_modal"), ("gs", "key")):
+        cl = [c for c in kt.load(key) if c.get(label) is not None and os.path.exists(os.path.join(kt.CACHE, "feat", c["id"] + ".npz"))]
+        if key == "mtg": cl = [c for c in cl if c["id"] in apple]
+        out[key] = ([c["id"] for c in cl], np.array([c[label] for c in cl]))
+    return out
 
 def main_read(jobs):
     import kt_cnn as C, kt_ship as KS, kt_x4 as X4
@@ -181,9 +192,12 @@ def main_read(jobs):
     for n, f, _, _ in models: print(n, "SHA-256", hashlib.sha256(f.astype("<f2").tobytes()).hexdigest(), flush=True)
     real = KS.with_L(KS.load_real()); va = [r for r in real if r["group"] % 5 == 0]
     groups = {"va": ([r["id"] for r in va], np.array([int(r["target"].argmax()) for r in va]), [r["L"] for r in va])}
+    T = test_sets()
     for key, name in SETS:
-        D = next(d for d in KS.test_sets() if d["name"] == name); cl = {c["id"]: c for c in C.get(key)}; clips = [cl[i] for i in D["ids"]]; C.load_L(clips)
-        groups[key] = (list(D["ids"]), D["key"], [c["L"] for c in clips])
+        ids, y = T[key]
+        if f"{len(ids):,}" not in name: sys.exit(f"{name}: {len(ids)} clips")
+        cl = {c["id"]: c for c in C.get(key)}; clips = [cl[i] for i in ids]; C.load_L(clips)
+        groups[key] = (ids, y, [c["L"] for c in clips])
     res = {"names": np.array([m[0] for m in models]), "leans": np.array([m[2] for m in models]), "share": np.array(share)}
     t0 = time.time()
     with Pool(jobs, initializer=_init, initargs=(flats,)) as pool:
@@ -371,6 +385,29 @@ def main_tables():
     out += ["", f"The sheets x7_clips_*.tsv give E5's and E5s's 24 probabilities a clip to five decimals; read back from them, the shown-or-not and the key differ from the full numbers on {sheet_diff} clip-readings (of {2 * 2 * sum(len(R[k + '_ids']) for k, _ in SETS):,}).", ""]
     return finish(out, True)
 
+def main_step1(jobs):
+    """Step 1 alone, before any other training is spent: S and R0 read as shipped on the 1,270 MTG clips."""
+    import kt_cnn as C, kt_ship as KS, kt_x4 as X4
+    from multiprocessing import Pool
+    models, share = load_models(()); flats = [(n, f, a) for n, f, _, a in models]; leans = [m[2] for m in models]
+    real = KS.with_L(KS.load_real()); va = [r for r in real if r["group"] % 5 == 0]; yv = np.array([int(r["target"].argmax()) for r in va])
+    ids, y = test_sets()["mtg"]; cl = {c["id"]: c for c in C.get("mtg")}; clips = [cl[i] for i in ids]; C.load_L(clips)
+    with Pool(jobs, initializer=_init, initargs=(flats,)) as pool:
+        gv = np.array([a for a, _ in pool.map(_read_clip, [(r["L"],) for r in va], chunksize=4)])
+        gm = np.array([a for a, _ in pool.map(_read_clip, [(c["L"],) for c in clips], chunksize=4)])
+    def lean(lp, k): lp = lp.copy(); lp[..., 12:] += leans[k]; return lp
+    T0 = X4.temperature(lean(gv[:, 1], 1), yv, X4.lean_weights(yv, share))
+    def fig(P): s, top = shown_of(P, False); ok = top == y; return [100 * ok.mean(), 100 * ok[s].mean(), 100 * s.mean()]
+    fs = fig(softmax(lean(gm[:, 0], 0) / pinned("pinnedTemperature"))); fr = fig(softmax(lean(gm[:, 1], 1) / T0)); step1 = True
+    out = [f"### Step 1: the set-up checked against the shipped reader (MTG, {len(y):,} clips)", "",
+           "| | Letter X4 (shipped) | S read here | R0, retrained | R0 minus X4 | Within 1.0 |", "|---|---:|---:|---:|---:|---|"]
+    for (name, want), a, b in zip(STEP1, fs, fr):
+        ok = abs(b - want) <= STEP1_TOL; step1 &= ok
+        out.append(f"| {name} | {want:.1f} | {a:.2f} | {b:.2f} | {b - want:+.2f} | {'yes' if ok else 'NO'} |")
+    out += ["", f"R0's temperature, fitted on the {len(va)} validation recordings: {T0:.4f} (the shipped file's, pinned: {pinned('pinnedTemperature'):.4f}).", "",
+            "Step 1 passes." if step1 else "STEP 1 FAILS: R0 is more than a point from the shipped reader. Nothing further was trained or read.", ""]
+    finish(out, step1)
+
 def finish(out, ok):
     body = "\n".join([BEGIN, ""] + out + [END])
     text = open(RESULTS).read() if os.path.exists(RESULTS) else "# Key trial X7: five trainings averaged, against Apple on the same songs\n\n" + BEGIN + "\n" + END + "\n"
@@ -382,5 +419,6 @@ if __name__ == "__main__":
     a = sys.argv
     if len(a) >= 3 and a[1] == "train": main_train(int(a[2]), int(a[a.index("--threads") + 1]) if "--threads" in a else 2)
     elif len(a) >= 2 and a[1] == "read": main_read(int(a[a.index("--jobs") + 1]) if "--jobs" in a else 4)
+    elif len(a) >= 2 and a[1] == "step1": main_step1(int(a[a.index("--jobs") + 1]) if "--jobs" in a else 4)
     elif len(a) == 2 and a[1] == "tables": main_tables()
     else: sys.exit(__doc__)
