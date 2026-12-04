@@ -138,8 +138,10 @@ def p_text(p): return "under 0.0001" if p < 0.0001 else f"{p:.4f}" if p < 0.01 e
 
 HEAD = ("| {what} | Clips | Deckie right, percent | Apple right, percent | Deckie minus Apple, points | 95 percent interval | Only Deckie right | Only Apple right | Sign test, p |\n"
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+def signed(x):
+    s = f"{x:+.1f}"; return "0.0" if s in ("+0.0", "-0.0") else s
 def row(name, c):
-    return (f"| {name} | {c['n']:,} | {c['deckie']:.1f} | {c['apple']:.1f} | {c['diff']:+.1f} | {c['lo']:+.1f} to {c['hi']:+.1f} | {c['only_d']} | {c['only_a']} | {p_text(c['p'])} |")
+    return (f"| {name} | {c['n']:,} | {c['deckie']:.1f} | {c['apple']:.1f} | {signed(c['diff'])} | {signed(c['lo'])} to {signed(c['hi'])} | {c['only_d']} | {c['only_a']} | {p_text(c['p'])} |")
 
 KINDS = (("exact", "right"), ("parallel", "right home note, wrong mode (the error that harms a mix)"), ("relative", "the relative major or minor"),
          ("fifth", "a fifth away"), ("other", "other"))

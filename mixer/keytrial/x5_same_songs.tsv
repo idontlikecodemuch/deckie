@@ -1,0 +1,1271 @@
+id	label	apple	answer	shown	top_key	probability	home_probability
+5061	D# minor	D# minor	key	D# minor	D# minor	0.961615	0.997021
+5881	A major	A minor	key	A major	A major	0.702711	0.901907
+7217	F minor	C minor	key	C minor	C minor	0.859139	0.906481
+10359	D minor	D minor	key	A minor	A minor	0.831412	0.840371
+11077	G minor	G minor	key	D minor	D minor	0.767325	0.772128
+11194	D minor	D minor	key	F major	F major	0.815187	0.830402
+14344	D minor	D minor	key	D minor	D minor	0.821097	0.991951
+14720	D minor	D minor	key	D minor	D minor	0.803346	0.995767
+16484	A minor	A minor	key	A minor	A minor	0.829308	0.847893
+17025	D# minor	A# minor	key	A# minor	A# minor	0.835062	0.894503
+18975	C minor	C minor	key	C major	C major	0.811894	0.981286
+19613	D minor	D minor	key	D minor	D minor	0.511164	0.969065
+19805	A minor	A minor	key	A minor	A minor	0.871429	0.998500
+19936	A minor	A minor	key	A minor	A minor	0.910639	0.932012
+23309	B minor	B minor	key	B minor	B minor	0.777958	0.978069
+25185	F minor	F minor	key	F minor	F minor	0.712248	0.977000
+25702	C# minor	C# minor	key	C# minor	C# minor	0.977756	0.994898
+25703	C# minor	C# minor	key	C# minor	C# minor	0.935595	0.997197
+26737	C minor	C minor	key	C minor	C minor	0.648309	0.963142
+29912	D# minor	D# minor	key	G# minor	G# minor	0.713334	0.786126
+30278	D major	B minor	key	B minor	B minor	0.690392	0.693892
+32715	B minor	B minor	key	F# minor	F# minor	0.827838	0.832817
+33583	E minor	E minor	key	E minor	E minor	0.891402	0.919218
+33846	C minor	C minor	key	C minor	C minor	0.795953	0.991372
+33961	G minor	G minor	key	G major	G major	0.648545	0.904342
+35645	F minor	F minor	key	F minor	F minor	0.954784	0.974613
+37745	E minor	C major	home	A	A minor	0.466807	0.639526
+37779	A# major	A# minor	key	A# minor	A# minor	0.986888	0.995267
+40030	E minor	E minor	none		G major	0.475117	0.485376
+40643	A minor	A minor	key	A minor	A minor	0.922972	0.986468
+40875	G# minor	D# minor	none		D# minor	0.453301	0.463971
+41267	C# minor	C# minor	none		C# minor	0.169134	0.221768
+41907	C minor	C minor	key	C minor	C minor	0.951867	0.984378
+45212	B minor	G# minor	none		C# minor	0.180374	0.217394
+49242	F minor	B minor	none		F minor	0.216475	0.260836
+49721	C major	C minor	key	C major	C major	0.693533	0.989993
+50823	B minor	B minor	key	B minor	B minor	0.692694	0.700093
+51220	D# minor	F# major	key	D# minor	D# minor	0.553872	0.559719
+51936	C minor	G minor	home	G	G minor	0.388581	0.662601
+54925	C minor	B minor	home	G	G major	0.316901	0.507705
+55659	C minor	C minor	home	C	C minor	0.434536	0.609582
+58167	D# minor	D# minor	key	D# minor	D# minor	0.988357	0.998513
+58226	C# major	G# major	key	G# major	G# major	0.614362	0.634652
+58581	C# major	C# minor	key	C# major	C# major	0.764242	0.988824
+60661	C# major	C# major	home	C#	C# minor	0.281476	0.512982
+61846	D# minor	G# major	key	D# major	D# major	0.556807	0.651566
+63014	G# major	G# minor	key	G# minor	G# minor	0.562638	0.994453
+63618	G# major	G# minor	home	G#	G# major	0.453296	0.842433
+65778	F minor	F minor	key	F minor	F minor	0.705741	0.899313
+66070	D minor	D minor	key	D minor	D minor	0.966012	0.996987
+68370	D minor	D minor	key	D minor	D minor	0.870457	0.951128
+69040	C# minor	C# minor	key	C# minor	C# minor	0.513080	0.849708
+74680	A minor	A minor	key	A minor	A minor	0.593270	0.877936
+76914	G minor	G minor	none		G minor	0.294688	0.433653
+77806	F minor	A# minor	key	F minor	F minor	0.823215	0.852950
+84098	C minor	C minor	key	G# major	G# major	0.504543	0.534149
+84522	F minor	F minor	key	F minor	F minor	0.940372	0.985238
+90839	D minor	D minor	key	D minor	D minor	0.881435	0.991998
+95799	C# minor	C# minor	home	C#	C# minor	0.430020	0.514697
+99805	G# minor	G# minor	home	G#	G# minor	0.432247	0.649974
+99806	G# minor	G# minor	key	G# minor	G# minor	0.828135	0.989411
+100066	D minor	D minor	key	D minor	D minor	0.927819	0.997296
+103857	E major	E minor	key	E major	E major	0.899404	0.992474
+110504	D# minor	D# minor	key	D# minor	D# minor	0.580586	0.813290
+119467	D# minor	D# minor	home	D#	D# minor	0.474939	0.820490
+125918	G major	G major	key	G major	G major	0.877875	0.881771
+131427	A minor	A minor	key	D minor	D minor	0.710150	0.735647
+132143	C# minor	C# minor	key	C# minor	C# minor	0.992767	0.999291
+134948	C minor	C minor	key	C major	C major	0.863787	0.997372
+135302	C minor	G minor	key	F minor	F minor	0.563510	0.774101
+139755	G major	G major	key	E minor	E minor	0.571031	0.578012
+144851	B major	B major	key	B major	B major	0.700443	0.991736
+150864	F minor	F minor	key	F major	F major	0.649277	0.929092
+155879	D minor	D minor	key	D major	D major	0.770279	0.929448
+159301	B minor	B minor	key	B minor	B minor	0.952790	0.995792
+167955	E major	E major	key	E major	E major	0.931555	0.954719
+168304	F minor	F minor	key	F minor	F minor	0.933617	0.953358
+168450	F# minor	F# minor	key	F# minor	F# minor	0.951319	0.967257
+174074	C# major	C# major	home	D	D major	0.406615	0.578347
+175197	E major	C# minor	key	G# minor	G# minor	0.670799	0.702318
+178137	E minor	E minor	none		E minor	0.380420	0.459588
+1389267	E major	G# minor	key	G# minor	G# minor	0.727031	0.734510
+180831	E major	E major	none		E major	0.342186	0.346472
+181659	F# major	C# major	key	C# major	C# major	0.519114	0.652478
+188000	E minor	E minor	key	E minor	E minor	0.553601	0.921841
+188616	C minor	C minor	none		A# major	0.296666	0.299639
+189045	G major	G minor	key	D minor	D minor	0.582044	0.739647
+189424	D major	B minor	none		D major	0.396313	0.488709
+190162	D major	D major	key	D major	D major	0.882995	0.885930
+190288	A# minor	A# minor	none		A# minor	0.483704	0.484499
+193072	C minor	C minor	key	C minor	C minor	0.649234	0.725072
+196477	C# minor	C# minor	key	C# minor	C# minor	0.896829	0.913860
+197434	D major	D minor	key	D minor	D minor	0.952670	0.998135
+200573	C# minor	C# minor	key	C# minor	C# minor	0.969650	0.999128
+200766	D minor	D minor	key	D minor	D minor	0.634815	0.636822
+203541	C# major	F minor	none		C# major	0.222969	0.385279
+206180	G minor	G minor	key	G minor	G minor	0.654187	0.774292
+206648	A major	A major	key	A major	A major	0.941680	0.953517
+209357	F# minor	D minor	none		D major	0.256655	0.332183
+209475	D minor	D minor	key	D minor	D minor	0.974963	0.994720
+217855	D minor	A minor	none		A minor	0.352521	0.415991
+218890	D major	D major	key	D major	D major	0.607055	0.618406
+218955	D major	D major	key	D major	D major	0.890410	0.961733
+219078	D major	D major	none		D major	0.449916	0.450637
+221206	G major	E minor	none		G major	0.384764	0.385921
+224078	C minor	C minor	key	C minor	C minor	0.954429	0.990890
+224256	G# major	G# minor	key	G# major	G# major	0.708925	0.980501
+225388	G major	D major	key	G major	G major	0.510601	0.538780
+226990	D major	D major	key	D major	D major	0.862906	0.896521
+239698	B minor	B minor	key	G major	G major	0.678424	0.692270
+239972	A# major	A# major	key	A# major	A# major	0.653949	0.718783
+245736	D major	D minor	key	D major	D major	0.812563	0.959532
+246613	E major	E minor	key	E major	E major	0.840212	0.926315
+251655	G minor	G minor	key	G major	G major	0.559954	0.767480
+255261	E minor	B minor	home	B	B minor	0.492192	0.580177
+255895	D# minor	D# minor	none		D# minor	0.441536	0.459113
+257025	E minor	E minor	key	E major	E major	0.505479	0.986504
+269382	F# minor	F# minor	key	F# minor	F# minor	0.622937	0.992522
+273439	F minor	F minor	key	F minor	F minor	0.849849	0.991924
+273553	F minor	F minor	key	F minor	F minor	0.546810	0.687676
+277229	A# minor	C# major	key	C# major	C# major	0.623119	0.790340
+282105	G minor	E minor	none		A minor	0.390528	0.408565
+283467	A minor	A minor	none		A minor	0.463599	0.491307
+287952	A minor	A major	key	A major	A major	0.836799	0.874095
+289631	G major	G major	key	G major	G major	0.967233	0.969383
+290580	A# minor	A# minor	key	A# minor	A# minor	0.799984	0.841706
+291094	D major	D major	key	D minor	D minor	0.684177	0.968887
+292281	C# minor	C# minor	key	C# minor	C# minor	0.894764	0.979941
+292564	D major	D minor	key	D minor	D minor	0.722993	0.902793
+292730	B minor	D major	key	D major	D major	0.516132	0.595605
+293203	D major	D major	key	D major	D major	0.832827	0.934610
+297002	F minor	F minor	key	F minor	F minor	0.938253	0.981679
+297010	C minor	C minor	key	C minor	C minor	0.677504	0.684883
+4265141	B minor	E major	key	B minor	B minor	0.521870	0.679335
+297012	A# minor	G# minor	key	D# minor	D# minor	0.875730	0.877853
+297013	G minor	G minor	key	G minor	G minor	0.858117	0.861834
+297025	D minor	D major	key	D major	D major	0.746108	0.936214
+297030	B minor	E minor	key	E minor	E minor	0.853760	0.896354
+297057	C# minor	C# minor	key	C# minor	C# minor	0.592786	0.605486
+297067	E minor	E minor	none		E minor	0.404103	0.437982
+297113	F major	C major	none		A minor	0.284044	0.296930
+297114	F minor	F minor	key	F minor	F minor	0.908528	0.940676
+297116	F minor	F minor	key	F minor	F minor	0.838739	0.900880
+297125	G minor	G minor	key	G minor	G minor	0.983501	0.989296
+297129	D major	D major	key	D major	D major	0.537399	0.538158
+297131	B major	B major	key	B major	B major	0.931678	0.964855
+297161	G minor	G minor	key	G major	G major	0.813274	0.994602
+297162	A minor	A minor	key	A minor	A minor	0.926205	0.976260
+297188	B minor	E major	key	E major	E major	0.799890	0.858045
+297191	D# minor	D# minor	key	D# minor	D# minor	0.982862	0.992194
+297193	A minor	E minor	home	A	A minor	0.452127	0.527157
+297204	A minor	A minor	key	A minor	A minor	0.694043	0.991756
+297206	F minor	F minor	key	F minor	F minor	0.914661	0.978298
+297218	F# minor	F# minor	key	F# minor	F# minor	0.877136	0.890493
+297253	A major	A major	key	A major	A major	0.710797	0.720325
+297261	D minor	D minor	key	D minor	D minor	0.917416	0.977006
+297264	D minor	D minor	key	D major	D major	0.647335	0.910581
+297266	F minor	F minor	key	F minor	F minor	0.555637	0.987313
+297268	G minor	G minor	key	G minor	G minor	0.780388	0.986722
+297269	F minor	F minor	key	F minor	F minor	0.872815	0.985963
+4328336	A# minor	E major	key	G# minor	G# minor	0.612998	0.758019
+297272	B minor	B minor	key	B major	B major	0.678158	0.959324
+297273	G minor	G minor	key	G minor	G minor	0.537273	0.966345
+297278	C minor	C minor	key	C minor	C minor	0.787404	0.934530
+297281	F# minor	F# minor	key	F# major	F# major	0.648717	0.937265
+297286	G minor	G minor	none		D minor	0.394637	0.442884
+297287	G minor	G minor	home	F	F minor	0.343048	0.513836
+297319	B minor	B minor	none		E minor	0.416209	0.445563
+297320	C# minor	B minor	none		G major	0.183431	0.232913
+297334	F# major	F# major	key	F# major	F# major	0.898370	0.901067
+297335	F# major	F# major	key	F# major	F# major	0.982137	0.982775
+297336	F# major	F# major	key	F# major	F# major	0.986118	0.986970
+297346	G major	G major	none		B minor	0.453619	0.482514
+297347	G major	G major	key	G major	G major	0.537262	0.540309
+297349	E minor	E minor	key	E minor	E minor	0.894775	0.983005
+297355	B minor	B minor	key	B minor	B minor	0.958758	0.980857
+297356	F major	C major	key	F major	F major	0.853194	0.978280
+297360	F minor	F minor	key	F minor	F minor	0.944467	0.959290
+297379	A# minor	A# minor	key	F minor	F minor	0.622212	0.628506
+297409	G minor	G minor	key	G minor	G minor	0.684293	0.875835
+297410	G major	G major	key	G major	G major	0.582069	0.585501
+297411	F# minor	C# minor	key	B major	B major	0.801042	0.871342
+297415	C major	C major	key	C major	C major	0.805944	0.815723
+297417	E minor	E minor	key	A minor	A minor	0.793398	0.804633
+297418	C major	C major	key	C major	C major	0.818262	0.818825
+297422	F major	F major	key	F major	F major	0.946219	0.962561
+297424	C major	C major	key	C major	C major	0.920224	0.925889
+297473	G# minor	G# minor	key	B major	B major	0.649441	0.649712
+297474	B major	B major	key	B major	B major	0.742533	0.743532
+297485	C minor	C minor	key	C minor	C minor	0.793088	0.921798
+297488	F major	D minor	key	F major	F major	0.509084	0.515870
+297491	F minor	F minor	key	F minor	F minor	0.876293	0.907860
+297494	E minor	E minor	key	E minor	E minor	0.844429	0.997152
+297501	F minor	F minor	key	F minor	F minor	0.985542	0.991523
+297506	B minor	B minor	key	B minor	B minor	0.590971	0.595619
+297517	D# minor	D# minor	key	D# minor	D# minor	0.629974	0.916681
+297521	F minor	F minor	key	F minor	F minor	0.955159	0.984295
+4572120	B major	B minor	none		B major	0.253217	0.334404
+297535	D# minor	D# minor	key	D# minor	D# minor	0.875521	0.990517
+297536	C minor	C minor	key	C major	C major	0.815568	0.988754
+297538	C minor	C minor	key	C minor	C minor	0.722584	0.909531
+297542	F minor	F minor	key	F minor	F minor	0.973030	0.997580
+297579	A minor	A minor	key	A minor	A minor	0.649516	0.986902
+297580	D minor	D minor	key	D minor	D minor	0.788824	0.958062
+297598	G# minor	C# minor	none		C# minor	0.485522	0.490631
+297600	E minor	E minor	none		G major	0.428771	0.441196
+297604	G minor	A major	key	A minor	A minor	0.623424	0.943132
+297608	A major	A major	none		A major	0.457062	0.457734
+297615	A minor	A minor	key	A minor	A minor	0.922504	0.981031
+297616	A minor	A minor	key	A minor	A minor	0.946626	0.998019
+297617	A minor	A minor	key	A minor	A minor	0.899538	0.970480
+297627	F minor	F minor	none		F minor	0.485848	0.491636
+297641	D minor	D minor	key	D major	D major	0.547455	0.894073
+297652	E minor	E major	key	E major	E major	0.834438	0.845284
+297654	E minor	E minor	key	E major	E major	0.816444	0.988530
+297656	E minor	E minor	home	E	E minor	0.475747	0.951388
+297657	F major	F minor	key	F minor	F minor	0.920877	0.970326
+297658	F major	F minor	key	F minor	F minor	0.886225	0.979891
+297659	F minor	F minor	key	F minor	F minor	0.790201	0.796244
+297660	C minor	C minor	key	D# major	D# major	0.686295	0.687425
+297692	C# minor	C# minor	key	C# minor	C# minor	0.748342	0.770121
+297695	C# minor	C# minor	key	C# minor	C# minor	0.740196	0.764827
+297696	A minor	A minor	home	A	A major	0.336514	0.570671
+297697	F# minor	F# minor	key	F# minor	F# minor	0.973701	0.999454
+297698	F minor	F minor	key	F minor	F minor	0.599235	0.982852
+297699	F minor	F minor	key	F minor	F minor	0.983498	0.996493
+297704	F minor	A# minor	key	A# minor	A# minor	0.809732	0.970995
+297705	A# minor	A# minor	key	A# minor	A# minor	0.962393	0.988714
+297717	C minor	C minor	key	C minor	C minor	0.645055	0.781761
+297718	C minor	C major	key	C minor	C minor	0.591967	0.865646
+297721	G minor	D minor	home	D	D minor	0.377812	0.642660
+178770	E minor	E minor	none		E minor	0.413334	0.434469
+297756	G# minor	G# minor	key	G# major	G# major	0.544918	0.912989
+297757	G# minor	G# minor	key	G# minor	G# minor	0.823048	0.996578
+297767	F minor	F minor	key	F minor	F minor	0.910722	0.976295
+297768	F minor	F minor	key	F minor	F minor	0.982534	0.997146
+297769	D minor	D minor	key	D minor	D minor	0.977549	0.997265
+297806	A# major	A# major	key	A# major	A# major	0.709595	0.755234
+297807	F minor	F minor	key	F minor	F minor	0.961999	0.987092
+297811	E minor	E minor	key	E minor	E minor	0.813161	0.961637
+297816	A minor	D minor	none		D minor	0.233066	0.364672
+297818	G# major	D# minor	key	G# minor	G# minor	0.806057	0.974499
+297849	G minor	F major	key	F major	F major	0.595819	0.729486
+297853	C# minor	A major	key	C# minor	C# minor	0.851513	0.872622
+297879	D# minor	D# minor	key	D# major	D# major	0.766257	0.982260
+297882	D# minor	D# minor	key	D# minor	D# minor	0.959511	0.991950
+297886	F major	A minor	home	A	A major	0.494520	0.683425
+297895	C minor	C minor	key	D# major	D# major	0.732374	0.733780
+297967	G minor	G minor	key	G minor	G minor	0.837374	0.936838
+297969	C minor	C minor	home	C	C minor	0.475829	0.686397
+297993	A minor	A minor	none		E major	0.170821	0.318665
+297994	F# minor	F# minor	key	F# minor	F# minor	0.633590	0.638308
+297995	A# minor	A# minor	key	A# minor	A# minor	0.911869	0.929627
+297996	F# minor	F# minor	key	F# minor	F# minor	0.927438	0.936241
+298006	C minor	C minor	home	C	C minor	0.471223	0.645255
+298011	G# major	G# minor	key	G# major	G# major	0.502113	0.865024
+298029	F minor	F minor	none		F minor	0.274304	0.409163
+298042	C major	C minor	key	C minor	C minor	0.817675	0.994425
+298054	B minor	B minor	key	B minor	B minor	0.735597	0.962592
+298055	A major	A major	none		C# minor	0.449639	0.478263
+298058	A minor	D# minor	none		E major	0.334324	0.411632
+298061	A major	A major	key	A major	A major	0.630671	0.945313
+298076	F# minor	G minor	home	G	G major	0.387177	0.524882
+298078	G# minor	C minor	none		C minor	0.150185	0.233180
+298080	D# major	D# major	none		A# major	0.287980	0.400004
+298082	F major	F major	key	F major	F major	0.903933	0.908022
+298084	G# minor	G# minor	home	G#	G# minor	0.378104	0.521075
+298104	C minor	C minor	key	C minor	C minor	0.985253	0.999462
+298110	C# minor	C# minor	key	E major	E major	0.922222	0.935446
+298111	B minor	B minor	key	B minor	B minor	0.871745	0.994952
+298129	C# minor	C# minor	key	C# minor	C# minor	0.605357	0.619741
+298134	A major	A minor	key	A major	A major	0.789108	0.951882
+298169	F minor	F major	none		D minor	0.454062	0.472820
+298170	C minor	C minor	key	C minor	C minor	0.886978	0.973963
+298172	D minor	D minor	key	D major	D major	0.605588	0.831328
+298173	C minor	G# major	key	F minor	F minor	0.576115	0.657040
+298193	G minor	G minor	home	G	G minor	0.389966	0.517832
+298211	A# minor	A# minor	key	C# major	C# major	0.612405	0.614289
+298215	A major	A major	key	A major	A major	0.540089	0.765206
+298216	F major	F major	none		A# major	0.304252	0.487961
+298226	F minor	F minor	key	F minor	F minor	0.777501	0.894854
+298236	E minor	E minor	none		C major	0.402742	0.490187
+298319	A# major	A# major	none		F major	0.264598	0.467640
+298320	A minor	E minor	key	D# minor	D# minor	0.563622	0.621088
+298327	D minor	D minor	key	D minor	D minor	0.512414	0.940559
+298332	D minor	D minor	key	D minor	D minor	0.965296	0.986407
+298334	F minor	F minor	key	C minor	C minor	0.599016	0.621169
+298398	F# major	E minor	key	A# minor	A# minor	0.506426	0.566249
+298399	F minor	F minor	key	F minor	F minor	0.712164	0.903069
+298429	F minor	F minor	key	F minor	F minor	0.946052	0.962680
+298430	F minor	F minor	key	F minor	F minor	0.899121	0.985773
+298431	C minor	C minor	key	C minor	C minor	0.715065	0.902986
+298474	G minor	G minor	key	G minor	G minor	0.943188	0.947141
+298525	C minor	C major	home	C	C major	0.457435	0.546141
+298530	A minor	A minor	key	A minor	A minor	0.673034	0.704508
+298532	C minor	C minor	key	C minor	C minor	0.715065	0.902986
+298535	F minor	F minor	key	F minor	F minor	0.946052	0.962680
+298536	B minor	B minor	key	B major	B major	0.543883	0.939106
+298763	A minor	A minor	key	A minor	A minor	0.892892	0.928815
+298764	A minor	A minor	key	A minor	A minor	0.980244	0.993368
+298791	D minor	D minor	key	D minor	D minor	0.973847	0.994194
+298805	F minor	F minor	key	C minor	C minor	0.893601	0.930559
+298813	D minor	D minor	none		A major	0.393327	0.427088
+298817	C minor	C minor	key	C minor	C minor	0.661611	0.991072
+298846	F minor	F minor	key	F minor	F minor	0.602194	0.994284
+298850	F minor	F minor	key	F minor	F minor	0.985048	0.990743
+298857	D# minor	F# major	key	A# minor	A# minor	0.900590	0.927556
+298860	G minor	G minor	none		F major	0.449521	0.466367
+298865	F minor	F minor	key	F minor	F minor	0.955595	0.977190
+298866	F major	F major	home	F	C major	0.324409	0.561182
+298880	D# minor	A# minor	key	A# minor	A# minor	0.904841	0.985811
+298914	D major	F# minor	none		D major	0.482069	0.484104
+298915	D major	F# minor	none		D major	0.469688	0.472150
+298938	A minor	A minor	key	A minor	A minor	0.881234	0.963373
+298940	G# minor	D# minor	key	D# major	D# major	0.834553	0.916749
+298944	G# major	G# minor	key	G# minor	G# minor	0.810333	0.984839
+298951	C minor	C minor	key	C minor	C minor	0.743610	0.937939
+298984	D# major	C minor	key	D# major	D# major	0.572015	0.575582
+298985	D# major	C minor	key	D# major	D# major	0.583233	0.587835
+298986	D# major	C minor	key	D# major	D# major	0.525986	0.530125
+298987	D# major	G# major	key	D# major	D# major	0.669784	0.671851
+298992	G major	D major	key	D major	D major	0.761430	0.765745
+298998	D# minor	D# minor	key	D# minor	D# minor	0.853060	0.927551
+299003	A minor	A minor	key	A minor	A minor	0.940772	0.986985
+299008	B major	B major	key	B major	B major	0.573813	0.697494
+299025	A minor	A minor	home	A	A major	0.321720	0.609117
+299031	G major	G minor	home	G	G minor	0.488310	0.852481
+299032	G major	G minor	key	G major	G major	0.514876	0.950250
+299041	F minor	F minor	key	F minor	F minor	0.927271	0.978196
+299059	G minor	G minor	key	G minor	G minor	0.625947	0.982096
+299063	A major	A minor	key	A major	A major	0.533648	0.767133
+299064	E minor	E minor	key	E minor	E minor	0.859785	0.908525
+299071	A major	C# minor	key	A minor	A minor	0.629784	0.857550
+299073	E major	E minor	key	E minor	E minor	0.554795	0.903658
+299075	C# minor	A minor	none		B minor	0.145561	0.213326
+299114	G# major	G# minor	key	G# major	G# major	0.732598	0.966003
+299157	F minor	F minor	key	F minor	F minor	0.789595	0.997820
+299159	A minor	A minor	home	A	A major	0.465496	0.704388
+299160	A minor	A minor	home	A	A major	0.492722	0.651475
+299191	A minor	A minor	home	A	A minor	0.420075	0.789219
+299298	D minor	D minor	key	D minor	D minor	0.833716	0.836554
+299306	F major	F major	key	F major	F major	0.531376	0.563849
+299310	C minor	C minor	key	C minor	C minor	0.929419	0.997931
+299311	C minor	C minor	key	C major	C major	0.762056	0.985780
+299355	G major	G major	key	G major	G major	0.674603	0.675602
+299365	F major	F major	key	F minor	F minor	0.798974	0.970973
+299396	B minor	B major	none		G major	0.217909	0.284102
+299401	B major	B minor	none		F# minor	0.290179	0.326482
+299450	A# major	A# major	key	A# major	A# major	0.874709	0.883754
+299452	F minor	F minor	key	F minor	F minor	0.646319	0.950552
+299453	F minor	F minor	key	F minor	F minor	0.642750	0.939129
+299454	C minor	C minor	key	C minor	C minor	0.718067	0.983559
+299455	C minor	C minor	key	C minor	C minor	0.655156	0.974313
+299456	C minor	C minor	key	C major	C major	0.575697	0.972372
+299457	F minor	F minor	home	F	F major	0.453626	0.686352
+299462	E minor	A minor	key	A minor	A minor	0.546166	0.823839
+299464	B major	B major	key	B major	B major	0.877173	0.957371
+299465	E major	E major	key	E major	E major	0.793117	0.794415
+299466	F major	F major	key	F major	F major	0.956807	0.991623
+299467	G major	G major	key	G major	G major	0.795875	0.797514
+299468	A major	A major	key	A major	A major	0.640340	0.847480
+299470	G major	G major	home	E	E minor	0.499726	0.513998
+299471	F major	D minor	none		C major	0.375724	0.390596
+299472	G major	G major	key	G major	G major	0.817271	0.821721
+299473	F major	F major	key	F major	F major	0.904632	0.907434
+299474	G major	G major	key	G major	G major	0.824766	0.825928
+299475	F major	F major	key	F major	F major	0.972622	0.975530
+299482	A major	A major	key	A major	A major	0.834701	0.873677
+299483	G major	G major	key	G major	G major	0.587748	0.590291
+299486	E major	E major	key	E major	E major	0.512742	0.541293
+299488	E minor	E minor	key	E minor	E minor	0.827003	0.832894
+299489	D major	D major	key	D major	D major	0.959058	0.982655
+299490	F# major	F# major	key	F# major	F# major	0.957582	0.970181
+299493	A major	A major	key	A major	A major	0.836907	0.867319
+3988819	D# minor	F# minor	key	F# minor	F# minor	0.611208	0.944725
+299497	A minor	E minor	none		A minor	0.387246	0.489958
+299503	C major	C major	key	C major	C major	0.829942	0.950510
+299511	D major	D major	key	D major	D major	0.938052	0.949024
+299513	C# major	C# major	key	C# major	C# major	0.833907	0.949454
+299546	F minor	F minor	key	F minor	F minor	0.982050	0.989325
+299547	F# minor	F# minor	home	F#	F# minor	0.470291	0.537379
+299624	E minor	E minor	home	E	E major	0.454071	0.797122
+299625	C major	C minor	key	C minor	C minor	0.882055	0.992942
+299657	C minor	C minor	key	C minor	C minor	0.924881	0.977921
+299665	G# major	G# minor	key	G# major	G# major	0.888412	0.942594
+299667	A major	A minor	key	A major	A major	0.692100	0.982982
+299679	F major	C major	key	C major	C major	0.842245	0.864269
+299681	C minor	C minor	key	C minor	C minor	0.884236	0.994221
+299690	D minor	C# minor	none		G# major	0.418893	0.453156
+299701	A# minor	D# minor	key	D# minor	D# minor	0.722599	0.758183
+299725	A# minor	C minor	key	F# major	F# major	0.852047	0.885390
+299729	C minor	C minor	key	C minor	C minor	0.908123	0.980330
+299739	F minor	F minor	none		A# minor	0.169638	0.201749
+299754	G minor	D minor	home	D	D minor	0.376307	0.607174
+299764	G major	C major	key	E minor	E minor	0.573552	0.577245
+299767	C minor	C minor	key	C minor	C minor	0.879117	0.880981
+299769	F minor	F minor	key	F minor	F minor	0.833508	0.905015
+299772	C minor	C minor	key	C minor	C minor	0.606798	0.620498
+299773	F minor	F major	home	F	F minor	0.332344	0.526030
+299782	C# minor	C# minor	home	C#	C# minor	0.394154	0.540037
+299786	F minor	F minor	key	F minor	F minor	0.725297	0.868734
+299789	G# major	G# minor	key	G# minor	G# minor	0.563493	0.692759
+299792	A# minor	A# minor	key	A# minor	A# minor	0.581208	0.605137
+299800	C major	F minor	key	C minor	C minor	0.638994	0.785842
+299801	A minor	A minor	home	A	A minor	0.444048	0.683999
+299807	D# major	D# minor	key	D# major	D# major	0.566077	0.995929
+299808	D# major	D# minor	key	D# major	D# major	0.679039	0.994744
+299809	C minor	C minor	key	C major	C major	0.650273	0.992423
+299810	C minor	G minor	none		D# major	0.494664	0.496033
+299811	D# major	D# minor	key	D# minor	D# minor	0.602201	0.994529
+299812	E major	E minor	key	E major	E major	0.815709	0.992748
+299817	F minor	F minor	key	F minor	F minor	0.799040	0.857906
+299832	C# major	C# major	key	C# major	C# major	0.548074	0.975567
+299834	C# major	C# major	key	C# major	C# major	0.550549	0.992446
+299835	C# major	C# minor	key	C# minor	C# minor	0.810812	0.994271
+299836	C# major	C# major	key	C# major	C# major	0.937892	0.958343
+299847	D minor	D minor	key	D major	D major	0.655453	0.894961
+299849	A minor	A minor	none		A minor	0.288637	0.310630
+299862	B major	G major	home	F#	F# minor	0.436612	0.586707
+6103149	C# major	F# minor	none		C# major	0.360864	0.449451
+299869	A major	F# minor	key	D major	D major	0.615046	0.618437
+299870	D major	B minor	none		B minor	0.345344	0.348667
+299887	F minor	F minor	key	F minor	F minor	0.926999	0.996508
+299904	C major	C major	key	C major	C major	0.983274	0.988554
+299932	F major	F minor	key	F minor	F minor	0.721750	0.977143
+299933	C minor	C major	key	C minor	C minor	0.817750	0.990079
+299943	D# minor	F# major	key	D# minor	D# minor	0.574839	0.608054
+299945	B minor	F# minor	key	F# minor	F# minor	0.633188	0.678849
+299968	B minor	B minor	none		F# minor	0.294795	0.425928
+3198699	C minor	F minor	home	C	C major	0.434753	0.583692
+299976	A minor	A minor	home	A	A major	0.336514	0.570671
+299977	F# minor	F# minor	key	F# minor	F# minor	0.973701	0.999454
+299978	F minor	F minor	key	F minor	F minor	0.725018	0.848927
+299994	D# minor	D# major	home	D#	D# major	0.385420	0.675932
+299995	A major	B minor	home	D	D major	0.382616	0.508710
+307186	E minor	E minor	key	E minor	E minor	0.580960	0.983899
+312995	G# minor	G# minor	key	G# minor	G# minor	0.653011	0.864297
+315480	B minor	B minor	none		E major	0.245645	0.284459
+316031	C# minor	C# major	key	C# major	C# major	0.978804	0.986927
+326117	F# minor	F# minor	key	F# minor	F# minor	0.521970	0.523802
+328299	C major	A minor	none		A minor	0.338897	0.402949
+330141	G# minor	G# minor	key	G# minor	G# minor	0.531204	0.533206
+331595	C major	G minor	none		G minor	0.357471	0.468160
+333831	F# minor	F# major	home	F#	F# minor	0.435605	0.562784
+349463	D major	D minor	key	D major	D major	0.876697	0.991739
+350773	F major	F minor	key	F minor	F minor	0.826916	0.998020
+356905	G minor	G minor	key	G minor	G minor	0.826601	0.887144
+358893	C minor	C minor	key	C minor	C minor	0.934889	0.943463
+367369	G major	D major	key	D major	D major	0.665857	0.681704
+371036	G# minor	F# minor	key	C# minor	C# minor	0.537872	0.538863
+373434	D minor	D minor	key	D minor	D minor	0.898489	0.997482
+384265	E minor	E minor	key	E minor	E minor	0.782467	0.877171
+384364	F minor	G minor	none		D# major	0.313276	0.328194
+385707	D minor	D minor	key	D minor	D minor	0.637495	0.697040
+386088	G minor	G minor	key	G major	G major	0.602972	0.814886
+388664	A minor	A minor	key	A minor	A minor	0.879779	0.996550
+392321	F# minor	F# minor	key	F# minor	F# minor	0.989389	0.995705
+396112	E major	A minor	home	E	E major	0.494106	0.619114
+400929	A# major	D minor	home	F	F minor	0.345807	0.655673
+401815	C# minor	C# minor	key	C# minor	C# minor	0.868288	0.977891
+402978	E minor	E minor	none		D major	0.224811	0.280963
+410637	G# major	F minor	key	F minor	F minor	0.600953	0.606848
+431138	A minor	E minor	key	E minor	E minor	0.673680	0.926527
+431805	F minor	G# major	key	G# major	G# major	0.514094	0.534484
+432966	D minor	D minor	key	D minor	D minor	0.952885	0.995213
+435271	B minor	B minor	key	B minor	B minor	0.702878	0.995506
+441969	E minor	E minor	key	E minor	E minor	0.856941	0.952582
+443912	G# minor	G# minor	key	G# minor	G# minor	0.697623	0.771939
+446875	D minor	D minor	key	D minor	D minor	0.893606	0.909795
+450431	E minor	E minor	key	E minor	E minor	0.635591	0.987233
+451169	C# minor	C# minor	key	C# minor	C# minor	0.965031	0.980605
+457131	E minor	E minor	key	E minor	E minor	0.508224	0.996471
+460731	E major	C# minor	key	G# minor	G# minor	0.556530	0.575371
+466208	G# minor	G# minor	home	G#	G# minor	0.463301	0.521697
+470136	B minor	B minor	key	B minor	B minor	0.576859	0.848817
+471711	G minor	G minor	key	G minor	G minor	0.980501	0.994739
+482720	D major	A major	key	A major	A major	0.572922	0.574380
+4772886	C minor	C minor	none		D# major	0.354668	0.357399
+486395	F# major	F# major	key	F# major	F# major	0.908453	0.912729
+487971	C major	C major	key	C major	C major	0.818775	0.818938
+489351	A# major	A# major	key	A# major	A# major	0.903522	0.907187
+491529	A minor	A minor	none		E minor	0.145602	0.198383
+495613	D minor	D minor	home	D	D major	0.472083	0.935845
+497517	E minor	C# minor	none		F# minor	0.253542	0.321775
+501476	D major	D major	key	D major	D major	0.820808	0.834973
+501562	C minor	C minor	key	C minor	C minor	0.939667	0.994159
+503690	D minor	D minor	key	D minor	D minor	0.531085	0.698275
+508703	E major	E major	none		E major	0.451358	0.489781
+512956	D minor	D minor	key	D minor	D minor	0.717408	0.925103
+521598	C# minor	C# minor	key	C# major	C# major	0.749869	0.988211
+522851	G# minor	G minor	none		G minor	0.178682	0.294251
+528454	E major	E major	key	G# minor	G# minor	0.507628	0.512410
+533963	G minor	G minor	key	G minor	G minor	0.892555	0.943332
+536497	D minor	D minor	key	D minor	D minor	0.518874	0.549900
+542315	B minor	B minor	key	B minor	B minor	0.906990	0.986031
+542876	E minor	A minor	home	A	A minor	0.417060	0.547747
+558054	F# minor	F# minor	home	F#	F# minor	0.403155	0.634357
+561086	B major	C# minor	home	B	B major	0.439991	0.603506
+563669	E minor	E minor	key	E minor	E minor	0.689570	0.978966
+574098	A# minor	A# minor	key	A# minor	A# minor	0.865105	0.997963
+575766	A minor	A minor	key	A minor	A minor	0.811080	0.976281
+580557	D# major	D# minor	key	D# minor	D# minor	0.722290	0.976471
+585098	B minor	B minor	none		F# minor	0.199757	0.395378
+6236612	G minor	F minor	none		F minor	0.390391	0.427072
+588879	F minor	F minor	key	F minor	F minor	0.904667	0.977612
+598701	B minor	B minor	key	D major	D major	0.959600	0.962609
+601207	D major	D minor	none		D minor	0.284629	0.458196
+603802	A minor	A minor	key	A minor	A minor	0.556747	0.701359
+605407	D major	D minor	key	D major	D major	0.758216	0.971353
+608572	D major	D minor	key	D minor	D minor	0.504363	0.796491
+608703	D minor	D major	none		G major	0.284239	0.405032
+611801	A minor	A minor	key	A minor	A minor	0.899780	0.975672
+611928	E minor	E minor	key	E minor	E minor	0.552188	0.962007
+611933	F minor	F minor	none		F# minor	0.280662	0.332606
+616128	D minor	G minor	key	G major	G major	0.660344	0.844502
+616415	D# major	C minor	key	A# major	A# major	0.637042	0.650765
+617609	C# major	C# major	key	C# major	C# major	0.555930	0.616454
+628368	D major	A major	home	D	D major	0.438826	0.536665
+628617	C# minor	C# minor	key	C# minor	C# minor	0.839287	0.843375
+633283	E minor	E minor	key	E minor	E minor	0.559305	0.971023
+635716	A minor	A minor	key	A minor	A minor	0.963507	0.989781
+638337	D minor	D minor	key	D minor	D minor	0.910713	0.957905
+638879	A minor	E minor	key	E minor	E minor	0.630358	0.639130
+643172	G minor	G minor	key	G minor	G minor	0.902837	0.943748
+645331	G minor	D minor	home	D	D minor	0.465966	0.638007
+645959	D minor	D major	key	D major	D major	0.947717	0.998041
+650084	B major	B minor	none		F# major	0.461507	0.485022
+650341	D minor	D minor	key	D minor	D minor	0.780037	0.996457
+650371	A minor	A minor	key	C major	C major	0.933175	0.956400
+650505	A minor	A minor	key	A minor	A minor	0.923959	0.973263
+656533	E minor	E minor	key	E minor	E minor	0.570336	0.994021
+657010	D minor	D minor	key	D minor	D minor	0.757823	0.969348
+673637	A# minor	C# major	key	C# major	C# major	0.768233	0.768961
+675299	E major	E major	key	G# minor	G# minor	0.840966	0.897893
+680345	E major	E major	key	E major	E major	0.837302	0.872586
+681908	C# minor	C# minor	key	C# minor	C# minor	0.685378	0.714776
+682387	C# minor	D minor	key	F# major	F# major	0.657694	0.694421
+685481	A minor	A minor	home	A	A minor	0.291190	0.533848
+686686	D minor	D minor	key	D minor	D minor	0.836867	0.975053
+687183	C minor	C minor	none		C major	0.199858	0.259173
+687544	A minor	C minor	none		C major	0.232486	0.453231
+691545	C# minor	C# minor	key	C# minor	C# minor	0.667854	0.671241
+691843	C# major	C# major	key	C# major	C# major	0.845211	0.961793
+6273674	C# major	F minor	key	F minor	F minor	0.825887	0.904613
+694157	D minor	D minor	home	D	D major	0.448711	0.550074
+694280	D minor	D minor	key	D minor	D minor	0.935332	0.973680
+695589	D minor	D minor	key	D minor	D minor	0.807211	0.838393
+696806	C# minor	C# minor	home	C#	C# minor	0.415301	0.735947
+697443	D# major	A# major	key	D# major	D# major	0.817276	0.820728
+700076	A# minor	A# minor	home	A#	A# minor	0.436650	0.641711
+707425	B minor	B minor	key	D major	D major	0.788579	0.800676
+707851	F# minor	F# minor	home	C#	C# minor	0.436613	0.545354
+710106	B minor	D major	key	D major	D major	0.698630	0.753798
+712848	G minor	G minor	key	G minor	G minor	0.857118	0.989531
+712853	A minor	A minor	key	A minor	A minor	0.950598	0.992677
+715745	C minor	C minor	key	C minor	C minor	0.940276	0.991233
+718543	F# major	G minor	none		F# minor	0.223169	0.297503
+722892	C minor	D# major	key	D# major	D# major	0.936883	0.955800
+723438	D# minor	D# minor	key	D# minor	D# minor	0.626348	0.974128
+734930	A minor	A minor	key	C major	C major	0.638339	0.639627
+737878	D major	D minor	none		D major	0.375024	0.478367
+738230	E minor	D major	none		A minor	0.245987	0.369831
+742215	C major	C major	key	C minor	C minor	0.629685	0.914995
+753241	D minor	D minor	key	D major	D major	0.739658	0.982251
+754389	D minor	D major	key	D major	D major	0.890736	0.948865
+755905	B minor	B minor	key	B minor	B minor	0.646807	0.798823
+760778	C# major	C# minor	key	C# minor	C# minor	0.809057	0.971315
+771181	E minor	E minor	key	E minor	E minor	0.660689	0.935428
+780216	A# minor	A# minor	key	A# minor	A# minor	0.607870	0.990295
+780236	C minor	C minor	key	G minor	G minor	0.680656	0.705162
+787388	F# major	F# minor	none		C# minor	0.385140	0.471024
+793946	D# major	D# minor	key	D# minor	D# minor	0.705457	0.958145
+794309	D# minor	D# minor	key	D# minor	D# minor	0.657300	0.919761
+798594	F minor	F major	key	F major	F major	0.836538	0.996151
+805746	G minor	G minor	key	G major	G major	0.760520	0.852579
+808116	C minor	C minor	none		C major	0.142019	0.253247
+808982	G major	G minor	key	G minor	G minor	0.505275	0.696963
+809450	E minor	F# minor	none		F# minor	0.399863	0.424804
+818686	F# minor	E minor	key	F# minor	F# minor	0.755959	0.768225
+821091	D minor	G minor	key	D minor	D minor	0.523810	0.739173
+823951	G major	G minor	key	G major	G major	0.520661	0.906373
+828061	F# major	A# minor	home	A#	A# minor	0.482661	0.619564
+830719	F# minor	F# minor	home	F#	F# minor	0.473302	0.548581
+836000	C# major	C# major	key	C# major	C# major	0.804571	0.820499
+837795	G minor	G minor	key	G minor	G minor	0.820264	0.962667
+841676	A# major	A# major	key	A# major	A# major	0.566440	0.577078
+842552	C minor	C minor	key	C minor	C minor	0.831913	0.975166
+852917	C minor	G# major	key	D# major	D# major	0.850302	0.871714
+857189	D major	D minor	key	D major	D major	0.794538	0.993237
+861422	C minor	C minor	key	C minor	C minor	0.790214	0.831847
+864300	B minor	B minor	key	B minor	B minor	0.677083	0.705379
+868240	B minor	D major	key	D major	D major	0.967297	0.969211
+870280	E minor	E minor	key	E minor	E minor	0.918484	0.992847
+871246	A minor	C# minor	key	C# major	C# major	0.769612	0.910918
+889391	G minor	G minor	key	G minor	G minor	0.969935	0.977605
+894614	G# minor	G# minor	key	B major	B major	0.651013	0.657761
+897094	D# minor	D# minor	key	D# minor	D# minor	0.602305	0.942501
+898664	B minor	B minor	key	B minor	B minor	0.523838	0.947994
+905046	B minor	B minor	none		B minor	0.299269	0.459809
+906851	D minor	D minor	key	D minor	D minor	0.990715	0.997980
+908868	G# major	G# minor	key	G# minor	G# minor	0.747218	0.927374
+909102	A# minor	A# minor	none		C# major	0.431213	0.439565
+912213	E major	E minor	none		E minor	0.228503	0.327700
+920509	G# major	G# major	key	G# major	G# major	0.984797	0.988273
+1985174	D major	D major	key	D major	D major	0.708882	0.742035
+920615	E minor	E minor	key	E minor	E minor	0.558058	0.979412
+923491	E minor	E minor	key	E minor	E minor	0.937113	0.987139
+940966	C# minor	D# minor	key	C# major	C# major	0.540044	0.747657
+943181	G minor	D minor	home	D	D minor	0.424976	0.511933
+944826	C# major	C# minor	key	C# minor	C# minor	0.825386	0.979822
+950746	G major	G major	key	G major	G major	0.679333	0.704402
+953140	E minor	E minor	key	E major	E major	0.504009	0.974480
+958447	A# minor	C# major	key	C# major	C# major	0.801731	0.804138
+967034	C minor	C minor	key	C minor	C minor	0.585398	0.866696
+3115087	F# minor	F# minor	none		B minor	0.414257	0.456142
+987207	C# major	C# major	none		C# major	0.218858	0.338556
+997069	C minor	C minor	key	C minor	C minor	0.530700	0.718124
+1017875	F# minor	B minor	none		F# minor	0.272152	0.277127
+1019315	D minor	D major	key	D major	D major	0.927750	0.964459
+1019403	G# minor	F# minor	key	F# minor	F# minor	0.536916	0.796947
+1034722	C minor	C minor	key	C minor	C minor	0.505962	0.656069
+1038248	D# minor	D# minor	key	D# minor	D# minor	0.756104	0.885443
+1051007	G# minor	G# minor	key	G# minor	G# minor	0.867433	0.939343
+1056047	F# minor	F# minor	key	F# minor	F# minor	0.772011	0.941645
+1059355	C# major	C# major	key	C# major	C# major	0.959732	0.965726
+1060028	B minor	B minor	key	B minor	B minor	0.886945	0.903859
+1067950	D major	D minor	key	D major	D major	0.553014	0.927737
+1072514	D major	D minor	key	D minor	D minor	0.623848	0.985121
+1093726	C# minor	C# minor	key	C# minor	C# minor	0.916305	0.996019
+1096228	D minor	G minor	key	G major	G major	0.828163	0.975509
+1115626	G major	G major	none		B minor	0.424401	0.425848
+1147737	C minor	C minor	key	C minor	C minor	0.970041	0.986045
+1152124	G minor	G minor	key	G minor	G minor	0.774457	0.795959
+5799274	F minor	C major	key	C major	C major	0.839508	0.984646
+1156133	E minor	E minor	key	E major	E major	0.647653	0.990239
+1163534	D minor	D minor	key	D minor	D minor	0.970516	0.996550
+1164433	C# minor	C# major	key	C# major	C# major	0.839903	0.848147
+1167965	F minor	F minor	key	F minor	F minor	0.506087	0.520631
+1177887	A# minor	A# minor	key	A# minor	A# minor	0.613676	0.761409
+1185017	G major	G minor	key	G major	G major	0.785421	0.869010
+1187324	D minor	E minor	key	G major	G major	0.526643	0.545483
+1190182	B minor	B minor	key	B minor	B minor	0.645702	0.655060
+1190980	E minor	E minor	key	E minor	E minor	0.532202	0.538101
+1194397	C# major	C# major	key	C# major	C# major	0.945328	0.955817
+1194512	A minor	A minor	key	A minor	A minor	0.988023	0.993998
+1196189	G minor	G minor	key	G minor	G minor	0.500996	0.782341
+1205438	E minor	F# minor	none		G# minor	0.217057	0.288694
+1237554	E minor	B minor	home	B	B minor	0.405189	0.533246
+1240548	F# minor	F# major	key	F# major	F# major	0.622976	0.624638
+1243107	B minor	B minor	key	B minor	B minor	0.901929	0.904670
+1258142	C# minor	C# minor	key	C# minor	C# minor	0.961601	0.993477
+1261783	C# major	G# minor	none		G# minor	0.312554	0.372109
+1267809	A major	A major	key	A major	A major	0.692310	0.728761
+1270235	G# minor	B major	key	B major	B major	0.561870	0.562809
+1274431	E minor	E minor	key	E minor	E minor	0.838768	0.927222
+1276072	F# major	F# minor	home	F#	F# minor	0.405751	0.727415
+1277819	D minor	D minor	key	D minor	D minor	0.661037	0.741130
+1287738	C minor	F major	home	C	C major	0.414116	0.661857
+1288533	G minor	G minor	home	G	G minor	0.451775	0.575338
+1290620	C# minor	C# minor	key	C# minor	C# minor	0.922157	0.985588
+1290631	E minor	E minor	key	E minor	E minor	0.822187	0.970412
+1298557	C# major	C# minor	key	C# major	C# major	0.560283	0.926568
+1298600	D# minor	D# minor	key	D# minor	D# minor	0.658056	0.981462
+1312884	A minor	G major	key	D major	D major	0.696091	0.955973
+1320423	E minor	E minor	home	E	E minor	0.491829	0.677867
+1320553	D# minor	A# minor	key	A# minor	A# minor	0.978165	0.983545
+1334754	A# minor	A# minor	key	A# minor	A# minor	0.938098	0.941666
+1336593	A# minor	A# minor	none		D# major	0.354111	0.471760
+1338256	D major	G major	none		D major	0.233789	0.268713
+1340461	C minor	C minor	key	C major	C major	0.613360	0.994505
+1342043	E major	E major	key	E major	E major	0.719563	0.806239
+1350891	A# minor	A# minor	key	C# major	C# major	0.506139	0.519207
+1352419	D# minor	D# minor	key	D# minor	D# minor	0.982666	0.998510
+1362355	C# minor	F# minor	key	F# minor	F# minor	0.523603	0.573076
+297271	G# major	F# minor	none		G# minor	0.454584	0.490610
+1367983	E minor	E minor	key	E minor	E minor	0.920790	0.964561
+1372384	D minor	A minor	none		D minor	0.305016	0.345940
+1388341	A minor	B minor	none		C# minor	0.176815	0.202485
+297534	F minor	D# minor	key	D# minor	D# minor	0.860103	0.953589
+1389968	D# minor	D# minor	none		D# minor	0.453292	0.454823
+1393305	D minor	G minor	home	D	D minor	0.388459	0.526260
+1397802	C major	A minor	key	C major	C major	0.873855	0.876990
+1398692	C minor	C minor	key	C minor	C minor	0.686015	0.863086
+1402876	A# minor	A# minor	key	A# minor	A# minor	0.888475	0.998384
+1410568	C# minor	C# minor	key	C# minor	C# minor	0.980175	0.995112
+1410588	B major	G# minor	none		G# minor	0.434939	0.437587
+1413180	C# minor	C# minor	key	C# minor	C# minor	0.936590	0.975026
+1416128	F# major	F# minor	key	F# minor	F# minor	0.754332	0.873054
+1426839	A# minor	A# minor	key	A# minor	A# minor	0.937882	0.940637
+1428584	F major	F major	key	F major	F major	0.700953	0.932249
+1429124	D minor	D minor	home	D	D minor	0.453076	0.614701
+1439221	C# minor	F# minor	home	C#	C# minor	0.436230	0.553740
+1441223	F# minor	A minor	home	A	A minor	0.363581	0.629288
+1446413	D# minor	D# major	key	D# minor	D# minor	0.537518	0.933405
+4251163	G minor	D minor	home	D	D minor	0.340860	0.521193
+1453434	E major	E minor	key	E major	E major	0.535419	0.749458
+1454669	A# minor	A# minor	key	A# minor	A# minor	0.913375	0.915580
+1456345	G# major	C minor	key	C minor	C minor	0.845583	0.854465
+1460099	D# minor	D# minor	key	D# minor	D# minor	0.776065	0.894914
+1472760	E minor	E minor	home	E	E minor	0.438213	0.608220
+1474885	D major	D minor	key	D major	D major	0.638309	0.969969
+1478848	C minor	C minor	key	F minor	F minor	0.526701	0.840935
+1492875	C minor	C minor	key	C major	C major	0.516528	0.930299
+1493674	B minor	B minor	key	B minor	B minor	0.898284	0.940026
+1497713	D major	D major	key	D major	D major	0.886380	0.911641
+1507482	G# minor	G# minor	none		E major	0.409662	0.437493
+1544667	F minor	F minor	key	F minor	F minor	0.604423	0.643682
+1545117	D minor	D minor	none		D minor	0.303449	0.335891
+1556952	D# minor	D# minor	key	D# minor	D# minor	0.769397	0.933384
+1558123	A major	A minor	key	A minor	A minor	0.623791	0.963636
+1569491	F minor	F minor	key	F minor	F minor	0.548926	0.557070
+1579295	C minor	C minor	home	C	C major	0.455936	0.806336
+1581325	G# major	G# major	key	G# major	G# major	0.968995	0.988015
+1587110	C minor	C minor	key	C minor	C minor	0.934763	0.971202
+1595063	C major	C major	home	C	C major	0.313408	0.506450
+1598083	C# major	A# minor	key	C# major	C# major	0.793234	0.794997
+1599632	C# minor	E major	key	C# minor	C# minor	0.540241	0.542545
+1607693	F minor	F minor	home	F	F major	0.431558	0.821307
+1609519	D# minor	G# minor	home	D#	D# minor	0.403659	0.521866
+1612997	E minor	G minor	none		G minor	0.186327	0.282627
+1622037	A major	A minor	key	A minor	A minor	0.521019	0.829762
+3928779	B minor	B minor	key	D major	D major	0.640338	0.659410
+1627499	D# minor	D# minor	home	D#	D# minor	0.485037	0.613986
+1642729	C minor	C minor	key	C minor	C minor	0.756391	0.770299
+1647165	D major	D major	key	D major	D major	0.925305	0.935100
+1648142	A# minor	A# minor	key	A# minor	A# minor	0.949604	0.973842
+1660225	G minor	G minor	key	G minor	G minor	0.695373	0.993809
+1662838	B minor	B minor	key	B minor	B minor	0.759612	0.788156
+1669212	D minor	D# minor	none		A# minor	0.293759	0.414053
+1673356	D major	D major	key	D major	D major	0.942116	0.949829
+1681314	F minor	F minor	key	F minor	F minor	0.742989	0.805781
+1691194	G# major	G# minor	key	G# minor	G# minor	0.596437	0.952201
+1693189	A minor	A minor	key	A minor	A minor	0.679645	0.977720
+1694550	A# minor	F minor	key	F minor	F minor	0.804643	0.878195
+1716212	B minor	B minor	key	B minor	B minor	0.984923	0.999281
+1740984	C minor	C minor	none		C minor	0.361563	0.376569
+1743700	F# minor	F# minor	key	F# minor	F# minor	0.644390	0.979469
+1746628	C# major	C# minor	home	C#	C# minor	0.398721	0.642616
+1758017	G minor	F major	none		F major	0.426487	0.429233
+1758691	D major	B minor	key	B minor	B minor	0.705012	0.710463
+1759353	F# minor	F# minor	key	F# minor	F# minor	0.864406	0.910808
+1781925	B minor	B minor	none		E minor	0.418449	0.423482
+1783835	C# major	C# major	key	C# major	C# major	0.926368	0.941531
+1789849	C minor	C minor	none		C minor	0.424658	0.426907
+1795965	C major	C minor	key	C major	C major	0.504313	0.934680
+1797450	F# minor	F# minor	key	F# major	F# major	0.548326	0.992430
+1810291	C minor	C minor	key	C minor	C minor	0.568337	0.960015
+1848401	C minor	C minor	key	C minor	C minor	0.800725	0.951745
+1857841	F# major	F# minor	key	F# major	F# major	0.701011	0.997598
+1860990	G# minor	B major	key	B major	B major	0.961159	0.961866
+5493430	A minor	D major	none		A minor	0.346693	0.358708
+1879911	G# minor	G# minor	key	G# major	G# major	0.740054	0.971272
+1883395	C major	A minor	none		D# major	0.139484	0.215925
+1893472	C# minor	C# minor	key	C# minor	C# minor	0.897117	0.961330
+1895483	D# minor	D# minor	key	D# minor	D# minor	0.610614	0.618533
+1896153	C minor	C major	home	C	C major	0.459196	0.710233
+1905079	D# minor	D# minor	key	D# minor	D# minor	0.902880	0.972576
+1918063	G major	G minor	key	G major	G major	0.531944	0.798841
+1918338	E major	E minor	key	E minor	E minor	0.691600	0.926895
+1926319	C# minor	C# minor	key	C# minor	C# minor	0.752592	0.990261
+1926377	B minor	B minor	key	D major	D major	0.735938	0.751670
+1934576	C# minor	A minor	none		A major	0.138866	0.241183
+1958231	C# minor	F# minor	none		F# minor	0.340750	0.409768
+1958760	F# major	D# minor	key	D# minor	D# minor	0.975585	0.988914
+1971434	A# major	A# minor	key	A# minor	A# minor	0.751818	0.994964
+1974069	E major	E major	key	E major	E major	0.700233	0.700573
+1980637	D minor	D minor	home	D	D minor	0.377439	0.542722
+1981132	D major	D major	key	D major	D major	0.688692	0.891464
+1622038	A minor	A minor	key	A major	A major	0.531961	0.658793
+1989603	A# minor	A# minor	home	D#	D# minor	0.314599	0.577599
+2003951	E minor	E minor	key	E minor	E minor	0.845762	0.870357
+2016942	A# major	A# major	key	A# major	A# major	0.943808	0.951808
+2017315	D major	D major	key	G major	G major	0.723369	0.729617
+2019112	G# major	D# minor	none		G# major	0.284096	0.374241
+2022073	C# minor	C# minor	home	G#	G# minor	0.474558	0.567343
+2022519	F# minor	F# minor	key	F# minor	F# minor	0.737858	0.960445
+4262086	E minor	C# minor	home	C#	C# minor	0.435813	0.505101
+2046030	D major	D major	key	D major	D major	0.865283	0.909030
+2047805	B major	B major	key	B major	B major	0.538720	0.752318
+2068812	F minor	F minor	key	F minor	F minor	0.976672	0.996938
+2076953	C# major	C# minor	home	F#	F# minor	0.493282	0.590537
+2090586	E major	B minor	home	B	B minor	0.378053	0.562032
+1868905	C major	C minor	key	C minor	C minor	0.950337	0.972255
+2422478	G# major	G# minor	key	G# minor	G# minor	0.746085	0.850424
+2423336	F minor	F minor	home	F	F minor	0.410898	0.811340
+2425817	F# minor	B minor	home	F#	F# minor	0.440266	0.593405
+2426699	C minor	C minor	none		F minor	0.382304	0.470513
+2435069	C# major	C# major	key	C# major	C# major	0.933912	0.943125
+2664585	G major	G major	key	G major	G major	0.900794	0.932230
+2678362	A# major	A# major	key	A# major	A# major	0.960798	0.966947
+2702217	G# major	G# major	key	C# major	C# major	0.665084	0.794204
+2706210	C# major	C# major	key	C# major	C# major	0.888470	0.986477
+2706938	B major	B minor	key	B major	B major	0.933762	0.977287
+2707024	D# minor	F# minor	none		A minor	0.278983	0.358829
+2721806	G# major	G# major	none		F minor	0.410541	0.411676
+2741616	G minor	G minor	home	G	G minor	0.476179	0.898889
+2754261	G major	G major	key	G major	G major	0.843849	0.847211
+2763714	A minor	A minor	none		F major	0.479916	0.484402
+2997186	B minor	B minor	key	D major	D major	0.735938	0.751670
+3010576	F minor	F minor	key	F minor	F minor	0.589242	0.604663
+3011454	C minor	D minor	home	C	C minor	0.428562	0.678929
+3014691	B major	B major	key	B major	B major	0.974482	0.978056
+3014758	F# major	F# major	key	F# major	F# major	0.778736	0.823850
+3018901	G minor	G minor	key	G minor	G minor	0.950258	0.961088
+3020003	G# minor	G# minor	home	F#	F# major	0.297291	0.514134
+3028271	C# major	C# minor	key	C# minor	C# minor	0.735348	0.977027
+3028806	G minor	G minor	home	G#	G# major	0.476734	0.607473
+3034770	C# minor	D minor	none		D minor	0.211238	0.323172
+3044568	G minor	G minor	key	G minor	G minor	0.794856	0.974907
+3052009	C# major	C# minor	key	C# major	C# major	0.611620	0.710124
+3062618	C minor	C major	home	C	C major	0.396995	0.673106
+984534	F minor	F major	key	F minor	F minor	0.718983	0.940843
+3078576	D minor	D minor	key	D minor	D minor	0.979087	0.996334
+3086101	G minor	G minor	key	G minor	G minor	0.623986	0.978721
+3093686	C major	C major	key	C major	C major	0.879488	0.890491
+3095574	D minor	D minor	none		E minor	0.326510	0.472542
+3098555	G minor	G minor	key	G minor	G minor	0.919046	0.932829
+5243836	A# minor	D# minor	none		F# major	0.286177	0.361200
+3124420	C minor	F minor	key	F minor	F minor	0.527409	0.692009
+3124687	C minor	F minor	key	C# major	C# major	0.567952	0.606244
+3126447	D# minor	F# major	key	F# major	F# major	0.825269	0.826358
+3137109	C# minor	C# minor	key	C# minor	C# minor	0.988379	0.997596
+3139360	C minor	C minor	key	C minor	C minor	0.503573	0.638282
+3141667	C# minor	C# minor	key	C# minor	C# minor	0.827167	0.850495
+3154894	C# minor	C# minor	none		C# minor	0.326473	0.371886
+3161699	D minor	D minor	key	D minor	D minor	0.906975	0.979275
+3162448	C# minor	C# minor	key	C# minor	C# minor	0.887290	0.911212
+3166014	A major	A minor	key	A minor	A minor	0.938112	0.997723
+3198358	G minor	G minor	key	G minor	G minor	0.725926	0.973062
+5701122	G# minor	B major	key	G# minor	G# minor	0.784568	0.809479
+3205441	G minor	G minor	home	G	G minor	0.461920	0.683990
+3207588	F# major	F# minor	home	F#	F# major	0.369841	0.521854
+3213612	C minor	C minor	none		G# major	0.417129	0.444862
+3218510	F minor	A minor	none		A minor	0.146383	0.290308
+3221970	C# major	G# major	none		C# major	0.272293	0.411252
+3230155	B minor	B minor	key	B minor	B minor	0.979081	0.993847
+3235703	E minor	E minor	key	E minor	E minor	0.609742	0.909997
+3240761	A# major	A# major	key	A# major	A# major	0.760909	0.767992
+3250046	F# major	C# major	key	C# major	C# major	0.616893	0.618129
+3251296	C# minor	C# minor	none		G# minor	0.249229	0.273453
+3252056	F minor	F minor	key	F minor	F minor	0.894097	0.986637
+3257500	E minor	E minor	home	E	E major	0.414496	0.622729
+3260611	G minor	G minor	home	G	G major	0.385128	0.752609
+3272193	G major	G minor	key	G minor	G minor	0.691134	0.939942
+3286229	E minor	E minor	key	E minor	E minor	0.695918	0.877525
+3286310	G# minor	G# minor	key	G# minor	G# minor	0.532858	0.960637
+3292669	A# minor	F minor	none		C minor	0.339902	0.378012
+3296534	C minor	C minor	key	C minor	C minor	0.655134	0.749343
+3299235	C minor	C minor	key	C minor	C minor	0.942200	0.955157
+3303218	F# major	F# minor	none		F# major	0.296044	0.316152
+3311376	G major	C major	none		G major	0.422168	0.431345
+3318291	G# major	F minor	key	G# major	G# major	0.773711	0.775653
+3322505	C# major	C# major	key	C# major	C# major	0.928267	0.940832
+3327760	C minor	C minor	key	C major	C major	0.706281	0.939744
+3341440	E minor	E minor	key	E minor	E minor	0.678987	0.984960
+3342211	D minor	E minor	none		E minor	0.247210	0.340809
+3356780	E minor	E minor	key	E major	E major	0.567888	0.844228
+3359168	G minor	C minor	key	C minor	C minor	0.861678	0.921558
+3360682	F# major	G minor	home	G	G minor	0.434559	0.618461
+3360996	G minor	G minor	key	A# major	A# major	0.927818	0.929841
+3377570	F minor	F minor	key	F minor	F minor	0.588486	0.992156
+3378284	G minor	G minor	key	G minor	G minor	0.858934	0.921836
+3390945	D# minor	D# minor	key	A# minor	A# minor	0.637400	0.643329
+3391744	C minor	G minor	key	C minor	C minor	0.904762	0.960364
+3400910	C minor	C minor	none		F minor	0.183906	0.271676
+3408131	A# minor	A# minor	none		A# minor	0.213210	0.375583
+3440288	F# major	F# minor	key	F# minor	F# minor	0.793738	0.979937
+3445831	D# minor	G# major	home	G#	G# major	0.317613	0.515837
+3467040	C# minor	A major	none		A major	0.224166	0.347075
+3476908	B minor	D minor	home	D	D major	0.385301	0.652003
+3486594	D# minor	D# minor	key	D# minor	D# minor	0.512682	0.918854
+3489634	A# minor	F minor	key	F minor	F minor	0.886992	0.903926
+3509627	G# minor	G# minor	key	G# minor	G# minor	0.767385	0.782998
+3516171	A# minor	A# minor	key	A# minor	A# minor	0.959280	0.995485
+3520807	D# major	C major	none		D# major	0.169087	0.238886
+3527620	G minor	G minor	key	G minor	G minor	0.955889	0.958417
+3528734	B minor	B minor	none		B minor	0.232972	0.438525
+297011	C minor	C minor	none		C minor	0.244930	0.375224
+3540106	C minor	C minor	none		C minor	0.490747	0.492484
+3547619	A# minor	A# minor	key	A# minor	A# minor	0.562982	0.992539
+3569019	E major	E major	key	E major	E major	0.918653	0.924649
+3574764	G# minor	G# minor	key	G# minor	G# minor	0.602542	0.996643
+3581368	F minor	G minor	key	F minor	F minor	0.835342	0.902448
+3607700	E minor	E minor	none		D# minor	0.417383	0.451655
+3619815	E minor	E minor	key	E minor	E minor	0.946449	0.982237
+3622084	F# major	D# minor	key	F# major	F# major	0.955904	0.982035
+3630680	C minor	C minor	home	C	C minor	0.470298	0.860374
+3639596	C# major	A# minor	key	C# major	C# major	0.730217	0.730725
+3647184	D minor	D minor	key	D minor	D minor	0.838022	0.962388
+3655850	G# major	G# minor	none		G# minor	0.184988	0.261110
+3662506	D# major	A# minor	key	A# minor	A# minor	0.925869	0.996653
+3671250	B major	D minor	none		B major	0.317966	0.455470
+3676879	G# major	G# minor	key	G# minor	G# minor	0.922691	0.961036
+3687603	C# major	C# major	none		C# major	0.229481	0.312063
+3694824	C# major	A# minor	key	C# major	C# major	0.825095	0.829978
+3705941	C major	D minor	key	C major	C major	0.534110	0.540469
+3728272	C minor	C minor	key	C minor	C minor	0.724127	0.792940
+3731508	C minor	A minor	none		E minor	0.364999	0.435270
+3733853	B major	C major	none		C major	0.324607	0.346658
+3743797	G# minor	C# minor	key	C# minor	C# minor	0.576853	0.890355
+3762907	G# minor	G# minor	key	G# minor	G# minor	0.686732	0.726182
+3766235	C minor	C minor	key	C minor	C minor	0.701373	0.703575
+3771813	D# minor	E major	none		F# major	0.268379	0.348089
+3783446	C# major	C# major	key	C# major	C# major	0.785580	0.802239
+3794333	D minor	D minor	key	D minor	D minor	0.698029	0.994566
+3798377	F# minor	F# minor	key	F# minor	F# minor	0.914758	0.959925
+3801208	D# minor	D# minor	none		D# minor	0.446584	0.447006
+3801681	C# minor	C# minor	home	C#	C# minor	0.440963	0.505452
+3817388	E minor	E minor	key	E major	E major	0.603606	0.809093
+3830951	G minor	G minor	key	G minor	G minor	0.833016	0.987281
+3831323	G# major	C# major	key	C# major	C# major	0.695755	0.697689
+3831965	A# major	A# major	key	A# major	A# major	0.779583	0.790440
+3833751	A# minor	A# minor	key	A# minor	A# minor	0.901422	0.945846
+3836467	G# major	G# minor	key	G# minor	G# minor	0.600569	0.764661
+3854133	B minor	B minor	key	B minor	B minor	0.620583	0.688737
+3857465	D# major	D# minor	home	D#	D# minor	0.369433	0.505792
+3865255	D minor	D minor	key	D minor	D minor	0.837298	0.986489
+3868708	F# minor	F# minor	key	F# major	F# major	0.562241	0.872178
+3870922	E minor	E minor	none		E major	0.369874	0.447151
+3889717	C minor	C minor	key	C minor	C minor	0.792259	0.855037
+3897406	C minor	G minor	home	G	G major	0.480453	0.952420
+3905287	C minor	C minor	key	C minor	C minor	0.859975	0.930167
+3906152	G# major	G# minor	key	G# major	G# major	0.580277	0.715209
+3912606	B major	B major	key	B major	B major	0.823611	0.837253
+3915618	C minor	C minor	key	C minor	C minor	0.649823	0.673485
+3916942	C minor	C minor	none		F minor	0.324305	0.339138
+3923369	D# major	D# major	key	D# major	D# major	0.749999	0.810031
+3935158	F# major	C# major	none		C# major	0.349204	0.368136
+3937649	A# minor	A# minor	key	A# minor	A# minor	0.514466	0.516124
+3949006	E minor	E minor	home	E	E minor	0.471751	0.577361
+3966027	F# minor	F# minor	key	F# minor	F# minor	0.835668	0.974775
+3987315	C minor	C minor	none		D# major	0.278410	0.316629
+486117	B minor	B minor	home	E	E major	0.429924	0.663280
+3994605	A# minor	G minor	none		A# major	0.262340	0.340812
+3999467	G major	G major	key	G major	G major	0.956146	0.959385
+4020452	F major	F minor	key	F minor	F minor	0.553848	0.965276
+4026906	E major	E major	key	E major	E major	0.974316	0.975530
+4032964	A minor	A minor	key	A minor	A minor	0.983461	0.991621
+4052411	D minor	D minor	key	D minor	D minor	0.546564	0.824444
+4061369	D# minor	D# minor	key	D# minor	D# minor	0.764136	0.945453
+4071302	D minor	D minor	key	D minor	D minor	0.933465	0.994699
+4081121	A# major	G minor	key	A# major	A# major	0.817001	0.819262
+4085830	D minor	D minor	key	D minor	D minor	0.830356	0.997247
+4089252	C# minor	C# minor	key	C# minor	C# minor	0.774661	0.944734
+4090254	D minor	D minor	key	D major	D major	0.507832	0.591729
+4096403	E major	E minor	key	E major	E major	0.613851	0.946910
+4104550	E minor	E minor	key	E minor	E minor	0.886649	0.996758
+4106262	C# minor	F# minor	none		F# major	0.262340	0.452353
+4111004	B minor	B minor	key	B major	B major	0.734488	0.793424
+4115098	E minor	E minor	key	E minor	E minor	0.529130	0.538521
+4123856	F minor	F minor	key	F minor	F minor	0.617535	0.711046
+4132072	G# major	F minor	key	G# major	G# major	0.845017	0.846766
+4134179	A# major	G minor	none		C minor	0.363610	0.370030
+4149415	E major	E major	none		E major	0.346242	0.354506
+4151001	E minor	E minor	key	E minor	E minor	0.592322	0.785645
+4151005	C minor	C minor	none		G# major	0.487846	0.488782
+4164104	D# major	C minor	none		C minor	0.479895	0.482538
+4164425	F# minor	F# minor	key	F# minor	F# minor	0.835840	0.837802
+4180893	F minor	F major	key	F minor	F minor	0.893077	0.975360
+4184078	D minor	D minor	key	D minor	D minor	0.756379	0.974123
+4184925	G minor	G minor	none		G major	0.247309	0.467106
+4186569	D minor	D minor	key	D minor	D minor	0.632998	0.762844
+4188354	C minor	C minor	key	C minor	C minor	0.729673	0.736517
+4196452	C# major	G# minor	none		G# minor	0.443210	0.484889
+4202945	F minor	F minor	key	F minor	F minor	0.926943	0.986533
+4210528	G# minor	G# minor	none		G# minor	0.248540	0.370335
+4214391	B minor	A# minor	key	F# major	F# major	0.502926	0.532929
+4217672	F# minor	F# minor	key	F# minor	F# minor	0.595300	0.964018
+4220180	C# major	C# minor	key	C# major	C# major	0.649917	0.749039
+4222236	C major	C major	key	F major	F major	0.751526	0.753452
+4240512	D# minor	A# minor	key	A# minor	A# minor	0.972391	0.984002
+588558	C major	D major	none		C minor	0.168335	0.295380
+4266877	C major	G major	key	G major	G major	0.551963	0.586202
+4272275	A minor	A minor	key	A minor	A minor	0.820617	0.934649
+4272853	C minor	C major	home	C	C major	0.463125	0.692826
+4292533	F minor	F minor	key	F minor	F minor	0.956648	0.964006
+4297505	F minor	F minor	key	F minor	F minor	0.973978	0.985559
+4299047	D# major	C minor	none		C minor	0.483497	0.485284
+4306620	E minor	F minor	none		F minor	0.279553	0.327689
+4310604	A minor	A minor	key	A minor	A minor	0.901267	0.908886
+4315887	D# major	C minor	key	C minor	C minor	0.813267	0.815688
+4318934	B major	B major	key	B major	B major	0.851054	0.853966
+4323121	A# minor	A# minor	key	A# minor	A# minor	0.893557	0.998064
+1152770	D major	B minor	key	D major	D major	0.860018	0.862410
+4334231	B minor	B minor	key	B minor	B minor	0.764412	0.781973
+4340615	G minor	G minor	key	G minor	G minor	0.850211	0.984625
+4340765	A# major	A# major	key	A# major	A# major	0.873277	0.899729
+4341902	F# minor	F minor	none		F minor	0.249769	0.331462
+4351142	F major	D minor	key	F major	F major	0.666548	0.700841
+4353404	G# minor	E major	none		C# minor	0.447860	0.453169
+4354199	A minor	A minor	home	A	A major	0.392753	0.774043
+4364291	E minor	E minor	key	E major	E major	0.826092	0.929910
+4376323	F major	F minor	key	F major	F major	0.541973	0.939512
+4377128	G# minor	G# minor	key	G# minor	G# minor	0.622180	0.919155
+4381031	C# major	C# minor	key	C# minor	C# minor	0.910296	0.984498
+4398291	A minor	A minor	key	A minor	A minor	0.809381	0.901133
+4408526	C minor	C minor	none		C minor	0.352143	0.486393
+4411864	D# major	A# minor	key	A# minor	A# minor	0.800710	0.970517
+4418313	G# major	A# minor	none		D# minor	0.421969	0.496569
+4421420	C major	C minor	key	C minor	C minor	0.657435	0.989823
+4445523	B major	B major	key	B major	B major	0.974516	0.994248
+4451522	C minor	G major	home	B	B minor	0.484570	0.525527
+4464873	C# major	C# minor	none		C# major	0.268720	0.485735
+4482723	G minor	G minor	key	G major	G major	0.511082	0.984948
+4503715	C minor	C minor	none		C minor	0.353138	0.390279
+4509681	F# major	G# minor	key	G# minor	G# minor	0.702078	0.982203
+4510650	B major	G# minor	key	B major	B major	0.647934	0.648073
+4514491	A# major	G minor	key	A# major	A# major	0.825640	0.830853
+4523424	E major	E major	key	E major	E major	0.954176	0.971688
+4528744	D major	A minor	key	D minor	D minor	0.798831	0.912551
+4562821	G minor	G minor	key	G major	G major	0.569910	0.990845
+4568358	A# major	A# minor	key	A# minor	A# minor	0.558084	0.988489
+4586995	C# minor	G major	key	C# minor	C# minor	0.587236	0.694168
+4587945	E minor	B minor	home	B	B major	0.433803	0.621463
+4590651	B minor	G major	none		G major	0.463622	0.499135
+4590691	C# major	C# major	key	C# major	C# major	0.954787	0.993737
+4596386	C# minor	C# minor	key	C# minor	C# minor	0.976991	0.994936
+4623197	D# major	D# major	key	A# major	A# major	0.502802	0.715960
+4631771	A# major	A# major	key	A# major	A# major	0.778628	0.784614
+4660390	F# major	F# major	key	F# major	F# major	0.904671	0.905305
+4660409	F minor	F minor	key	F minor	F minor	0.729073	0.871119
+4661608	F# minor	F# minor	key	F# minor	F# minor	0.943629	0.988099
+4664095	F# major	B minor	key	F# minor	F# minor	0.559236	0.774089
+4665597	F minor	F minor	key	F minor	F minor	0.973797	0.998963
+4690755	E major	E minor	key	E minor	E minor	0.642700	0.984292
+4692133	G minor	C minor	none		C minor	0.349314	0.368894
+4704294	F minor	A# minor	none		F major	0.204361	0.408549
+4710435	A# major	A# major	key	A# major	A# major	0.755248	0.768369
+4726263	E minor	E minor	key	E minor	E minor	0.881400	0.991210
+4733800	A# minor	A# minor	key	A# minor	A# minor	0.730444	0.888466
+4741346	C# minor	C# minor	key	C# minor	C# minor	0.673707	0.915547
+4753283	C minor	C minor	key	C minor	C minor	0.970758	0.987335
+4756702	E minor	E minor	none		E major	0.143699	0.280991
+4759312	C minor	C minor	key	D# major	D# major	0.584849	0.586420
+4765342	A major	A minor	key	A minor	A minor	0.754120	0.952367
+4767556	A minor	A minor	none		A# minor	0.142687	0.274190
+1446566	F major	F minor	key	F minor	F minor	0.526377	0.958561
+4784473	F# major	F# minor	none		F# major	0.270974	0.479653
+4792796	B major	G# minor	key	B major	B major	0.596534	0.598868
+4793409	F# minor	F# minor	key	F# minor	F# minor	0.697465	0.997977
+2028917	C major	C minor	key	C major	C major	0.856458	0.961203
+4811158	F# major	F# major	key	F# major	F# major	0.846508	0.853156
+4820720	C minor	C major	key	C major	C major	0.666543	0.882045
+4824309	D major	D major	key	D major	D major	0.827709	0.897736
+4829270	D# major	G minor	none		C minor	0.305979	0.322096
+4834661	F minor	F minor	none		F minor	0.207186	0.293033
+4838183	F minor	F minor	key	F minor	F minor	0.964479	0.980875
+4848629	E minor	E minor	none		D major	0.304022	0.355621
+4855328	C# minor	C# minor	none		C# minor	0.292059	0.396065
+4857871	A# major	A# major	key	A# major	A# major	0.631944	0.634651
+4870279	D# major	D# minor	home	D#	D# major	0.396252	0.516791
+4873800	G# minor	G# minor	key	G# minor	G# minor	0.811165	0.928972
+4878879	E major	E major	key	E major	E major	0.660538	0.661349
+4885376	C# minor	C# minor	key	C# minor	C# minor	0.772909	0.977836
+4887778	G minor	G minor	key	G minor	G minor	0.857198	0.859599
+4906181	D minor	D minor	key	C major	C major	0.863433	0.867196
+4906900	F minor	F minor	key	F minor	F minor	0.749346	0.814105
+4907717	B minor	B minor	key	B minor	B minor	0.859018	0.987954
+4917696	G# minor	G# minor	key	G# minor	G# minor	0.550757	0.555889
+4918269	D minor	D minor	none		D minor	0.352813	0.433105
+4920129	F minor	F minor	key	C# major	C# major	0.597201	0.636475
+4938098	D minor	D major	key	D minor	D minor	0.565256	0.953814
+4943671	G# major	F minor	key	C# major	C# major	0.683589	0.689472
+4944953	G minor	G minor	key	G minor	G minor	0.891040	0.988895
+4946269	F minor	F minor	key	F minor	F minor	0.903537	0.917561
+4970565	B major	G# minor	key	B major	B major	0.960390	0.960910
+4974176	F minor	F minor	key	F minor	F minor	0.879419	0.898515
+4975002	C# major	A# minor	key	C# major	C# major	0.964022	0.971604
+4992440	C# major	G# minor	key	C# major	C# major	0.648977	0.762053
+4998705	B minor	B minor	key	B minor	B minor	0.764412	0.781973
+5031142	C# major	A# minor	key	C# major	C# major	0.867416	0.889692
+5038642	G# minor	G# minor	key	G# minor	G# minor	0.885523	0.932458
+5048299	E minor	E minor	key	E major	E major	0.664941	0.981620
+5054157	F major	D minor	key	F major	F major	0.829118	0.831929
+2104436	F minor	F minor	key	F minor	F minor	0.698448	0.826555
+5057312	G# minor	G# minor	key	G# minor	G# minor	0.967552	0.995529
+5059176	C# minor	F# minor	none		F# minor	0.384072	0.458504
+5066211	C minor	C minor	none		C minor	0.251905	0.346547
+5076754	D major	G major	key	D major	D major	0.866420	0.883843
+5092947	E minor	G major	none		G major	0.409582	0.411181
+5095717	F# major	F# major	key	F# major	F# major	0.626891	0.628348
+5106232	F# minor	A major	none		D major	0.287468	0.346928
+5120148	C minor	C minor	key	C minor	C minor	0.934035	0.939963
+5123514	A# major	C minor	key	F minor	F minor	0.772336	0.781021
+5124850	G# minor	G# minor	key	G# minor	G# minor	0.967552	0.995529
+5133242	G minor	G minor	key	G major	G major	0.548338	0.967396
+5135485	F# minor	F# minor	key	F# minor	F# minor	0.737128	0.742775
+5138597	G minor	G minor	none		G minor	0.333498	0.390288
+5144599	D# major	D# major	key	A# major	A# major	0.550870	0.595317
+5148970	G# major	G# minor	key	G# minor	G# minor	0.608947	0.989184
+5152629	E minor	E minor	key	E minor	E minor	0.977217	0.995818
+5159908	C# minor	C# minor	key	C# minor	C# minor	0.928343	0.979391
+5175064	E minor	E major	home	E	E minor	0.450014	0.805086
+5186642	C minor	C minor	none		C minor	0.467182	0.480243
+5187049	A# minor	D# major	key	A# minor	A# minor	0.861343	0.928611
+5192554	E minor	G major	key	G major	G major	0.544998	0.587020
+5202489	A# minor	G minor	none		A# minor	0.209272	0.398649
+5207006	A minor	A minor	key	A minor	A minor	0.874972	0.980298
+5207351	C minor	B minor	none		G# minor	0.209762	0.248645
+5211090	F minor	F minor	key	F major	F major	0.678152	0.972591
+5215470	G# minor	G# minor	key	G# minor	G# minor	0.543497	0.545532
+5234073	C# minor	F# minor	key	A major	A major	0.700646	0.710110
+5234318	G major	C major	key	C major	C major	0.517253	0.522923
+3027735	F minor	C minor	key	C minor	C minor	0.680093	0.687267
+5245862	D# minor	C# major	key	C# major	C# major	0.879893	0.883912
+3074103	G major	E minor	key	G major	G major	0.577670	0.581971
+5263861	C# minor	C# minor	none		C# minor	0.297771	0.445098
+5272649	B minor	B minor	key	F# minor	F# minor	0.546882	0.548521
+5279212	F# minor	F# minor	key	F# minor	F# minor	0.836549	0.998326
+5287841	A# major	A# major	key	A# major	A# major	0.872732	0.909859
+5296203	G# minor	G# minor	key	G# minor	G# minor	0.885523	0.932458
+5299867	B major	B minor	key	B minor	B minor	0.629967	0.990755
+5299981	G minor	G minor	home	G	G minor	0.453074	0.894900
+5309154	F minor	A# major	key	A# minor	A# minor	0.572834	0.809793
+5315287	G# minor	C minor	key	G# major	G# major	0.524417	0.709861
+5315479	E minor	E minor	key	E minor	E minor	0.809825	0.907884
+5317673	D# minor	D# minor	home	D#	D# minor	0.294684	0.563469
+5323380	C# minor	G major	none		F# minor	0.343686	0.422884
+5324261	G minor	G minor	home	G	G major	0.448899	0.664437
+5329278	F minor	F minor	key	F minor	F minor	0.783371	0.932023
+5338500	C# minor	C# minor	key	C# minor	C# minor	0.976287	0.997548
+5344837	C# minor	B major	key	B major	B major	0.535191	0.542931
+5351971	G minor	G minor	key	G major	G major	0.519711	0.989697
+5359592	A# major	A# major	key	A# major	A# major	0.985471	0.987891
+5371595	F# minor	F# minor	key	F# minor	F# minor	0.870674	0.988144
+5380961	C minor	C minor	key	C minor	C minor	0.827029	0.857449
+5382659	A# major	A# minor	key	A# major	A# major	0.768067	0.936628
+5393783	G# minor	G# minor	key	G# minor	G# minor	0.584594	0.964739
+5404020	F minor	F minor	key	F minor	F minor	0.674584	0.959358
+5404068	A# minor	A# minor	key	F minor	F minor	0.704171	0.707195
+5411517	E minor	E minor	key	E minor	E minor	0.964878	0.995083
+5415462	F minor	G minor	none		G minor	0.167795	0.310335
+5420676	G# major	A# minor	none		A# minor	0.374321	0.396980
+5427061	A major	A major	key	A major	A major	0.969886	0.972195
+5428785	C minor	C minor	key	C minor	C minor	0.635179	0.753161
+5429242	C# minor	C# minor	key	C# minor	C# minor	0.865140	0.926936
+5441797	F minor	F minor	key	F minor	F minor	0.665082	0.779407
+5443161	F minor	F minor	key	G# major	G# major	0.844498	0.847281
+5456553	C minor	C minor	key	C minor	C minor	0.638184	0.988340
+5458695	F minor	F minor	key	F minor	F minor	0.891506	0.902204
+5466977	E minor	E minor	key	E minor	E minor	0.959002	0.994177
+5467340	D# minor	F minor	home	A#	A# minor	0.481320	0.683206
+5476058	A minor	A minor	home	A	A minor	0.462496	0.876549
+5478004	A# minor	A# minor	key	A# minor	A# minor	0.570794	0.973464
+5492171	F minor	F minor	key	F major	F major	0.663695	0.795182
+5492384	B major	B minor	home	B	B minor	0.393792	0.704989
+3526880	C# minor	C# minor	none		F# minor	0.234640	0.276825
+5495991	D# minor	D# minor	key	D# minor	D# minor	0.920797	0.933766
+5497219	D# minor	A# minor	none		F minor	0.318831	0.428854
+5498352	F minor	F minor	none		F major	0.372897	0.404007
+5545112	C major	C major	key	C major	C major	0.509216	0.977299
+5547982	D# major	D# major	key	D# major	D# major	0.640035	0.641378
+5558264	C minor	C minor	home	C	C minor	0.431122	0.780225
+5561072	G# minor	G# minor	key	G# minor	G# minor	0.742283	0.746489
+5568606	C# minor	G# minor	none		G# minor	0.409083	0.421456
+5575647	A# minor	F minor	none		A minor	0.169655	0.267292
+5580807	G minor	G minor	key	G minor	G minor	0.749628	0.759987
+5594806	A# major	A# major	none		F major	0.396401	0.441176
+5612854	C# minor	F# minor	home	C#	C# minor	0.491119	0.621130
+5618695	C minor	C minor	key	C minor	C minor	0.555894	0.947033
+5630800	B minor	B minor	key	B minor	B minor	0.609691	0.653370
+5635782	G# minor	F major	key	A minor	A minor	0.517711	0.608229
+5653983	D major	D minor	key	D major	D major	0.532033	0.994315
+5654170	F# minor	F# minor	none		F# major	0.244099	0.368477
+5672671	B minor	G major	home	B	B major	0.431745	0.816616
+5687266	C# minor	C# minor	key	E major	E major	0.952823	0.955448
+5693285	F# minor	F minor	none		C# major	0.190032	0.253383
+5697805	A major	A major	key	A major	A major	0.931615	0.941609
+3537560	A minor	A minor	key	A minor	A minor	0.555005	0.683759
+5723120	F minor	D minor	none		A# minor	0.237041	0.270459
+5728532	E minor	A minor	none		E minor	0.293339	0.317726
+5733037	G major	G minor	key	G minor	G minor	0.720872	0.957054
+5734184	C minor	C minor	key	C minor	C minor	0.943658	0.997563
+5736132	E major	E minor	key	E major	E major	0.520619	0.728163
+5739130	B minor	B minor	key	G major	G major	0.614266	0.617760
+5742777	G# minor	G# minor	key	G# major	G# major	0.576952	0.920253
+5769455	G# major	G# major	key	G# major	G# major	0.881222	0.889964
+5795173	F minor	F minor	key	F major	F major	0.953881	0.996481
+3831852	F major	F minor	key	F minor	F minor	0.866278	0.919239
+5813087	E minor	E minor	key	E major	E major	0.514104	0.963991
+5816285	A minor	G minor	none		A major	0.132408	0.253253
+5821511	B minor	B minor	key	B minor	B minor	0.874306	0.895360
+5831818	G# major	F minor	key	F minor	F minor	0.605998	0.610124
+5855468	D# minor	A# minor	home	A#	A# minor	0.374303	0.713217
+5866030	C# minor	C# minor	key	C# major	C# major	0.531656	0.960863
+5874377	F# minor	F# minor	key	F# minor	F# minor	0.615590	0.627707
+5876668	C minor	C minor	key	C minor	C minor	0.711977	0.958350
+5888808	A# minor	A# minor	home	D#	D# minor	0.481931	0.822936
+5903646	F minor	C minor	key	C minor	C minor	0.766710	0.823382
+5922285	G minor	D minor	key	G major	G major	0.683935	0.795721
+5922688	C# minor	C# minor	key	C# minor	C# minor	0.712937	0.987066
+5925664	C minor	C minor	none		C minor	0.467380	0.486851
+5943904	G major	G major	none		G major	0.424911	0.426528
+5948622	D minor	D minor	key	D minor	D minor	0.603292	0.987639
+5955816	F minor	F minor	key	F minor	F minor	0.893070	0.988231
+5956160	C minor	C minor	key	C minor	C minor	0.754151	0.827676
+5971086	D# major	D# major	key	D# major	D# major	0.819457	0.931315
+5980991	D minor	D minor	none		D minor	0.457706	0.460735
+5986917	G# major	G# minor	key	G# minor	G# minor	0.730060	0.842415
+5996975	G minor	G minor	key	G minor	G minor	0.764998	0.992019
+5998113	F# minor	F# minor	key	F# minor	F# minor	0.617821	0.625139
+6002570	F# minor	D major	none		F# minor	0.234507	0.241642
+6003575	G major	G major	key	G major	G major	0.779760	0.918381
+6011574	G minor	G minor	key	G minor	G minor	0.982932	0.992719
+6027087	F# major	F# major	key	F# major	F# major	0.945797	0.948552
+6039665	F# major	C# major	key	C# major	C# major	0.686164	0.975918
+6042784	F minor	F minor	key	F minor	F minor	0.798999	0.986173
+6051774	F minor	F minor	home	F	F minor	0.398778	0.699881
+6062914	C# minor	C# minor	key	A major	A major	0.750868	0.770458
+6065388	G# major	G# major	key	G# major	G# major	0.806087	0.857808
+6067929	D minor	D minor	key	D minor	D minor	0.926321	0.987837
+6086331	G# major	G# major	key	G# major	G# major	0.811734	0.859585
+6087559	A# major	A# minor	key	A# minor	A# minor	0.646666	0.925047
+4809086	A# minor	A# minor	home	A#	A# minor	0.422460	0.578404
+6105589	C# major	C# major	none		F minor	0.379208	0.380948
+6107169	B minor	B minor	key	B major	B major	0.851439	0.983125
+6144221	E minor	E minor	key	E minor	E minor	0.981456	0.994652
+6147973	A# major	C minor	none		D# major	0.464399	0.470338
+6150686	D major	D minor	key	D major	D major	0.643801	0.887069
+6160319	A# major	A# major	none		A# major	0.447471	0.459839
+6165907	F# major	D# minor	key	F# major	F# major	0.894036	0.895484
+6168356	B minor	B minor	key	B minor	B minor	0.870494	0.996796
+6199830	D# minor	G# minor	key	G# minor	G# minor	0.942648	0.973302
+6217931	A# major	D minor	none		D minor	0.410340	0.422940
+6218674	F minor	F minor	key	F minor	F minor	0.969899	0.989847
+6220367	D major	D major	key	G major	G major	0.589726	0.648887
+6220395	A# major	G minor	key	A# major	A# major	0.758040	0.760095
+6221323	F# major	F# major	none		F# major	0.297581	0.301184
+6222804	E minor	E minor	key	E minor	E minor	0.781620	0.986363
+6227783	G# major	F minor	key	G# major	G# major	0.894490	0.895095
+6230588	C minor	C minor	key	C minor	C minor	0.744939	0.950781
+6243629	F minor	F minor	key	F major	F major	0.509629	0.959906
+6247002	G# minor	G# minor	key	G# minor	G# minor	0.675250	0.980793
+5254640	G minor	E minor	none		E minor	0.227880	0.275441
+6275472	F minor	F minor	none		A# major	0.312875	0.430866
+6275984	E minor	A minor	none		A minor	0.349814	0.373537
+6276803	F minor	F minor	key	F minor	F minor	0.971528	0.976326
+6280855	C minor	C minor	none		C minor	0.421095	0.475097
+6282277	F minor	F minor	key	F minor	F minor	0.909567	0.923654
+6282761	F# major	D# minor	key	F# major	F# major	0.851106	0.854511
+6283681	C# minor	C# major	key	C# minor	C# minor	0.743771	0.775253
+6289424	B minor	B minor	key	F minor	F minor	0.769017	0.846337
+6290068	F# minor	F# minor	none		F# minor	0.334436	0.474149
+6294281	F# minor	B minor	key	A major	A major	0.555065	0.566423
+6308736	C# minor	F# minor	key	C# minor	C# minor	0.893415	0.903690
+6313807	G minor	C minor	home	G	G major	0.335298	0.641999
+6316062	E minor	E minor	key	E minor	E minor	0.764797	0.988819
+6317186	C# minor	E minor	key	E major	E major	0.523674	0.634935
+6320574	F minor	F minor	key	F minor	F minor	0.785406	0.950814
+6325840	F minor	A# minor	key	G# major	G# major	0.944567	0.948675
+6327674	A# minor	A# minor	home	A#	A# major	0.486949	0.928036
+6332784	A# minor	A# minor	key	A# minor	A# minor	0.601849	0.997058
+6346876	G# minor	G# minor	key	G# minor	G# minor	0.782739	0.792949
+6359688	C minor	F minor	key	C minor	C minor	0.896565	0.986043
+6379893	A# major	A# minor	key	A# minor	A# minor	0.716967	0.942882
+6380702	D minor	G minor	none		D# minor	0.179679	0.326187
+6394765	A minor	A minor	none		G major	0.389173	0.473535
+6420899	E minor	E minor	key	E major	E major	0.647738	0.893227
+6435742	D minor	D minor	key	D major	D major	0.528075	0.950558
+6439567	D minor	D minor	key	D minor	D minor	0.640695	0.747847
+6461913	C# minor	C# minor	key	C# minor	C# minor	0.977209	0.998279
+6462754	G minor	C major	key	A# major	A# major	0.825294	0.950442
+6469727	E minor	E minor	none		E minor	0.356747	0.480791
+6476511	F minor	F minor	key	F minor	F minor	0.620375	0.654534
+6487073	B minor	B minor	key	B minor	B minor	0.593008	0.599063
+6529435	C minor	A# minor	none		A# minor	0.268910	0.377400
+6535130	E minor	E minor	key	E minor	E minor	0.968168	0.985889
+6537998	E major	E minor	key	E minor	E minor	0.583862	0.909873
+6563157	B minor	B minor	none		E minor	0.435204	0.450914
+6574410	A major	A major	key	A major	A major	0.559782	0.563792
