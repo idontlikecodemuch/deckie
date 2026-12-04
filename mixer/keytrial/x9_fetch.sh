@@ -13,9 +13,12 @@
 #                                                  repository's MD5. The repository's script falls back to Beatport's
 #                                                  own preview server; that is a shop, so this script does not.
 #               <folder>/giantsteps/GiantSteps+.xlsx   GiantSteps+'s revised labels, Zenodo record 1095691, MD5 checked
-#   gtzan       <folder>/gtzan/genres              GTZAN's 1,000 thirty-second clips (genres.tar.gz, about 1.2 GB), MD5
-#                                                  checked against the value written below
-#               <folder>/gtzan/gtzan_key           the key labels' repository, at a pinned commit
+#   gtzan       <folder>/gtzan/gtzan_key           the GTZAN key labels' repository, at a pinned commit
+#               <folder>/gtzan/dataset-gtzan       GTZAN's 1,000 thirty-second clips as WAV (about 1.3 GB), from the copy
+#                                                  the labels' repository points to (its KeyEnumeration.txt), at a pinned
+#                                                  commit: git checks every file against the commit's hashes. GTZAN's
+#                                                  own address (opihi.cs.uvic.ca) no longer answers and its publisher
+#                                                  gives no checksum; x9_more_songs.md says what was checked instead.
 #
 # Ends with a count per set and exits 1 if any file is missing or does not match.
 set -euo pipefail
@@ -33,14 +36,14 @@ GS_AUDIO=https://www.cp.jku.at/datasets/giantsteps/backup/
 GSPLUS_XLSX=https://zenodo.org/api/records/1095691/files/GiantSteps+.xlsx/content
 GSPLUS_MD5=79ac74fe9d192514da1ffd686226c77b
 
-GTZAN_URL=https://huggingface.co/datasets/marsyas/gtzan/resolve/main/data/genres.tar.gz
-GTZAN_MD5=PENDING
+GTZAN_REPO=https://github.com/audiocontentanalysis/dataset-gtzan.git
+GTZAN_COMMIT=0b8057e0ae74e5f1bbc643062e96ce8d69ff5cdd
 GTZAN_KEY_REPO=https://github.com/alexanderlerch/gtzan_key.git
-GTZAN_KEY_COMMIT=PENDING
+GTZAN_KEY_COMMIT=c6dc7fe8d6949ff29b8b9fc33cd4fdd18be5b6b7
 
 pinned_clone() {  # url, commit, folder
-    if [ ! -d "$3/.git" ]; then git clone -q "$1" "$3"; fi
-    git -C "$3" fetch -q origin "$2" 2>/dev/null || true
+    if [ ! -d "$3/.git" ]; then git clone -q --depth 1 "$1" "$3"; fi
+    git -C "$3" fetch -q --depth 1 origin "$2" 2>/dev/null || true
     git -C "$3" checkout -q "$2"
     [ "$(git -C "$3" rev-parse HEAD)" = "$2" ] || { say "$3 is not at $2"; exit 1; }
 }
@@ -63,14 +66,15 @@ fetch_giantsteps() {
 }
 
 fetch_gtzan() {
-    local d="$root/gtzan"
+    local d="$root/gtzan" n
     mkdir -p "$d"
     pinned_clone "$GTZAN_KEY_REPO" "$GTZAN_KEY_COMMIT" "$d/gtzan_key"
-    if [ ! -f "$d/genres.tar.gz" ] || [ "$(md5_of "$d/genres.tar.gz")" != "$GTZAN_MD5" ]; then curl -sSL --retry 4 -o "$d/genres.tar.gz" "$GTZAN_URL"; fi
-    if [ "$(md5_of "$d/genres.tar.gz")" != "$GTZAN_MD5" ]; then say "gtzan: genres.tar.gz does not match MD5 $GTZAN_MD5"; bad=1; return; fi
-    say "gtzan: genres.tar.gz matches MD5 $GTZAN_MD5"
-    [ -d "$d/genres" ] || tar -xzf "$d/genres.tar.gz" -C "$d" --no-same-owner --no-same-permissions
-    say "gtzan: $(find "$d/genres" -name '*.au' | wc -l | tr -d ' ') clips unpacked"
+    pinned_clone "$GTZAN_REPO" "$GTZAN_COMMIT" "$d/dataset-gtzan"
+    git -C "$d/dataset-gtzan" fsck -q --no-dangling 2>/dev/null || { say "gtzan: the audio copy fails git's own check"; bad=1; }
+    if [ -n "$(git -C "$d/dataset-gtzan" status --porcelain)" ]; then say "gtzan: the audio copy differs from its pinned commit"; bad=1; fi
+    n="$(find "$d/dataset-gtzan/genres" -name '*.wav' | wc -l | tr -d ' ')"
+    say "gtzan: $n clips at commit $GTZAN_COMMIT; labels at $GTZAN_KEY_COMMIT"
+    [ "$n" = 1000 ] || bad=1
 }
 
 for s in $sets; do

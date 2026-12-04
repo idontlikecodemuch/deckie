@@ -12,6 +12,8 @@
         the list of recordings tools/mubench reads on the Mac ([{"id": ..., "path": ...}, ...])
   python kt_x9.py apple <source> <mubench outdir>
         Apple's key per recording from the <id>.mu.json files mubench writes -> x9_<source>_apple.tsv (id, apple)
+  python kt_x9.py mtg_genres <path of Beatport-EDM-Key-Dataset.xlsx>
+        Beatport's genre for each of letter X5's MTG clips -> x9_mtg_genres.tsv (id, genre)
   python kt_x9.py compare
         letter X5's paired measure on every sheet that has Apple's keys, and on all of them with MTG together
         -> x9_more_songs.md between its "apple" marks
@@ -21,7 +23,8 @@ Sources and the sheets they make (the data folder's layout is the one x9_fetch.s
                -> x9_gs_key.tsv  the original labels, <data>/giantsteps/repo/annotations/key/<id>.LOFI.key (604)
                -> x9_gsplus.tsv  GiantSteps+'s revised labels, <data>/giantsteps/GiantSteps+.xlsx, column global-key;
                                  the plain ones, and those with a mode name read by their third (as letter X4 did)
-  gtzan        <data>/gtzan/genres/<genre>/<genre>.<nnnnn>.au, 1,000 thirty-second clips (GTZAN)
+  gtzan        <data>/gtzan/dataset-gtzan/genres/<genre>/<genre>.<nnnnn>.wav, 1,000 thirty-second clips (GTZAN, the copy
+               the key labels' repository points to)
                -> x9_gtzan.tsv   the key labels of the gtzan_key repository, <data>/gtzan/gtzan_key/.../*.lerch.txt
 
 EVALUATION ONLY. Nothing is fitted or tuned here, no threshold moves, and no audio or trained number is written. A
@@ -37,6 +40,9 @@ FIXED BEFORE ANY SCORE WAS LOOKED AT (Dec 4, 2026):
     shipped figures within 0.2: shown 80.0 and 83.8, shown right 73.1 and 89.3, every recording given a key 63.6
     and 79.9 (major 41.9 and 69.0, minor 67.5 and 81.5).
   The paired measure with Apple. kt_x5.compare on the recordings where Deckie shows a key, unchanged.
+  MTG by genre (secondary, added Dec 4, 2026 before any GiantSteps or GTZAN score was looked at; the MTG sheet's
+    overall figures were already known from letter X5): letter X5's paired measure on each Beatport genre with at least
+    60 clips, the genres beyond house and techno named first.
   The number needed. Normal approximation for a paired (McNemar) comparison, two-sided 5 percent, 80 percent power,
     a 3-point lead, discordant share 202/928 (letter X5); checked by simulation with the exact sign test."""
 import os, re, sys, csv, json, glob, struct, hashlib, subprocess
@@ -109,7 +115,7 @@ _A = ["A", "A#", "B", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#"]
 GTZAN_KEY = {str(i): f"{_A[i % 12]} {'minor' if i >= 12 else 'major'}" for i in range(24)}
 
 def gtzan_recordings(data):
-    return {cid: os.path.join(data, "gtzan", "genres", cid.split(".")[0], cid + ".au") for cid in gtzan_labels(data)}
+    return {cid: os.path.join(data, "gtzan", "dataset-gtzan", "genres", cid.split(".")[0], cid + ".wav") for cid in gtzan_labels(data)}
 
 SOURCES = {
     "giantsteps": (gs_recordings, {"gs_key": lambda d: _gs_labels(d), "gsplus": lambda d: _gsplus_labels(d)}),
@@ -282,6 +288,30 @@ def main_apple(source, outdir):
         w = csv.writer(fh, delimiter="\t", lineterminator="\n"); w.writerow(["id", "apple"]); w.writerows(rows)
     print(f"{len(rows)} recordings, {sum(1 for r in rows if r[1])} with a key -> {os.path.basename(apple_path(source))}")
 
+def main_mtg_genres(xlsx):
+    g = {r["id"]: r.get("genres", "") for r in kt.read_xlsx(xlsx)}; ids = [r["id"] for r in csv.DictReader(open(X5_SHEET), delimiter="\t")]
+    with open(GENRES, "w", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n"); w.writerow(["id", "genre"]); w.writerows([(i, g.get(i, "")) for i in ids])
+    print(f"{len(ids)} clips -> {os.path.basename(GENRES)}; {Counter(g.get(i, '') for i in ids).most_common()}")
+
+GENRES = os.path.join(kt.HERE, "x9_mtg_genres.tsv")
+BEYOND = ("Hip-Hop / R&B", "Drum & Bass", "Dubstep", "Breaks", "Electronica / Downtempo")
+
+def mtg_by_genre(X5):
+    if not os.path.exists(GENRES): return []
+    g = {r["id"]: r["genre"] for r in csv.DictReader(open(GENRES), delimiter="\t")}
+    mtg = [r for r in csv.DictReader(open(X5_SHEET), delimiter="\t") if r["answer"] == "key"]
+    every = list(csv.DictReader(open(X5_SHEET), delimiter="\t")); n_all = Counter(g[r["id"]] for r in every)
+    big = [x for x, k in n_all.most_common() if k >= 60]; order = [x for x in BEYOND if x in big] + sorted(x for x in big if x not in BEYOND)
+    out = ["", "#### MTG by Beatport genre (secondary)", "", X5.HEAD.format(what="Genre (clips in all, shown percent)")]
+    def part(rows, name, total):
+        d = [r["top_key"] == r["label"] for r in rows]; a = [r["apple"] == r["label"] for r in rows]
+        out.append(X5.row(f"{name} ({total}, {pct(len(rows), total):.0f})", X5.compare(d, a)))
+    for x in order: part([r for r in mtg if g[r["id"]] == x], x, n_all[x])
+    rest = [r for r in mtg if g[r["id"]] not in BEYOND]; part([r for r in mtg if g[r["id"]] in BEYOND], "the five above together", sum(n_all[x] for x in BEYOND))
+    part(rest, "every other genre (house, techno, trance and the rest)", sum(v for k, v in n_all.items() if k not in BEYOND))
+    return out
+
 def main_compare():
     import kt_x5 as X5
     out = [X5.HEAD.format(what="Recordings where Deckie shows a key")]; pool_d, pool_a = [], []
@@ -301,7 +331,8 @@ def main_compare():
             out.append(X5.row(f"{SHEET_NAMES[name]} ({len(rows):,} with a plain label and an Apple key)", X5.compare(d_ok, a_ok)))
             if name != "gsplus": pool_d += d_ok; pool_a += a_ok           # GiantSteps+ is the same recordings as GiantSteps Key
     out.append(X5.row("All of them together (GiantSteps Key's labels for the GiantSteps recordings)", X5.compare(pool_d, pool_a)))
-    out += ["", f"Shown recordings in the pooled row: {len(pool_d):,}; the number needed for 80 percent power on a 3-point lead is {int(np.ceil(needed())):,}."]
+    tail = mtg_by_genre(X5)
+    out += ["", f"Shown recordings in the pooled row: {len(pool_d):,}; the number needed for 80 percent power on a 3-point lead is {int(np.ceil(needed())):,}."] + tail
     write_between("apple", out); print("\n".join(out))
 
 if __name__ == "__main__":
@@ -312,4 +343,5 @@ if __name__ == "__main__":
     elif len(a) == 5 and a[1] == "manifest": main_manifest(a[2], a[3], a[4])
     elif len(a) == 4 and a[1] == "apple": main_apple(a[2], a[3])
     elif len(a) == 2 and a[1] == "compare": main_compare()
+    elif len(a) == 3 and a[1] == "mtg_genres": main_mtg_genres(a[2])
     else: sys.exit(__doc__)
