@@ -285,6 +285,28 @@ python kt_x10.py export student 400                      # the file, outside the
 python kt_x10.py parity <file> ../../core/.build/release/deckie-keyparity
 ```
 
+## Key trial X13: two models in place of one
+
+`kt_x13.py` (Dec 5, 2026; both designs, the seeds, the candidates, the measures and what counts fixed at its top
+before any training ran). Design A: the shipped model names the home note and a second model, shown the recording
+with that note moved to a fixed place, judges major or minor. Design B: one model taught only on major-key
+recordings and one only on minor-key recordings, the more confident answering. Results:
+`x13_two_models_results.md`; per-clip sheets `x13_clips_*.tsv`; the judge chosen on the validation recordings:
+`x13_choice.json`. The data are X10's (above), fetched and read by X10's commands; the made twins come from
+`kt_x8_made.py` on the branch `key/x8-made-music` at its pinned commit (`git fetch origin key/x8-made-music` first).
+
+```bash
+python kt_fetch.py tests && python kt_fetch.py lists && python kt_fetch.py fsl && python kt_fetch.py fmak && python kt_fetch.py wtc && python kt_fetch.py fma
+bash x9_fetch.sh <folder> gtzan && ln -s <folder>/gtzan $DECKIE_KT_DATA/gtzan
+python kt_x10.py fetch --jobs 8                          # the loops without a human key; the published model
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x10.py feats --jobs 4
+python kt_x10.py teacher --jobs 4 && python kt_x13.py twins --jobs 4
+python kt_x13.py train R 0                               # and 1, 2: the shipped recipe (about 3 hours each on one thread)
+python kt_x13.py train BM 0 && python kt_x13.py train Bm 0    # and 1, 2: design B's two models
+python kt_x13.py train J1 0 && python kt_x13.py train J2 0 && python kt_x13.py choose   # design A's two judges; the choice
+python kt_x13.py train J2 1                              # and 2: the chosen judge (J1 or J2, as x13_choice.json says)
+python kt_x13.py read --jobs 4 && python kt_x13.py cost && python kt_x13.py tables && python kt_x13.py sources
+
 ## Key trial X20: songs for people to label (Dec 5, 2026)
 
 `kt_x20.py` (standard library only). The plan, the sources and the method are in `docs/research/x20-labelling-plan.md`;
