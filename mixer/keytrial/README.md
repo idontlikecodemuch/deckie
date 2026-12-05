@@ -195,6 +195,22 @@ python kt_x9.py tables                                            # Deckie's fig
 python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: what tools/mubench reads; then apple, compare
 ```
 
+## Key trial X12: overtones in view (Dec 5, 2026)
+
+The model's first layer is shown each pitch beside the pitches where its overtones lie (nine copies of the same
+spectrogram, moved along the pitch axis). The idea, the one candidate, the measures and the verdict are fixed at the
+top of `kt_x12.py`; the results are in `x12_overtones_results.md`. Evaluation only. It needs the data and features
+of X2 to X4 above, GTZAN as X9 fetches it, and the published file `deckie-key-2b4fe8fa.f16` in `$DECKIE_KT_CACHE`.
+
+```bash
+venv/bin/python kt_x12.py selftest                       # the stack on a made tone
+venv/bin/python kt_x7.py gtzan <folder> --jobs 4         # GTZAN's spectrograms (the folder x9_fetch.sh wrote)
+venv/bin/python kt_x12.py train B 1 --threads 1          # and seeds 2, 3, 4: the shipped recipe (about 4 hours each, four at a time)
+venv/bin/python kt_x12.py train H 1 --threads 1          # and seeds 2, 3, 4: the same with overtones in view
+venv/bin/python kt_x12.py read --jobs 4                  # the shipped file and the eight trainings, read as shipped
+venv/bin/python kt_x12.py tables                         # -> x12_overtones_results.md
+```
+
 ## Files
 
 | File | What |
@@ -211,6 +227,7 @@ python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: 
 | `kt_x4.py` | research X4: pseudo-labels, no-label pretraining, the lean, the reader as shipped, its export, record, fixture and parity |
 | `kt_fetch.py` | every data set of X2 to X4 fetched again, each file's checksum checked |
 | `kt_x7.py` | research X7: five trainings averaged and read at twelve pitch shifts, against Apple |
+| `kt_x12.py` | key trial X12: the first layer shown each pitch beside its overtones (harmonic stacking), four trainings against four of the shipped recipe |
 | `kt_x5.py` | research X5: the learned reader against Apple on the same MTG clips |
 | `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
