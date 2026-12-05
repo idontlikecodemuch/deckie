@@ -318,3 +318,21 @@ python3 kt_x20.py lists <data>                          # -> x20_test.tsv, x20_t
 python3 kt_x20.py fetch <data> x20_train.tsv --n 100 --with-checks 5 --seed 1   # songs and the page's list
 python3 kt_x20.py compare labels-A.csv labels-B.csv --checks <data>/x20_check.tsv --out agreed.csv
 ```
+
+## Key trial X16: the Camelot number first, then A or B
+
+`kt_x16.py` (Dec 5, 2026; the plan fixed at its top before any model was trained). The shipped model's layers,
+unchanged, giving twelve number scores (the key signature, the Camelot number) and twelve letter scores (A or B
+given the number) where the shipped model gives 24 key scores; the 24 probabilities are built from the two and the
+reader is otherwise the shipped one. Three trainings of it and three of the unchanged shipped recipe. Result: flat.
+The candidate is 1.7 points behind Apple pooled over MTG, GiantSteps Key and GTZAN (interval 3.6 behind to 0.2
+ahead); the three new trainings (1.3 to 1.7 behind) lie inside the range of the three shipped-recipe ones (0.8 to 3.0
+behind); the number right and the harmful error are unchanged beyond one training's luck. Results:
+`x16_number_first_results.md`; per-clip sheets `x16_clips_*.tsv`. Data as for X4 and X9; GTZAN is linked in as
+`$DECKIE_KT_DATA/gtzan` from `x9_fetch.sh`'s folder.
+
+```bash
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x16.py feats --jobs 4
+python kt_x16.py train number 400 --threads 1            # the candidate (also: number 1|2, shipped 400|1|2)
+python kt_x16.py read --jobs 4 && python kt_x16.py tables
+```
