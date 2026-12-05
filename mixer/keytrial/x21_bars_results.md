@@ -72,7 +72,30 @@ published file's and the candidate's 24 probabilities, and each other run's like
 
 ## What I could not verify
 
-(written after the tables)
+- **The Swift side.** No Swift toolchain or phone was at hand. The bar model is the shipped network with a first
+  layer of five inputs in place of one (1,200 more numbers, 236,798 in all, 474 kB as 16-bit numbers), so it fits
+  where the shipped one fits, but `LearnedKey.swift` would need to take the four planes and the engine
+  (`Analyser.swift`) would need to read the key after the beat stage rather than before it. That port, its parity
+  with the Python reader and its speed on a phone were not done. The first layer has five times the inputs, about
+  a sixth more arithmetic in all if done plainly; computed once per frame instead (the planes are the same at every
+  frequency) it adds next to nothing. Not measured.
+- **The beat reader in Python, not Swift.** The grids come from the Beat This! package's own front end and peak
+  picking with the pinned ONNX file, and `fit_grid` from `mixer/analyze.py`. The Swift port is checked against this
+  pipeline by `make_beat_fixtures.py` on a few clips, not here on these clips; any difference between them would
+  move some clips across the 0.5 confidence line.
+- **What the beat reader was trained on.** Beat This! was trained on public beat sets; I did not check whether any
+  of them holds test songs. If some do, its grids on those clips would be better than on unseen music. That does
+  not reach the key labels, but the grids on the test clips could be a little better than Deckie would find in use.
+- **Apple was not run here.** Its keys are the ones recorded in earlier trials (`x5_same_songs.tsv`,
+  `x9_giantsteps_apple.tsv`, `x9_gtzan_apple.tsv`), as in X16.
+- **R0 is not the published file.** It is the shipped recipe trained here at the shipped seed; S, the published
+  file, is shown beside it. Their difference is the machine and library versions, not the recipe.
+- **Three trainings a side.** Spreads over three seeds show how much luck moves a result; they do not give its
+  size with any precision.
+- **The test sets are not fresh.** MTG, GiantSteps Key and GTZAN have been read by every earlier key trial; nothing
+  here was chosen on them, but the design follows from X19, which looked at them.
+- **Unread recordings.** As in X16, two FMAK recordings and one loop could not be decoded (1,129 of 1,132 human-
+  labelled recordings used).
 
 ## How to remake it
 
