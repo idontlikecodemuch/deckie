@@ -1,5 +1,9 @@
 import AVFoundation
 import Foundation
+import DeckieBooth
+
+/// The counts are shared with Desk's recorder (DeckieBooth's SetLog.swift, D49).
+typealias RecordingTally = DeckieBooth.RecordingTally
 
 /// Records the set while the app listens: the same audio buffers that feed recognition (one engine, one tap)
 /// are encoded to AAC (128 kbps) in Documents/Sets/"Deckie set <start>.aac" ("Deck set" before Nov 21, 2026; nothing reads the name back), plus a running log of what was
@@ -14,20 +18,9 @@ import Foundation
 /// Every buffer is counted (`RecordingTally`); a problem writing is said while it lasts, and a recording that ends
 /// with nothing in it says so.
 final class SetRecorder: @unchecked Sendable {
-    struct Entry: Codable {
-        var time: String          // wall clock, ISO 8601
-        var at: Double            // seconds into the recording
-        var id: String
-        var title: String
-        var artist: String
-        var location: String      // "CD1 Singalongs / 6 - 125-129 / 08", or "in House" for a song with no source
-        var pitch: Double         // detected deck pitch %
-        var pitchKind: String     // "", "vinyl", "master tempo"
-        var confidence: Double
-        // new (D35), left out when not known; a reader that does not know them ignores them
-        var keyLock: Bool? = nil      // whether the deck seemed to hold the key (Deckie's reading)
-        var heardBy: String? = nil    // "deckie" or "apple": the recogniser whose reading this is
-    }
+    /// The log's entry, note and summary are shared with Desk's recorder (DeckieBooth's `SetLog`, D49), so a reader of
+    /// one reads the other; only the iPad's `Log` (with its compare mode) is its own.
+    typealias Entry = SetLog.Entry
     struct Log: Codable {
         var started: String; var audioFile: String; var entries: [Entry]
         // new (D35): the recogniser in use ("deckie", "apple", "both"), and in "both" the two compared song by song
@@ -37,13 +30,8 @@ final class SetRecorder: @unchecked Sendable {
         var notes: [Note]? = nil
         var summary: Summary? = nil
     }
-    /// A line in the set's log about the recording itself.
-    struct Note: Codable { var time: String; var at: Double; var text: String }
-    /// How the recording went, written into the log when it ends.
-    struct Summary: Codable {
-        var seconds: Double; var buffersWritten: Int; var buffersSkipped: Int; var buffersFailed: Int; var buffersPaused: Int
-        var gaps: Int; var gapSeconds: Double; var nothingRecorded: Bool
-    }
+    typealias Note = SetLog.Note
+    typealias Summary = SetLog.Summary
 
     private let q = DispatchQueue(label: "deck.recorder")
     private var file: AVAudioFile?
@@ -80,8 +68,7 @@ final class SetRecorder: @unchecked Sendable {
     /// (`ChannelMap.kept`: mono or stereo) and its sample rate for the whole set, whatever the input does later.
     func begin(format: AVAudioFormat, hearing: String? = nil) throws {
         finish()
-        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HH-mm-ss"
-        let name = "Deckie set \(f.string(from: Date()))"
+        let name = SetLog.baseName()
         let url = SetRecorder.folder.appendingPathComponent(name + ".aac")
         let ch = ChannelMap.kept(Int(format.channelCount))
         let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: format.sampleRate,
@@ -94,7 +81,7 @@ final class SetRecorder: @unchecked Sendable {
             log = Log(started: iso.string(from: Date()), audioFile: name + ".aac", entries: [], hearing: hearing)
         }
         writeLog()
-        let header = "Deckie set recorded \(iso.string(from: Date()))\naudio: \(name).aac\n\n"
+        let header = SetLog.header(started: iso.string(from: Date()), audioFile: name + ".aac")
         try? header.write(to: SetRecorder.folder.appendingPathComponent(name + " tracklist.txt"), atomically: true, encoding: .utf8)
     }
 
@@ -138,7 +125,7 @@ final class SetRecorder: @unchecked Sendable {
         q.async { [self] in
             guard file != nil else { return }
             tally.gaps += 1; tally.gapSeconds += seconds
-            addNote(String(format: "gap of %.0f s with no sound: %@; the recording carries on", seconds, why))
+            addNote(SetLog.gapText(seconds: seconds, why: why))
             writeLogLocked()
         }
     }
@@ -192,9 +179,9 @@ final class SetRecorder: @unchecked Sendable {
                 lg.entries[lg.entries.count - 1] = u
             } else {
                 lg.entries.append(e)
-                let t = Int(at), clock = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .short)
-                let p = abs(pitch) < 0.25 ? "pitch ±0" : String(format: "pitch %+.1f%%", pitch) + (pitchKind.isEmpty ? "" : " " + pitchKind)
-                let line = String(format: "%02d:%02d:%02d", t / 3600, t / 60 % 60, t % 60) + "  \(clock)  \(loc) · \(track.hasName ? track.song + (track.artist.isEmpty ? "" : " – " + track.artist) : Words.noNameYetInRow + (track.deck.isEmpty ? "" : " (" + Words.fileLine(track.deck) + ")"))  (\(p))\n"
+                let clock = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .short)
+                let song = track.hasName ? track.song + (track.artist.isEmpty ? "" : " – " + track.artist) : Words.noNameYetInRow + (track.deck.isEmpty ? "" : " (" + Words.fileLine(track.deck) + ")")
+                let line = SetLog.trackLine(at: at, clock: clock, location: loc, song: song, pitch: pitch, pitchKind: pitchKind)
                 if let h = try? FileHandle(forWritingTo: SetRecorder.folder.appendingPathComponent(base + " tracklist.txt")) {
                     h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); try? h.close()
                 }
@@ -224,12 +211,9 @@ final class SetRecorder: @unchecked Sendable {
             let t = tally
             if let base = baseName, log != nil {
                 log?.notes = notes
-                log?.summary = Summary(seconds: (t.seconds * 10).rounded() / 10, buffersWritten: t.written, buffersSkipped: t.skipped,
-                                       buffersFailed: t.failed, buffersPaused: t.paused, gaps: t.gaps,
-                                       gapSeconds: t.gapSeconds.rounded(), nothingRecorded: t.nothingRecorded)
+                log?.summary = Summary(t)
                 writeLogLocked()
-                let line = "\n" + (t.nothingRecorded ? "ended: nothing was recorded (the audio file is empty)"
-                                                     : "ended: \(SetRecorder.clock(t.seconds)) recorded") + "\n"
+                let line = SetLog.endedLine(t)
                 if let h = try? FileHandle(forWritingTo: SetRecorder.folder.appendingPathComponent(base + " tracklist.txt")) {
                     h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); try? h.close()
                 }
@@ -242,51 +226,13 @@ final class SetRecorder: @unchecked Sendable {
         }
     }
 
-    static func clock(_ s: Double) -> String { let t = Int(s); return String(format: "%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60) }
+    static func clock(_ s: Double) -> String { SetLog.clock(s) }
 
     private func writeLog() { q.async { [self] in writeLogLocked() } }
     private func writeLogLocked() {
         guard let log, let base = baseName else { return }
         let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         if let d = try? enc.encode(log) { try? d.write(to: SetRecorder.folder.appendingPathComponent(base + " log.json"), options: .atomic) }
-    }
-}
-
-/// A set recording's counts, and what they say: how long was recorded, whether anything was, and the problem now if
-/// there is one. Plain numbers, so it is tested without a file (DeckTests/AudioInputTests).
-struct RecordingTally: Equatable, Sendable {
-    var sampleRate: Double
-    /// Samples written to the file (one channel's count).
-    private(set) var frames: Int64 = 0
-    private(set) var written = 0, skipped = 0, failed = 0
-    /// Buffers left out while the DJ paused the recording (not a problem).
-    var paused = 0
-    /// Stretches with no sound (a call, an input changing), and their length.
-    var gaps = 0, gapSeconds = 0.0
-    /// The problem now: set by a buffer skipped or failed, cleared by the next one written.
-    private(set) var trouble: String?
-
-    init(sampleRate: Double) { self.sampleRate = sampleRate }
-
-    /// Seconds recorded (pauses and gaps excluded).
-    var seconds: Double { sampleRate > 0 ? Double(frames) / sampleRate : 0 }
-    /// Nothing at all reached the file.
-    var nothingRecorded: Bool { frames == 0 }
-
-    /// A buffer written; true when this ends a problem.
-    mutating func wrote(_ n: Int) -> Bool {
-        written += 1; frames += Int64(n)
-        defer { trouble = nil }
-        return trouble != nil
-    }
-    /// A buffer that could not be made to fit; the problem's words when this starts one (nil if one is going on).
-    mutating func skip(_ why: String) -> String? { skipped += 1; return begin(why) }
-    /// A buffer the file would not take; the same.
-    mutating func fail(_ why: String) -> String? { failed += 1; return begin(why) }
-    private mutating func begin(_ why: String) -> String? {
-        guard trouble == nil else { return nil }
-        trouble = why
-        return why
     }
 }
 

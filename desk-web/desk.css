@@ -118,6 +118,8 @@
   --booth-meter-w: 220px; --booth-meter-h: 8px; --booth-meter-r: 999px;
   --booth-meter-time: 0s;                 /* the level jumps (five times a second): a window not in front gives no frames */
   --fs-booth-privacy: 12.5px;
+  /* The REC chip and its menu (D49): the dot lit while sound goes into the set's file, as the iPad's. */
+  --booth-rec-live: #ff5a6e; --booth-rec-menu-w: 320px; --booth-rec-menu-gap: 8px; --booth-rec-menu-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
   /* motion: a new song rises in, new picks fade in one after another (none under reduced motion) */
   --t-booth-arrive: 600ms; --booth-rise: 10px; --ease-booth: cubic-bezier(.2, .7, .2, 1);
   --t-booth-pick: 360ms; --booth-t-stagger: 40ms;

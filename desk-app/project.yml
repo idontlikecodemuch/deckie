@@ -61,7 +61,7 @@ targets:
         LSApplicationCategoryType: public.app-category.music
         # The listening mode (Booth.swift) asks for the microphone with these words: DeskWords' booth.micPermission,
         # word for word (BoothTests checks).
-        NSMicrophoneUsageDescription: "Deckie Desk listens through the microphone to name the song playing from your crate. Nothing it hears is kept or sent anywhere."
+        NSMicrophoneUsageDescription: "Deckie Desk listens through the microphone to name the song playing from your crate, and records each set on this computer unless you switch that off. Nothing it hears is sent anywhere."
         # The crate file, declared as the booth declares it (deck-app/project.yml), so the Mac shows a crate file as
         # one file of the kind "Deckie crate file", not a plain folder: one extension, .deckie, and the earlier
         # .deckiecrate; a type id for the package form and one for the single-file form; the earlier type ids kept

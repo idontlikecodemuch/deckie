@@ -558,6 +558,33 @@ song's place along its wave; each pick in `booth.picks` gains `keysClash` (true 
 of the shortlist after `picks`, in the same form and order, at most 10 (`DeskBooth.moreShown`). `more` still counts
 every song after `picks`.
 
+**The set's recording (added Dec 5, 2026, D49).** By addition only. While it listens, the engine records each set,
+as Deckie on the iPad does, unless the DJ switched that off: the sound of the one input that feeds the listener goes
+to an audio file (on the Mac AAC at 128 kbps in an ADTS stream, `.aac`; on Windows and Linux 16-bit WAV, `.wav`, its
+sizes written after every block), with `<name> log.json` (rewritten whole after every change, the iPad's fields,
+DeckieBooth's `SetLog`: one entry per song `booth.playing` shows, notes for gaps, pauses and problems, a summary when it
+ends) and `<name> tracklist.txt` (a line per song). `<name>` is `Deckie set <yyyy-MM-dd HH-mm-ss>`. The folder is
+`Music/Deckie/Sets` in the user's own Music folder (on Windows, the profile's own Music folder when the system's is kept
+by OneDrive), made with the first sound; `DECKIE_SETS_FOLDER` names another, and a stand-in input
+(`DECKIE_BOOTH_SOUND`) or an engine given its own storage (`DECKIE_DESK_HOME`) records into `Sets` in that storage.
+The setting is kept in Desk's storage (`booth-sets.json`). A window that never asks about recording works as before
+(the engine records by the kept setting); a window that asks an engine from before D49 gets `unknown_type` and shows no
+chip.
+
+| `type` | Fields | Reply carries | Then |
+|---|---|---|---|
+| `booth.recordSettings` | `on` (optional: record each set), `noticeSeen` (optional: the first-use line was seen) | `on`, `noticeSeen`, `folder` (where sets go), `recording` (as the event below, without `event`) | given `on`, kept; off closes the recording going (what was recorded stays), on starts one at once while listening. Answered while a run goes |
+| `booth.recordPause` | `paused` (true or false; missing: `bad_request`) | `paused`, `listening` | the recording paused (listening goes on) or resumed; kept for the next listening too |
+| `booth.openSets` | | `path` (the folder, made now if it was not there) | nothing: the page opens it with `shell.openFolder` |
+
+- `{"event": "booth.recording", "crate", "state", "seconds", "file", "folder", "reason"}`: when the recording changes,
+  and once a second while it records. `state` is `waiting` (listening, no sound to record just now: none has come yet,
+  or the input gives none, `booth.state` `noSound`; such a stretch is noted in the log as a gap with its length),
+  `recording`, `paused` (by the DJ), `cannot` (it stopped by itself and listening goes on: `reason` `diskFull` (under
+  half a gigabyte free), `writeFailed` or `cannotBegin`), `notRecording` (listening stopped: the file is closed), `off`.
+  `seconds` is the sound recorded (pauses left out); `file` the audio file's name once made. The chip's words are
+  `booth.rec.<state>` (`booth.rec.recording` with `{time}`), the reasons' `booth.rec.why.<reason>`.
+
 When listening stops or fails, the engine writes the listener's times line to its log (standard error:
 `deckie-desk-engine: listener: a, 142 readings, typical 61 ms, slowest 240 ms`), and it is kept, with the date, in
 `booth-times.log` beside the crate's index in Desk's storage (`DeskBooth.timesFile`); the Mac's Desk keeps it there too,

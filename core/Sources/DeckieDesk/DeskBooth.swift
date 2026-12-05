@@ -154,6 +154,23 @@ public final class DeskBooth: @unchecked Sendable {
         /// How long the listener's readings took, in one line, once when listening stops or fails
         /// ("listener: a, 142 readings, typical 61 ms, slowest 240 ms"). Also kept in `timesFile`.
         case times(String)
+        /// Added Dec 5, 2026 (D49): what the set's recording is doing, when it changes and once a second while it records.
+        case recording(Recording)
+    }
+
+    /// What the set's recording is doing (D49), for the REC chip: `off` (the DJ switched recording off), `notRecording`
+    /// (on, but not listening), `waiting` (listening, no sound to record just now), `recording` (`seconds` recorded),
+    /// `paused` (by the DJ; listening goes on), `cannot` (it stopped by itself: `reason` is `diskFull`, `writeFailed` or
+    /// `cannotBegin`; listening goes on). `folder` is where sets go; `file` the audio file's name once made.
+    public struct Recording: Sendable, Equatable {
+        public var state: String
+        public var seconds: Double
+        public var file: String?
+        public var folder: String?
+        public var reason: String?
+        public init(state: String, seconds: Double = 0, file: String? = nil, folder: String? = nil, reason: String? = nil) {
+            self.state = state; self.seconds = seconds; self.file = file; self.folder = folder; self.reason = reason
+        }
     }
 
     /// The file beside the index where each listening's times line is kept, one line each, with the date.
@@ -195,13 +212,21 @@ public final class DeskBooth: @unchecked Sendable {
     private var picksPitch: Double?
     private var ranked: (list: [BoothPick], shortlist: Int)?
     private var timesTold = false
+    // The set's recording (D49, under `lock`): where sets go (nil: recording off), and the recording now.
+    private var setsFolder: URL?
+    private let setsAudio: DeskSets.Audio
+    private var recorder: DeskSetRecorder?
+    private var recordingPaused = false
 
     /// `indexAt`: where the crate's index is kept (`CrateShelf.file(DeskBooth.indexFile, of: id)`).
     /// `shuffle`: the Shuffle dial the picks are rolled with (0: the shortlist in score order; 1: a fair shuffle; the
     /// iPad's own default is 0.5).
+    /// `recordInto`: the folder each set is recorded into (`DeskSets.folder()`, D49); nil records nothing.
     public init(crate: Crate, indexAt: URL, source: SoundSource, settings: ListenSettings = ListenSettings(), shuffle: Double = 0.5,
-                out: @escaping @Sendable (Event) -> Void) {
+                recordInto: URL? = nil, recordAs: DeskSets.Audio = DeskSets.audio(), out: @escaping @Sendable (Event) -> Void) {
         self.crate = crate
+        setsFolder = recordInto
+        setsAudio = recordAs
         self.shuffle = shuffle.isFinite ? min(1, max(0, shuffle)) : 0.5
         fingerprints = crate.fingerprints()
         var r: [String: DeskSongRow] = [:]
@@ -294,9 +319,12 @@ public final class DeskBooth: @unchecked Sendable {
         let capture = LiveCapture(source)
         lock.lock(); listener = booth; self.capture = capture; lock.unlock()
         let out = self.out
+        beginRecording()
         do {
-            let format = try capture.start(sound: { samples, format in
+            let format = try capture.start(sound: { [weak self] samples, format in
                 booth.feed(samples, channels: format.channels, sampleRate: format.rate)
+                // The same sound, handed to the set's recorder (it writes on its own queue).
+                self?.recorderNow?.append(samples, format)
             }, level: { [weak self] level in
                 guard let self, !self.isStopped else { return }
                 out(.level(level))
@@ -322,11 +350,16 @@ public final class DeskBooth: @unchecked Sendable {
     private func move(from: Set<String>, to state: String) {
         lock.lock()
         guard !stopped, from.contains(status.state) else { lock.unlock(); return }
+        let was = status.state
         var n = status
         n.state = state
         status = n
+        let rec = recorder
         lock.unlock()
         out(.status(n))
+        // No sound from the input is a gap in the set (noted in its log when it ends).
+        if state == "noSound" { rec?.waiting(true, why: "the input gave no sound"); tellRecording() }
+        else if was == "noSound" { rec?.waiting(false); tellRecording() }
     }
 
     /// The states in which the input is on and heard.
@@ -374,6 +407,7 @@ public final class DeskBooth: @unchecked Sendable {
         timer.setEventHandler { [weak self] in
             guard let self, !self.isStopped else { timer.cancel(); return }
             self.tickRule()
+            self.tellRecording(onlyWhileOn: true)
         }
         lock.lock(); ticker?.cancel(); ticker = timer; lock.unlock()
         timer.resume()
@@ -483,6 +517,7 @@ public final class DeskBooth: @unchecked Sendable {
 
     private func fail(_ e: CaptureError) {
         lock.lock(); let c = capture; capture = nil; watch?.cancel(); watch = nil; ticker?.cancel(); ticker = nil; lock.unlock()
+        endRecording()
         // The input's own thread may be the caller (an unplugged input): stop it from another.
         if let c { DispatchQueue.global().async { c.stop() } }
         var s = current
@@ -524,6 +559,8 @@ public final class DeskBooth: @unchecked Sendable {
             var newSong = false
             if case let .shown(n) = outcome { newSong = n }
             shown = playing(lib, newSong: newSong)
+            // The song Booth shows goes into the set's log (a new song once; the same song refreshes its pitch).
+            if case .shown = outcome, let rec = recorder, let p = shown, let s = p.song { logSong(s, p, lib, rec) }
             picks = picksNow(lib)
         }
         lock.unlock()
@@ -545,9 +582,73 @@ public final class DeskBooth: @unchecked Sendable {
         ticker = nil
         lock.unlock()
         c?.stop()
+        endRecording()
         tellTimes()
         lock.lock(); status = Status(state: "stopped"); lock.unlock()
         out(.status(Status(state: "stopped")))
+    }
+
+    // MARK: the set's recording (D49)
+
+    private var recorderNow: DeskSetRecorder? { lock.lock(); defer { lock.unlock() }; return recorder }
+
+    /// A new recording, when sets are recorded: its files are made with the first sound.
+    private func beginRecording() {
+        lock.lock()
+        guard !stopped, recorder == nil, let folder = setsFolder else { lock.unlock(); return }
+        let r = DeskSetRecorder(folder: folder, audio: setsAudio, stoppedItself: { [weak self] _ in self?.tellRecording() })
+        r.paused = recordingPaused
+        recorder = r
+        lock.unlock()
+        tellRecording()
+    }
+
+    /// The recording closed properly (listening stopped or failed, or recording switched off).
+    private func endRecording() {
+        lock.lock(); let r = recorder; recorder = nil; lock.unlock()
+        guard let r else { return }
+        r.finish()
+        tellRecording()
+    }
+
+    /// The song Booth shows, into the set's log (called with the lock held).
+    private func logSong(_ s: Heard, _ p: Playing, _ lib: BoothLibrary, _ rec: DeskSetRecorder) {
+        let b = lib.song(s.id)
+        let location = SetLog.location(source: b?.disc.map { lib.sourceName($0) }, folder: b?.folder ?? "", number: b?.num)
+        let line = s.title + ((s.artist ?? "").isEmpty ? "" : " – " + (s.artist ?? ""))
+        rec.song(id: s.id, title: s.title, artist: s.artist ?? "", location: location, song: line, pitch: p.pitch, pitchKind: p.pitchKind,
+                 confidence: p.confidence, keyLock: s.keyLock, newSong: p.newSong)
+    }
+
+    /// What the recording is doing now.
+    public var recording: Recording {
+        lock.lock(); let r = recorder, folder = setsFolder, listening = !stopped && capture != nil; lock.unlock()
+        guard let folder else { return Recording(state: "off") }
+        guard let r else { return Recording(state: listening ? "waiting" : "notRecording", folder: folder.path) }
+        let c = r.current
+        return Recording(state: c.state == "ended" ? "notRecording" : c.state, seconds: c.seconds, file: c.file, folder: folder.path,
+                         reason: c.reason)
+    }
+
+    private func tellRecording(onlyWhileOn: Bool = false) {
+        if onlyWhileOn, recorderNow == nil { return }
+        out(.recording(recording))
+    }
+
+    /// Pause the recording (listening goes on), or resume it. Kept for the next recording too.
+    public func setRecordingPaused(_ paused: Bool) {
+        lock.lock(); recordingPaused = paused; let r = recorder; lock.unlock()
+        r?.paused = paused
+        tellRecording()
+    }
+
+    /// Recording switched on (`into`: where sets go) or off (nil). Off closes the recording in progress (what was
+    /// recorded stays); on starts a new one at once while listening.
+    public func setRecording(into folder: URL?) {
+        lock.lock(); let was = setsFolder; setsFolder = folder; let listening = !stopped && capture != nil; lock.unlock()
+        if folder == nil { endRecording() }
+        else if was == nil, listening { beginRecording() }
+        tellRecording()
     }
 
     /// Waits until the index is ready and the input started or failed (tests and tools): at most `seconds` (nil: for

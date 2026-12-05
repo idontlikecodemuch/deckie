@@ -297,6 +297,8 @@ built app's embedded.mobileprovision), so the app keeps working until then witho
   listening). The Debug details sheet's switch is the same setting. Get the files with the Files app (On My iPad >
   Deck > Sets) or Finder (iPad > Files > Deck). The app declares background audio, so capture should continue
   if the screen locks (the screen is kept on while the app is open anyway); not yet verified on the iPad.
+  The log's entry, note and summary, the counts (`RecordingTally`), the name and the tracklist's lines are shared with
+  Desk's Booth, which records sets too (D49; DeckieBooth's `SetLog.swift`), so a reader of one log reads the other.
 * **Crate** (the tab's name is provisional and is one constant, `CrateTabView.title`): first each source (the CD, stick
   or card the songs were read from) by its own name, by folder, numbered as the player numbers them; then a section
   "Folders" with the songs that have no source, by their folder, unnumbered. A dense list ("Details" switches to the

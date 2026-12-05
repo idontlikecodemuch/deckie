@@ -125,7 +125,11 @@ final class DeskModel: ObservableObject {
         }
         watchers.append(NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil,
                                                                queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.saveNow() }
+            MainActor.assumeIsolated {
+                // Booth's set recording is closed properly (its log summed up) before Desk goes (D49).
+                self?.booth.stop()
+                self?.saveNow()
+            }
         })
         reloadCrates()
         newCrateName = DeskAddMusic.newCrateName(shelf: shelf)
