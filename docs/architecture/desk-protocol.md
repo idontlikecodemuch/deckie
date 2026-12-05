@@ -567,8 +567,10 @@ every song after `picks`.
 
 **The set's recording (added Dec 5, 2026, D49).** By addition only. While it listens, the engine records each set,
 as Deckie on the iPad does, unless the DJ switched that off: the sound of the one input that feeds the listener goes
-to an audio file (on the Mac AAC at 128 kbps in an ADTS stream, `.aac`; on Windows and Linux 16-bit WAV, `.wav`, its
-sizes written after every block), with `<name> log.json` (rewritten whole after every change, the iPad's fields,
+to an audio file (AAC at 128 kbps in an ADTS stream, `.aac`: on the Mac through the system's encoder, and on Windows,
+since Dec 5, 2026, through Windows' own AAC encoder (Media Foundation); 16-bit WAV, `.wav`, its sizes written after
+every block, on Linux and wherever the encoder is missing or will not take the input, the reason noted once in the
+log), with `<name> log.json` (rewritten whole after every change, the iPad's fields,
 DeckieBooth's `SetLog`: one entry per song `booth.playing` shows, notes for gaps, pauses and problems, a summary when it
 ends) and `<name> tracklist.txt` (a line per song). `<name>` is `Deckie set <yyyy-MM-dd HH-mm-ss>`. The folder is
 `Music/Deckie/Sets` in the user's own Music folder (on Windows, the profile's own Music folder when the system's is kept

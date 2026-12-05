@@ -2,6 +2,7 @@ import Foundation
 import DeckieBooth
 import DeckieCapture
 import DeckieCrate
+import CMediaFoundation
 #if canImport(AVFoundation)
 import AVFoundation
 #endif
@@ -11,9 +12,12 @@ import AVFoundation
 // with the iPad's recorder, so a reader of one reads the other).
 //
 // The audio: on the Mac, AAC at 128 kbps in an ADTS stream (".aac"), as on the iPad: it plays in ordinary players and
-// keeps everything up to the last buffer if Desk quits or the computer loses power. On Windows and Linux, 16-bit WAV
-// (".wav"), its sizes written after every buffer so a sudden stop leaves a file that opens; no encoder is added (the
-// engine takes no new library, and none with a GPL or LGPL licence). A WAV file stops at 4 GB, so a set longer than
+// keeps everything up to the last buffer if Desk quits or the computer loses power. On Windows the same, through
+// Windows' own AAC encoder (Media Foundation, opened at run time by CMediaFoundation, beside the reader; decided Dec 5,
+// 2026), at 44.1 or 48 kHz. Where that encoder is missing (an "N" edition, a server without the media features) or
+// will not take the input, and on Linux, 16-bit WAV (".wav"), its sizes written after every buffer so a sudden stop
+// leaves a file that opens; the reason is noted once in the set's log. No library is added, and none with a GPL or
+// LGPL licence. A WAV file stops at 4 GB, so a set longer than
 // that (about six hours of 48 kHz stereo) carries on in "<name> 2.wav", said in the log.
 //
 // Recording never holds recognition up: each block of sound is handed to the recorder's own queue and written there.
@@ -25,6 +29,19 @@ public enum DeskSets {
     public static let folderVariable = "DECKIE_SETS_FOLDER"
     /// Overrides the audio format: "wav" or "aac" (tests run both writers on a Mac).
     public static let audioVariable = "DECKIE_SETS_AUDIO"
+    /// A test switch: the AAC encoder counts as missing, so the recording falls back to WAV as on a PC without it.
+    public static let noEncoderVariable = "DECKIE_SETS_NO_ENCODER"
+
+    private static let switchLock = NSLock()
+    nonisolated(unsafe) private static var switchedOff = false
+    /// The encoder counts as missing: `DECKIE_SETS_NO_ENCODER` in the environment, or set by a test.
+    static var encoderSwitchedOff: Bool {
+        get {
+            switchLock.lock(); defer { switchLock.unlock() }
+            return switchedOff || ProcessInfo.processInfo.environment[noEncoderVariable] != nil
+        }
+        set { switchLock.lock(); switchedOff = newValue; switchLock.unlock() }
+    }
 
     /// `DECKIE_SETS_FOLDER` when set, else Music/Deckie/Sets in the user's own Music folder (the system's Music
     /// folder: ~/Music on the Mac, the Music folder Windows names, XDG_MUSIC_DIR or ~/Music on Linux). On Windows, a
@@ -80,7 +97,7 @@ public enum DeskSets {
     public enum Audio: String, Sendable { case aac, wav }
     public static func audio(environment: [String: String] = ProcessInfo.processInfo.environment) -> Audio {
         if let v = environment[audioVariable], let a = Audio(rawValue: v.lowercased()) { return a }
-        #if canImport(AVFoundation)
+        #if canImport(AVFoundation) || os(Windows)
         return .aac
         #else
         return .wav
@@ -299,18 +316,23 @@ public final class DeskSetRecorder: @unchecked Sendable {
 
     private func openAudio(part: Int, rate: Int, channels: Int) throws -> SetAudioFile {
         let stem = part == 1 ? baseName : "\(baseName) \(part)"
-        #if canImport(AVFoundation)
         if audio == .aac {
             do {
-                let a = try AACSetFile(folder.appendingPathComponent(stem + ".aac"), rate: rate, channels: channels)
+                if DeskSets.encoderSwitchedOff {
+                    throw DeskError("the AAC encoder is switched off for a test (\(DeskSets.noEncoderVariable))")
+                }
+                #if canImport(AVFoundation)
+                let a: SetAudioFile = try AACSetFile(folder.appendingPathComponent(stem + ".aac"), rate: rate, channels: channels)
+                #else
+                let a: SetAudioFile = try MFAACSetFile(folder.appendingPathComponent(stem + ".aac"), rate: rate, channels: channels)
+                #endif
                 parts.append(stem + ".aac")
                 return a
             } catch {
-                // An input the encoder will not take (a rate it does not know): WAV, said in the log once it exists.
+                // No encoder, or one that will not take this input: WAV, said in the log once it exists.
                 notes.append(SetLog.Note(time: ISO8601DateFormatter().string(from: Date()), at: 0, text: "AAC could not be used (\(error)); recorded as WAV"))
             }
         }
-        #endif
         let w = try WAVSetFile(folder.appendingPathComponent(stem + ".wav"), rate: rate, channels: channels)
         parts.append(stem + ".wav")
         return w
@@ -484,3 +506,71 @@ final class AACSetFile: SetAudioFile {
     }
 }
 #endif
+
+/// AAC-LC at 128 kbps in an ADTS stream through Windows' own AAC encoder (Media Foundation, through CMediaFoundation,
+/// opened at run time; decided Dec 5, 2026): the shape the Mac and the iPad write. Each block's frames are written as
+/// soon as the encoder gives them, so a sudden stop keeps all but the frame or two it holds. The encoder takes 44.1 and
+/// 48 kHz, mono or stereo; anything else, or no encoder at all, throws, and the recorder writes WAV. Compiled
+/// everywhere (the shim says "not available" off Windows), used on Windows.
+final class MFAACSetFile: SetAudioFile {
+    let channels: Int
+    private var encoder: OpaquePointer?
+    private let handle: FileHandle
+    private var closed = false
+
+    /// The rates Windows' AAC encoder takes.
+    static let rates: Set<Int> = [44100, 48000]
+
+    init(_ url: URL, rate: Int, channels: Int) throws {
+        self.channels = channels
+        guard Self.rates.contains(rate) else { throw DeskError("Windows' AAC encoder takes 44.1 or 48 kHz sound, not \(rate) Hz") }
+        var e: OpaquePointer?
+        var message = [CChar](repeating: 0, count: 256)
+        let code = deckie_mf_aac_open(UInt32(rate), UInt32(channels), 16_000, &e, &message, message.count)
+        guard code == 0, let e else { throw DeskError(Self.text(message)) }
+        guard FileManager.default.createFile(atPath: url.path, contents: nil), let h = try? FileHandle(forWritingTo: url) else {
+            deckie_mf_aac_close(e)
+            throw DeskError("could not make \(url.lastPathComponent)")
+        }
+        encoder = e
+        handle = h
+    }
+
+    static func text(_ message: [CChar]) -> String {
+        String(decoding: message.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+    }
+
+    func full(adding frames: Int) -> Bool { false }
+
+    func write(_ interleaved: [Float], frames: Int) throws {
+        guard let encoder else { throw DeskError("the encoder is closed") }
+        var pcm = [Int16](repeating: 0, count: frames * channels)
+        for i in 0..<pcm.count { pcm[i] = Int16((max(-1, min(1, interleaved[i])) * 32767).rounded()) }
+        var out = deckie_mf_bytes()
+        var message = [CChar](repeating: 0, count: 256)
+        let code = pcm.withUnsafeBufferPointer { deckie_mf_aac_encode(encoder, $0.baseAddress, UInt32(frames), &out, &message, message.count) }
+        defer { deckie_mf_bytes_free(&out) }
+        guard code == 0 else { throw DeskError(Self.text(message)) }
+        try emit(out)
+    }
+
+    private func emit(_ out: deckie_mf_bytes) throws {
+        guard out.count > 0, let bytes = out.bytes else { return }
+        try handle.write(contentsOf: Data(bytes: bytes, count: out.count))
+    }
+
+    func close() {
+        guard !closed else { return }
+        closed = true
+        if let encoder {
+            var out = deckie_mf_bytes()
+            var message = [CChar](repeating: 0, count: 256)
+            if deckie_mf_aac_finish(encoder, &out, &message, message.count) == 0 { try? emit(out) }
+            deckie_mf_bytes_free(&out)
+            deckie_mf_aac_close(encoder)
+        }
+        encoder = nil
+        try? handle.synchronize()
+        try? handle.close()
+    }
+}
