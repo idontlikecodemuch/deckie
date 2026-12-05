@@ -394,3 +394,21 @@ python kt_x14.py train shipped 400 --threads 1                       # also ship
 python kt_x14.py read --jobs 4 && python kt_x14.py tables
 python kt_x14.py cost                                                # what the separation adds in reading time
 ```
+
+## Key trial X17: one set of weights for all twelve keys
+
+`kt_x17.py` (Dec 5, 2026; the plan fixed at its top before any test score). The key model rebuilt so that a
+recording moved up a semitone gives exactly the answer moved up a semitone: the pitch axis laid on a ring of six
+octaves, every layer wrapping round it, pitch halved once to semitones, the octaves averaged onto a circle of
+twelve, and one pattern read at each of the twelve places with a major and a minor answer. Three trainings of that
+beside three of the shipped recipe, on the shipped recipe's data. Flat: the candidate is 1.9 points behind Apple on
+the keys it shows (interval 3.9 behind to 0.1 ahead), the shared trainings are no better than the shipped recipe's,
+and the home note does not move. Results: `x17_shared_weights_results.md`; per-clip sheets `x17_clips_*.tsv` and
+`x17_runs.tsv`. Data as for X4 and X10.
+
+```bash
+python kt_x17.py selftest                                # a shifted input gives exactly the shifted answer
+python kt_x17.py feats --jobs 4
+python kt_x17.py train shared 400 --threads 1            # the candidate (also shared 1|2 and shipped 400|1|2)
+python kt_x17.py read --jobs 4 && python kt_x17.py tables
+```
