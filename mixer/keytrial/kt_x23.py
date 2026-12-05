@@ -437,7 +437,7 @@ def main_tables():
     if len(R) == 3 and len(O) == 3:
         for what, f in (("home note right, all 2,709 clips", lambda t: homes(t)), ("pooled difference with Apple on shown keys", lambda t: Pm[t]["diff"]), ("home note right, the clips S is not sure of", lambda t: homes(t, unsure=True))):
             vo, vr = [f(t) for t in O], [f(t) for t in R]; g = min(vo) > max(vr); l = max(vo) < min(vr); v = "a gain" if g else "a loss" if l else "flat"; verdicts.append((what, v))
-            out.append(f"| The design on the {what}: lowest O above highest R (gain), highest O below lowest R (loss) | O {min(vo):.1f} to {max(vo):.1f}; R {min(vr):.1f} to {max(vr):.1f} | {v} |")
+            out.append(f"| The design on the {what}: lowest O above highest R (gain), highest O below lowest R (loss) | O {min(vo):.2f} to {max(vo):.2f}; R {min(vr):.2f} to {max(vr):.2f} | {v} |")
     out += ["", f"**Ahead of Apple: {'yes' if ahead else 'no'}. " + " ".join(f"On the {w}: {v}." for w, v in verdicts) + "**"]
     body = "\n".join([BEGIN, ""] + out + ["", END])
     text = open(RESULTS).read() if os.path.exists(RESULTS) else "# Key trial X23: the song's moments read in order\n\n" + BEGIN + "\n" + END + "\n"
