@@ -340,7 +340,8 @@ python kt_x16.py read --jobs 4 && python kt_x16.py tables
 
 ## Key trial X22: a dedicated ear for the bass
 
-`kt_x22.py` (Dec 5, 2026; the design, the candidate B0, the measures and what counts fixed at its top and committed
+`kt_x22.py` (Dec 5, 2026; result: flat, B0 1.5 points behind Apple on the keys shown, interval 3.4 behind to 0.2 ahead; the home note
+73.2 to 74.1 percent over three trainings against 74.0 to 74.3 for the shipped recipe; the design, the candidate B0, the measures and what counts fixed at its top and committed
 before any training). Beside the shipped input, the model is given a second spectrogram of the low register alone: a
 65,536-sample window (1.5 s), so that neighbouring semitones are told apart down to 27.5 Hz, 24 bands to the octave
 from 27.5 Hz to 214 Hz, read by its own small branch (time pooled, frequency never) that joins the main path at the
