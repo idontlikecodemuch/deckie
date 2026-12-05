@@ -86,8 +86,9 @@ import DeckieTestSupport
         let bytes = ((try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? NSNumber)?.doubleValue ?? 0
         print("SET RECORDING \(audio.rawValue.uppercased()) read back: \(decoded.frames) frames for \(mixed.count / 2) recorded "
               + "(\(off) frames off), \(Int(bytes)) bytes for \(seconds) s = \(String(format: "%.1f", bytes / seconds * 3600 / 1e6)) MB per hour")
-        // WAV exactly; AAC within a frame or two of 1,024 samples (the encoder's lead-in and the last frame's padding).
-        #expect(abs(off) <= (audio == .wav ? 0 : 2 * 1024 + 64), "\(decoded.frames) frames against \(mixed.count / 2)")
+        // WAV exactly; AAC within three frames of 1,024 samples (the encoder's lead-in and the last frame's padding:
+        // Windows' encoder came back 256 samples long on Dec 5, 2026, the Mac's 2,304, its lead-in being 2,112).
+        #expect(abs(off) <= (audio == .wav ? 0 : 3 * 1024), "\(decoded.frames) frames against \(mixed.count / 2)")
         let list = try String(contentsOf: sets.appendingPathComponent(log.audioFile.replacingOccurrences(of: "." + audio.rawValue, with: " tracklist.txt")),
                               encoding: .utf8)
         #expect(list.hasPrefix("Deckie set recorded ") && list.contains("audio: \(log.audioFile)"))
