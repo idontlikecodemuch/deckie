@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key labelling</title>
+<style>
+  :root { --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #d9d7d2; --accent: #1f5fbf; --accent-ink: #ffffff; --warn: #a33a1f; --white-key: #ffffff; --black-key: #26262a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #18181a; --panel: #232326; --ink: #ececef; --muted: #9a9aa2; --line: #3a3a3f; --accent: #5b93ea; --accent-ink: #0d0d0f; --warn: #e0825f; --white-key: #d9d9de; --black-key: #0c0c0e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 16px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; }
+  .muted { color: var(--muted); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 14px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 6px 11px; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.on, button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  canvas { width: 100%; height: 34px; display: block; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; touch-action: none; }
+  .bars label { display: block; font-size: 13px; margin-top: 8px; }
+  .keys { position: relative; height: 120px; margin: 6px 0 4px; user-select: none; }
+  .keys button { position: absolute; border-radius: 0 0 6px 6px; padding: 0 0 6px; display: flex; align-items: flex-end; justify-content: center; font-size: 12px; }
+  .keys .w { background: var(--white-key); color: #222; height: 120px; border: 1px solid var(--line); z-index: 1; }
+  .keys .b { background: var(--black-key); color: #eee; height: 74px; z-index: 2; border: 1px solid var(--black-key); }
+  .keys button.sel { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .notes button { min-width: 52px; }
+  fieldset { border: 0; padding: 0; margin: 10px 0 0; }
+  legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+  .hide { display: none !important; }
+  .err { color: var(--warn); min-height: 1.4em; }
+  input[type=text], select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; }
+  input[type=text] { width: 100%; }
+  input[type=range] { width: 140px; }
+  .kbd { font-size: 12px; color: var(--muted); }
+  .done { text-align: center; padding: 40px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Key labelling</h1>
+    <div class="muted"><span id="who"></span> · <span id="progress"></span></div>
+  </header>
+
+  <div id="finished" class="done hide"><h2>Every song on the list has an answer.</h2><p class="muted">Your answers are saved in <span id="outfile"></span>. You can go back to any song with "Previous".</p></div>
+
+  <div id="work">
+  <section>
+    <h2 id="songtitle">Song</h2>
+    <div class="row">
+      <button id="play" class="primary">Play</button>
+      <button id="tostart">Start</button>
+      <button id="tomiddle">Middle</button>
+      <button id="back5">Back 5 s</button>
+      <button id="fwd5">Forward 5 s</button>
+      <button id="loop">Loop from here</button>
+      <select id="looplen" title="Loop length"><option value="4">4 s</option><option value="8" selected>8 s (about 4 bars of club music)</option><option value="15">15 s</option></select>
+    </div>
+    <div class="row"><span id="time" class="muted">0:00 / 0:00</span><span id="loopinfo" class="muted"></span></div>
+    <div class="bars">
+      <label class="muted">Whole song</label><canvas id="whole" height="34"></canvas>
+      <label class="muted">Close up: 20 seconds, moves slowly (click or drag to place the playhead exactly)</label><canvas id="fine" height="34"></canvas>
+    </div>
+    <div class="row muted" style="margin-top:10px">Music volume <input id="musicvol" type="range" min="0" max="1" step="0.05" value="0.9"></div>
+    <div class="kbd">Keys: Space play or pause · S start · M middle · L loop · ← → five seconds · Enter save</div>
+  </section>
+
+  <section>
+    <h2>Check by ear</h2>
+    <div class="muted">Pick a note to hear it, then hear a major or a minor chord on it, or hold it under the music. Nothing here is saved.</div>
+    <div class="keys" id="keys"></div>
+    <div class="row">
+      <button id="refnote">Note</button>
+      <button id="refmaj">Major chord</button>
+      <button id="refmin">Minor chord</button>
+      <button id="drone">Hold the note</button>
+      <span class="muted">Octave</span><select id="octave"><option value="3">low</option><option value="4" selected>middle</option><option value="5">high</option></select>
+      <span class="muted">Volume</span><input id="refvol" type="range" min="0" max="1" step="0.05" value="0.5">
+    </div>
+  </section>
+
+  <section>
+    <h2>Your answer</h2>
+    <fieldset>
+      <legend>What do you hear?</legend>
+      <div class="row" id="answer">
+        <button data-v="key">One key</button>
+        <button data-v="changes">The key changes</button>
+        <button data-v="other-mode">Another mode</button>
+        <button data-v="cannot-tell">Cannot tell</button>
+      </div>
+    </fieldset>
+    <fieldset id="f-home" class="hide">
+      <legend id="homelegend">Home note (the note the music rests on)</legend>
+      <div class="row notes" id="home"></div>
+    </fieldset>
+    <fieldset id="f-mode" class="hide">
+      <legend id="modelegend">Major or minor</legend>
+      <div class="row" id="mode"><button data-v="major">Major</button><button data-v="minor">Minor</button></div>
+    </fieldset>
+    <fieldset id="f-third" class="hide">
+      <legend>Its third (the note three or four semitones above the home note)</legend>
+      <div class="row" id="third"><button data-v="major third">Major third</button><button data-v="minor third">Minor third</button><button data-v="no third">No third heard</button><button data-v="both thirds">Both (blues)</button></div>
+      <div class="row"><span class="muted">Mode, if you know it</span>
+        <select id="mode_name"><option value="">(not sure)</option><option>dorian</option><option>phrygian</option><option>lydian</option><option>mixolydian</option><option>locrian</option><option>blues</option><option>other</option></select></div>
+    </fieldset>
+    <fieldset id="f-second" class="hide">
+      <legend>The second key (the one it changes to)</legend>
+      <div class="row notes" id="home2"></div>
+      <div class="row" id="mode2"><button data-v="major">Major</button><button data-v="minor">Minor</button></div>
+    </fieldset>
+    <fieldset id="f-reason" class="hide">
+      <legend>Why not?</legend>
+      <div class="row" id="reason"><button data-v="no pitched notes">No pitched notes (drums only)</button><button data-v="ambiguous">Too ambiguous</button><button data-v="sound problem">Sound problem</button><button data-v="other">Other</button></div>
+    </fieldset>
+    <fieldset id="f-conf" class="hide">
+      <legend>How sure are you?</legend>
+      <div class="row" id="confidence"><button data-v="sure">Sure</button><button data-v="fairly sure">Fairly sure</button><button data-v="guess">A guess</button></div>
+    </fieldset>
+    <fieldset>
+      <legend>Style you hear (optional)</legend>
+      <select id="style_heard"><option value="">(skip)</option><option>house</option><option>techno</option><option>drum and bass, jungle, breaks</option><option>dubstep, bass music</option><option>hip-hop</option><option>r&amp;b, soul</option><option>pop</option><option>disco, funk</option><option>reggae, dancehall</option><option>latin</option><option>afro</option><option>trance</option><option>electro</option><option>downtempo, ambient</option><option>rock</option><option>other</option></select>
+    </fieldset>
+    <fieldset>
+      <legend>Note (optional)</legend>
+      <input type="text" id="note" maxlength="300" placeholder="for example: intro in a different key; vocals out of tune">
+    </fieldset>
+    <div class="err" id="err"></div>
+    <div class="row">
+      <button id="prev">Previous</button>
+      <button id="skip">Later</button>
+      <button id="save" class="primary">Save and next</button>
+      <span class="muted" id="saved"></span>
+    </div>
+  </section>
+  </div>
+</main>
+<script src="labeller.js"></script>
+</body>
+</html>

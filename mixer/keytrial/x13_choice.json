@@ -1,0 +1,10 @@
+{
+ "judge": "J2",
+ "other": "J1",
+ "validation_balanced_mode_accuracy_as_shipped": {
+  "J1": 0.8538533834586466,
+  "J2": 0.8780545112781954
+ },
+ "validation_recordings": 188,
+ "rule": "higher balanced mode accuracy on the validation recordings at their true home notes, read as shipped; a tie goes to J1"
+}
