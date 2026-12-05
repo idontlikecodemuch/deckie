@@ -99,7 +99,14 @@ WHAT COUNTS, fixed here.
     is above the highest of R0, R1, R2. The same comparison is reported for the number right on shown clips (lowest
     N above highest R) and for the harmful error per 100 shown clips (highest N below lowest R).
   A loss from the design: the reverse (the highest N below the lowest R on the pooled difference).
-  Otherwise: flat, and reported as flat."""
+  Otherwise: flat, and reported as flat.
+
+ADDED ON DEC 5, 2026, AFTER THE SIX TRAININGS HAD FINISHED AND BEFORE ANY OF THEM WAS READ ON A TEST CLIP, at the
+request of the session that keeps the trials together (not part of the plan above; nothing is chosen from it and no
+rule above changes). Key trial X19 found that over every clip Apple's lead is the home note. So, for every run and
+for Apple, on every clip given a key, over the clips with an Apple key (pooled, and GiantSteps Key alone): the home
+note right and the scale right (the Camelot number); and both again on the clips where the published file is not
+sure (no key at 0.5 and no home note at 0.5). The home note right is also added to each test set's table."""
 import os, sys, json, csv, time, hashlib, collections, warnings
 warnings.filterwarnings("ignore")
 import numpy as np
@@ -266,12 +273,12 @@ def measures(y, top, conf=None):
     n = len(y); shown = np.ones(n, bool) if conf is None else conf >= 0.5; ok = top == y; ma = y < 12; home = top % 12 == y % 12; m = {}
     m["shown"] = pct(shown.sum(), n); m["right"] = pct(ok[shown].sum(), shown.sum()); m["num_shown"] = pct(num_ok(top, y)[shown].sum(), shown.sum())
     m["harm_shown"] = pct(harmful(top, y)[shown].sum(), shown.sum())
-    m["exact"] = pct(ok.sum(), n); m["major"] = pct(ok[ma].sum(), ma.sum()); m["minor"] = pct(ok[~ma].sum(), (~ma).sum()); m["number"] = pct(num_ok(top, y).sum(), n)
+    m["exact"] = pct(ok.sum(), n); m["major"] = pct(ok[ma].sum(), ma.sum()); m["minor"] = pct(ok[~ma].sum(), (~ma).sum()); m["number"] = pct(num_ok(top, y).sum(), n); m["home"] = pct(home.sum(), n)
     m["mode_maj"] = pct((ok & ma).sum(), (home & ma).sum()); m["mode_min"] = pct((ok & ~ma).sum(), (home & ~ma).sum()); m["mode_mean"] = (m["mode_maj"] + m["mode_min"]) / 2
     return m
 
 PER_SET = (("shown", "A key shown, percent of clips"), ("right", "Shown keys right"), ("exact", "Every clip given a key: exact"), ("major", "The same, major-labelled"), ("minor", "The same, minor-labelled"),
-           ("number", "The same: the number right"), ("mode_maj", "Mode right when the home note is right: major-labelled"), ("mode_min", "The same, minor-labelled"), ("mode_mean", "The same, mean of the two"))
+           ("number", "The same: the number right"), ("home", "The same: the home note right (added, see the top)"), ("mode_maj", "Mode right when the home note is right: major-labelled"), ("mode_min", "The same, minor-labelled"), ("mode_mean", "The same, mean of the two"))
 
 def main_tables():
     import kt_x5 as X5
@@ -347,6 +354,26 @@ def main_tables():
             out.append(f"| {nm} | {f1(ap[key])} | {f1(ms['S'][key])} | " + " | ".join(f1(x) for x in r) + f" | {f1(max(r) - min(r)) if len(r) > 1 else ''} | " + " | ".join(f1(x) for x in nn) +
                        f" | {f1(max(nn) - min(nn)) if len(nn) > 1 else ''} | {np.mean(nn) - np.mean(r):+.1f} |" if r and nn else f"| {nm} | {f1(ap[key])} | {f1(ms['S'][key])} |")
         out.append("")
+
+    # ADDED (see the top): key trial X19's measure, every clip given a key, over the clips with an Apple key
+    out += ["### Added before any trained model was read: the home note and the scale, every clip given a key", "",
+            "Asked for on Dec 5, 2026, after the trainings and before any of them was read on a test clip (key trial X19 found Apple's lead over every clip is the home note). Over the clips with an Apple key. Not sure: the published file shows neither a key nor a home note.", "",
+            "| Reader | Pooled: clips | Home note right | Scale right (the number) | GiantSteps Key: home note right | Scale right | Pooled, S not sure: clips | Home note right | Scale right | GiantSteps Key, S not sure: clips | Home note right | Scale right |", "|---|" + "---:|" * 11]
+    def x19(top_of):
+        cells = []
+        for only in (None, "gs"):
+            for unsure in (False, True):
+                k, y = [], []
+                for name, _ in SETS:
+                    if only and name != only: continue
+                    D = Ds[name]; Ps = D["P"]["S"]; ns = (Ps.max(1) < 0.5) & ((Ps[:, :12] + Ps[:, 12:]).max(1) < 0.5); sel = D["has"] & (ns if unsure else True)
+                    k += list(top_of(D)[sel]); y += list(D["y"][sel])
+                k, y = np.array(k), np.array(y); cells.append((len(y), pct((k % 12 == y % 12).sum(), len(y)), pct(num_ok(k, y).sum(), len(y))))
+        (n1, h1, s1), (n2, h2, s2), (n3, h3, s3), (n4, h4, s4) = cells
+        return f"{n1:,} | {f1(h1)} | {f1(s1)} | {f1(h3)} | {f1(s3)} | {n2:,} | {f1(h2)} | {f1(s2)} | {n4:,} | {f1(h4)} | {f1(s4)}"
+    out.append("| Apple | " + x19(lambda D: D["apple"]) + " |")
+    for t in tags: out.append(f"| {t} | " + x19(lambda D, t=t: D["top"][t]) + " |")
+    out.append("")
 
     # the number alone
     out += ["### The number alone: no key at 0.5, and the number (the sum of its two keys) at 0.5 or more", "",
