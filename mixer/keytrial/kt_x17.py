@@ -106,6 +106,16 @@ THE MEASURES.
     the gap between its best and worst home note and the standard deviation over the twelve.
   The spread. On every measure, the gap between the highest and lowest of R0 to R2 and of E0 to E2, and the mean
     of the E runs minus the mean of the R runs.
+
+ADDED ON DEC 5, 2026, AFTER THE PLAN WAS COMMITTED AND BEFORE ANY TRAINED RUN HAD READ A TEST CLIP (nothing above
+changes; nothing is chosen from these):
+  * The machine was stopped with the three shared runs at pass 76 of 120; they were lost and were started again from
+    nothing with the same seeds. The three shipped-recipe runs had finished. A run now keeps its state after every
+    validation so that a stop cannot lose it (see main_train).
+  * One more measure, asked for by the session that set this trial, after key trial X19
+    (x19_three_parts_results.md) found that over every clip Apple's lead is the home note: for every run, on every
+    clip given a key, the home note right, pooled over the clips Apple has read and on GiantSteps Key, beside
+    Apple's; and the same on the clips where the published file is not sure (it shows neither a key nor a home note).
 """
 import os, sys, csv, json, time, hashlib, warnings
 warnings.filterwarnings("ignore")
@@ -337,8 +347,17 @@ def main_train(design, seed, threads):
         return torch.from_numpy(X), torch.from_numpy(Y)
     opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD)
     steps = C.EPOCHS * ((len(tr) + C.BATCH - 1) // C.BATCH); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=steps)
-    best = (-1, None, 0); t0 = time.time()
-    for ep in range(1, C.EPOCHS + 1):
+    best = (-1, None, 0); t0 = time.time(); first = 1; spent = 0.0; resumed = 0
+    # ADDED ON DEC 5, 2026, AFTER THE PLAN WAS COMMITTED AND BEFORE ANY TEST CLIP WAS READ: the machine was stopped
+    # with the three shared runs at pass 76 of 120 and they were lost. A run now keeps its whole state (the model,
+    # the optimiser, the schedule, both random generators, the best pass so far) after every validation, and a run
+    # started again goes on from there with the same draws as an unbroken run. Nothing that is trained changes.
+    ck = os.path.join(CACHE, f"x17_{design}_{seed}.state")
+    if os.path.exists(ck):
+        st = torch.load(ck, weights_only=False); model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); sched.load_state_dict(st["sched"])
+        rng.bit_generator.state = st["rng"]; torch.set_rng_state(st["torch_rng"]); best = st["best"]; first = st["pass"] + 1; spent = st["seconds"]; resumed = st["resumed"] + 1
+        print(f"[{design} {seed}] going on from pass {st['pass']}", flush=True)
+    for ep in range(first, C.EPOCHS + 1):
         model.train(); order = rng.permutation(len(tr))
         for b in range(0, len(tr), C.BATCH):
             X, Y = batch([tr[i] for i in order[b:b + C.BATCH]])
@@ -346,12 +365,15 @@ def main_train(design, seed, threads):
         if ep % C.VAL_EVERY == 0 or ep == C.EPOCHS:
             acc = float((C.predict(model, va).argmax(1) == yv).mean())
             if acc >= best[0] and ep >= C.EPOCHS // 3: best = (acc, {k: v.clone() for k, v in model.state_dict().items()}, ep)
-            print(f"[{design} {seed}] pass {ep} validation {100 * acc:.1f} (best {100 * best[0]:.1f} at {best[2]}) {time.time() - t0:.0f}s", flush=True)
+            print(f"[{design} {seed}] pass {ep} validation {100 * acc:.1f} (best {100 * best[0]:.1f} at {best[2]}) {spent + time.time() - t0:.0f}s", flush=True)
+            torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "rng": rng.bit_generator.state, "torch_rng": torch.get_rng_state(),
+                        "best": best, "pass": ep, "seconds": spent + time.time() - t0, "resumed": resumed}, ck + ".part"); os.replace(ck + ".part", ck)
     model.load_state_dict(best[1]); model.eval()
     torch.save(model.state_dict(), os.path.join(CACHE, f"x17_{design}_{seed}.pt"))
     json.dump({"design": design, "seed": seed, "human_labelled": len(tr_real), "named_by_reader": len(pse), "validation": len(va), "train_minor": tm, "stopped_at_pass": best[2],
-               "validation_exact": best[0], "seconds": time.time() - t0, "steps": steps, "threads": threads, "torch": torch.__version__},
+               "validation_exact": best[0], "seconds": spent + time.time() - t0, "steps": steps, "threads": threads, "torch": torch.__version__, "resumed": resumed},
               open(os.path.join(CACHE, f"x17_{design}_{seed}.json"), "w"))
+    if os.path.exists(ck): os.remove(ck)
 
 # ------------------------------------------------------------------------------------------------ reading as shipped
 def _read_model(job):
@@ -411,12 +433,14 @@ def main_read(n):
         ids, labels, y, apple = outside(name); Q = got[CANDIDATE][0][name]
         head = ["id", "label", "apple"] + [f"{CANDIDATE} {kt.key_name(k)}" for k in range(24)]
         for t in others: head += [f"{t} top key", f"{t} probability"]
+        head.append("S answer"); P = got["S"][0][name]; ph = P[:, :12] + P[:, 12:]      # the published file's answer: key, home (note only) or none (not sure)
+        s_answer = np.where(P.max(1) >= 0.5, "key", np.where(ph.max(1) >= 0.5, "home", "none"))
         with open(os.path.join(kt.HERE, f"x17_clips_{name}.tsv"), "w", newline="") as fh:
             w = csv.writer(fh, delimiter="\t", lineterminator="\n"); w.writerow(head)
             for i, cid in enumerate(ids):
                 row = [cid, labels[i], kt.key_name(int(apple[i])) if apple[i] >= 0 else ""] + [f"{x:.6f}" for x in Q[i]]
                 for t in others: R = got[t][0][name][i]; row += [kt.key_name(int(R.argmax())), f"{R.max():.6f}"]
-                w.writerow(row)
+                w.writerow(row + [s_answer[i]])
         print(f"wrote x17_clips_{name}.tsv ({len(ids)} clips)")
 
 # ------------------------------------------------------------------------------------------------ the tables
@@ -429,7 +453,7 @@ def sheet(name):
     ids, labels, y, apple = outside(name)
     if [r["id"] for r in rows] != ids or [r["label"] for r in rows] != labels: sys.exit(f"x17_clips_{name}.tsv: the clips or labels are not the fixed ones")
     P = np.array([[float(r[f"{CANDIDATE} {kt.key_name(k)}"]) for k in range(24)] for r in rows])
-    D = {"ids": ids, "y": y, "apple": apple, "top": {CANDIDATE: P.argmax(1)}, "conf": {CANDIDATE: P.max(1)}}
+    D = {"ids": ids, "y": y, "apple": apple, "top": {CANDIDATE: P.argmax(1)}, "conf": {CANDIDATE: P.max(1)}, "s_answer": np.array([r["S answer"] for r in rows])}
     for t in ["S"] + [t for t, _, _ in RUNS]:
         if f"{t} top key" in rows[0]: D["top"][t] = np.array([kt.key_of(r[f"{t} top key"]) for r in rows]); D["conf"][t] = np.array([float(r[f"{t} probability"]) for r in rows])
     return D
@@ -504,6 +528,15 @@ def main_tables():
         out.append("| best minus worst | | " + " | ".join(f1(max(per[t]) - min(per[t])) for t in tags) + " |")
         out.append("| standard deviation over the twelve | | " + " | ".join(f1(float(np.std(per[t]))) for t in tags) + " |")
         out.append("")
+    # ADDED (see the top): the home note on every clip, key trial X19's measure
+    ap = np.concatenate([Ds[n]["apple"] for n, _ in SETS]); unsure = np.concatenate([Ds[n]["s_answer"] for n, _ in SETS]) == "none"; has = ap >= 0
+    isgs = np.concatenate([np.full(len(Ds[n]["y"]), n == "gs") for n, _ in SETS])
+    out += ["### Added: the home note right, every clip given a key (key trial X19's measure)", "",
+            "Added on Dec 5, 2026, after the plan was committed and before any trained run had read a test clip. The clips are those Apple has read. \"Not sure\": the published file shows neither a key nor a home note.", "",
+            "| Clips | Number | " + " | ".join(tags) + " | Apple |", "|---|---:|" + "---:|" * (len(tags) + 1)]
+    for nm, sel in (("All three sets", has), ("GiantSteps Key", has & isgs), ("Where the published file is not sure, all three sets", has & unsure), ("Where the published file is not sure, GiantSteps Key", has & unsure & isgs)):
+        out.append(f"| {nm} | {int(sel.sum()):,} | " + " | ".join(f1(pct((top[t] % 12 == y % 12)[sel].sum(), sel.sum())) for t in tags) + f" | {f1(pct((ap % 12 == y % 12)[sel].sum(), sel.sum()))} |")
+    out.append("")
     # the runs
     if os.path.exists(RUNS_SHEET):
         rows = list(csv.DictReader(open(RUNS_SHEET), delimiter="\t")); g = lambda r, k, f=1.0, d=1: "" if r[k] == "" else f"{f * float(r[k]):.{d}f}"
