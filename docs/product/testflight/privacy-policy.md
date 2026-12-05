@@ -6,6 +6,11 @@ privacy manifest declares no collected data; the only network code is `core/Sour
 the Mac only (not built on Windows and Linux); what a lookup sends is `MusicBrainz.swift` and the `lookupSend*`
 lines in `DeskWords.swift`. AcoustID is in no app a tester gets and is not named.
 
+The two Booth paragraphs under Deckie Desk were added on Dec 5, 2026, for the build in which Desk's Booth records each
+set (D49; the recorder is `core/Sources/DeckieDesk/DeskSetRecorder.swift`, which opens no network connection). They
+are in the repository before they are published: the page goes live with that build, and its "Effective" date is
+set to that day then.
+
 **Deckie on the iPad (until build 2 called Deckie Booth) and Deckie Desk, by App Hold Media. Effective November 19, 2026.**
 
 Your music. Your mix. Deckie is made so that your music, and what you play, stay on your own devices. The one
@@ -23,7 +28,16 @@ Deckie, to deckie.io and to where the demo crate's songs came from, open in Safa
 
 **Deckie Desk, on your computer.** Desk reads your music on your computer and writes a crate file: what it learns
 about your songs, never the songs. The crate file goes only where you send it, such as to your iPad by AirDrop or
-Files. Everything else Desk does stays on your computer, with the one exception below.
+Files.
+
+Desk can listen too. Switched to Booth, it uses your computer's microphone to recognise which of your songs is
+playing. The sound is worked on, on your computer, and never leaves it.
+
+Booth also records each set from the microphone, so you can keep it. The recording, the list of songs it named and a
+log are saved on your computer, in your Music folder under Deckie, and nowhere else. You can switch recording off in
+Booth, and delete the files at any time.
+
+Everything else Desk does stays on your computer, with the one exception below.
 
 **Looking up songs, on a Mac.** Desk for Mac can look up songs in MusicBrainz, a public music encyclopedia, to fill
 in names it does not have. It does this only when you ask. Before anything is sent, Desk shows exactly what will go,
