@@ -253,6 +253,7 @@ venv/bin/python kt_x12.py tables                         # -> x12_overtones_resu
 | `kt_x18.py` | key trial X18: Apple's reader and Deckie's together, seven rules on letter X9's pooled set, from the sheets alone (`x18_both_readers_results.md`) |
 | `kt_x20.py`, `x20_test.tsv`, `x20_train.tsv` | key trial X20: open songs for people to label (the sealed test batch and the training batch: id, source, licence, style), a sample fetched for the labelling page, training songs picked by the readers' doubt, and two labellers compared (`docs/research/x20-labelling-plan.md`, `tools/key-labelling/`) |
 | `kt_x25.py`, `x25_clips.tsv`, `x25_style_lean_results.md` | key trial X25: a lean toward minor that follows the style of the music, from YAMNet's style classes, with shares counted from FMAK; the kind and lean given to each clip |
+| `kt_x29.py`, `x29_candidates.md` | key trial X29: two candidates written down before any fresh song exists (the teacher recipe and the shipped file, each with a lean toward minor for club songs only), the measures they will be scored by, and the look back that led to them, remade from the sheets in this folder |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
