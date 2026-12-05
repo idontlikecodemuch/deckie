@@ -84,7 +84,19 @@ THE MEASURES.
   D0 against R0 (the same seeding), every clip given a key: clips only one has right, exact sign test, pooled.
   The check of the set-up, for information: the published file read here against letter X4's MTG figures, and R0
     against the published file. The comparison that counts is D against R, trained here side by side.
-  The result is reported whichever way it falls."""
+  The result is reported whichever way it falls.
+
+ADDED ON DEC 5, 2026, AFTER THE PLAN ABOVE WAS FIXED AND BEFORE ANY TRAINED MODEL HAD READ A TEST CLIP. Nothing above
+changed: not the design, the candidate or the measures.
+  * Two more figures are reported for every run, asked for by the session that coordinates the key trials after key
+    trial X19 found that over every clip Apple's lead is the home note more than the mode: the home note right on
+    every clip given a key, and the home note right on the clips the shipped reader is not sure of (its answer "none"
+    in the sheets of letters X5 and X9: 217 MTG clips, 89 GiantSteps Key, 163 GTZAN), each beside Apple's. Both are
+    read with the same BEYOND LUCK rule. They are reported, and nothing is chosen from them.
+  * The machine was paused during the first attempt, about ten minutes after the last command, and all six
+    trainings were lost between passes 64 and 72 of 120. No model had been saved and no test clip had been read. All
+    six were started again from nothing with the same seeds. The training loop now saves its state at every
+    validation pass and picks up from there if it is cut off again; a run that did so says so in x14_runs.tsv."""
 import os, sys, json, csv, time, hashlib, collections, subprocess, warnings
 warnings.filterwarnings("ignore")
 import numpy as np
@@ -290,8 +302,16 @@ def main_train(recipe, seed, threads):
     def validate():
         model.eval(); k = np.array([int(model(x)[0].argmax()) for x in vx]); model.train(); return float((k == yv).mean())
     opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=steps)
-    best = (-1, None, 0); t0 = time.time(); model.train()
-    for ep in range(1, C.EPOCHS + 1):
+    best = (-1, None, 0); model.train(); first = 1; spent = 0.0; resumed = []
+    # a training that is cut off (the machine paused) picks up from its last validation pass: the model, the optimiser,
+    # the schedule and both random states are kept there, so the passes that follow are the ones it would have made
+    ck = os.path.join(CACHE, f"x14_{recipe}_{seed}.ckpt")
+    if os.path.exists(ck):
+        st = torch.load(ck, weights_only=False); model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); sched.load_state_dict(st["sched"])
+        best, first, spent, resumed = st["best"], st["ep"] + 1, st["seconds"], st["resumed"] + [st["ep"]]
+        rng.bit_generator.state = st["numpy"]; torch.set_rng_state(st["torch"]); print(f"[{recipe} {seed}] picked up after pass {st['ep']}", flush=True)
+    t0 = time.time() - spent
+    for ep in range(first, C.EPOCHS + 1):
         order = rng.permutation(len(tr))
         for b in range(0, len(tr), C.BATCH):
             X, Y = make([tr[i] for i in order[b:b + C.BATCH]])
@@ -300,10 +320,13 @@ def main_train(recipe, seed, threads):
             acc = validate()                                                # the human-labelled validation recordings only
             if acc >= best[0] and ep >= C.EPOCHS // 3: best = (acc, {q: v.clone() for q, v in model.state_dict().items()}, ep)
             print(f"[{recipe} {seed}] pass {ep} validation {100 * acc:.1f} (best {100 * best[0]:.1f} at {best[2]}) {time.time() - t0:.0f}s", flush=True)
+            torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "best": best, "ep": ep, "seconds": time.time() - t0,
+                        "resumed": resumed, "numpy": rng.bit_generator.state, "torch": torch.get_rng_state()}, ck + ".tmp"); os.replace(ck + ".tmp", ck)
     model.load_state_dict(best[1]); model.eval()
     torch.save(model.state_dict(), os.path.join(CACHE, f"x14_{recipe}_{seed}.pt"))
     json.dump({"human_labelled": H, "pseudo_labelled": len(pse), "validation": len(va), "train_minor": tm, "stopped_at_pass": best[2], "validation_exact": best[0],
-               "seconds": time.time() - t0, "steps": steps, "threads": threads}, open(os.path.join(CACHE, f"x14_{recipe}_{seed}.json"), "w"))
+               "seconds": time.time() - t0, "steps": steps, "threads": threads, "picked_up_after_passes": resumed}, open(os.path.join(CACHE, f"x14_{recipe}_{seed}.json"), "w"))
+    os.remove(ck)
 
 # ------------------------------------------------------------------------------------------------ reading as shipped
 def _read_model(job):
@@ -346,12 +369,12 @@ def main_read(n):
         print(f"wrote x14_clips_{name}.tsv ({len(ids)} clips)")
     with open(os.path.join(kt.HERE, "x14_runs.tsv"), "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        w.writerow(["run", "recipe", "seed", "command", "numbers", "bytes", "sha256", "stopped_at_pass", "validation_exact", "validation_exact_as_shipped", "lean", "temperature", "training_minutes"])
+        w.writerow(["run", "recipe", "seed", "command", "numbers", "bytes", "sha256", "stopped_at_pass", "validation_exact", "validation_exact_as_shipped", "lean", "temperature", "training_minutes", "picked_up_after_passes"])
         v = got["S"][1]; w.writerow(["S", "published file", "", "core/Tools/fetch-key-model.sh", v["numbers"], v["bytes"], v["sha256"], "", "", "", f"{v['lean']:.4f}", f"{v['temperature']:.4f}", ""])
         for t, recipe, seed in RUNS:
             v = got[t][1]
             w.writerow([t, recipe, seed, f"python kt_x14.py train {recipe} {seed} --threads {v['threads']}", v["numbers"], v["bytes"], v["sha256"], v["stopped_at_pass"], f"{100 * v['validation_exact']:.1f}",
-                        f"{100 * v['validation_exact_as_shipped']:.1f}", f"{v['lean']:.4f}", f"{v['temperature']:.4f}", f"{v['seconds'] / 60:.0f}"])
+                        f"{100 * v['validation_exact_as_shipped']:.1f}", f"{v['lean']:.4f}", f"{v['temperature']:.4f}", f"{v['seconds'] / 60:.0f}", " ".join(str(x) for x in v.get("picked_up_after_passes", [])) or "none"])
     print("wrote x14_runs.tsv")
 
 # ------------------------------------------------------------------------------------------------ the tables
@@ -360,10 +383,15 @@ BEGIN, END = "<!-- tables: written by kt_x14.py tables; begin -->", "<!-- tables
 TAGS = ["S"] + [t for t, _, _ in RUNS]
 X4_SHIPPED = (("a key shown, percent of clips", "shown", 73.1), ("shown keys right", "right", 69.9), ("every clip given a key: exact", "exact", 60.9))
 
+UNSURE = {"mtg": "x5_same_songs.tsv", "gs": "x9_gs_key.tsv", "gtzan": "x9_gtzan.tsv"}
+def unsure(name):
+    """ids of the clips of one set the shipped reader is not sure of (letters X5 and X9's sheets, answer "none")."""
+    return {r["id"] for r in csv.DictReader(open(os.path.join(kt.HERE, UNSURE[name])), delimiter="\t") if r["answer"] == "none"}
+
 def sheet(name):
     rows = list(csv.DictReader(open(os.path.join(kt.HERE, f"x14_clips_{name}.tsv")), delimiter="\t")); ids, labels, y, apple = outside(name)
     if [r["id"] for r in rows] != ids or [r["label"] for r in rows] != labels: sys.exit(f"x14_clips_{name}.tsv: the clips or labels are not the fixed ones")
-    D = {"y": y, "apple": apple, "top": {}, "conf": {}}
+    u = unsure(name); D = {"y": y, "apple": apple, "top": {}, "conf": {}, "unsure": np.array([i in u for i in ids])}
     P = np.array([[float(r[f"{CANDIDATE} {k}"]) for k in KEYS] for r in rows]); D["top"][CANDIDATE] = P.argmax(1); D["conf"][CANDIDATE] = P.max(1)
     for t in TAGS:
         if t != CANDIDATE: D["top"][t] = np.array([kt.key_of(r[f"{t} top key"]) for r in rows]); D["conf"][t] = np.array([float(r[f"{t} probability"]) for r in rows])
@@ -371,12 +399,13 @@ def sheet(name):
 
 def pct(k, n): return 100.0 * k / n if n else float("nan")
 
-MEASURES = (("shown", "Key shown, percent of clips"), ("right", "Shown keys right"), ("exact", "Every clip given a key: exact"), ("major", "Major-labelled"), ("minor", "Minor-labelled"),
+MEASURES = (("shown", "Key shown, percent of clips"), ("right", "Shown keys right"), ("exact", "Every clip given a key: exact"), ("major", "Major-labelled"), ("minor", "Minor-labelled"), ("home", "Home note right"),
             ("mode_major", "Mode right when the home note is right: major-labelled"), ("mode_minor", "Minor-labelled"), ("mode_mean", "Mean of the two"))
 def measures(y, top, conf=None):
     ok = top == y; ma = y < 12; home = top % 12 == y % 12; m = {}
     if conf is not None: shown = conf >= 0.5; m["shown"] = pct(shown.sum(), len(y)); m["right"] = pct(ok[shown].sum(), shown.sum())
     m["exact"] = pct(ok.sum(), len(y)); m["major"] = pct(ok[ma].sum(), ma.sum()); m["minor"] = pct(ok[~ma].sum(), (~ma).sum())
+    m["home"] = pct(home.sum(), len(y))
     m["mode_major"] = pct((ok & ma).sum(), (home & ma).sum()); m["mode_minor"] = pct((ok & ~ma).sum(), (home & ~ma).sum()); m["mode_mean"] = (m["mode_major"] + m["mode_minor"]) / 2
     return m
 
@@ -385,7 +414,7 @@ def main_tables():
     out = []; f1 = lambda x: "" if x is None or x != x else f"{x:.1f}"; sg = kt_x5.signed
     Ds = {name: sheet(name) for name, _ in SETS}; R, Dn = ["R0", "R1", "R2"], ["D0", "D1", "D2"]
     cat = lambda f: np.concatenate([f(Ds[name]) for name, _ in SETS])
-    pool = {"y": cat(lambda D: D["y"]), "apple": cat(lambda D: D["apple"]), "top": {t: cat(lambda D: D["top"][t]) for t in TAGS}, "conf": {t: cat(lambda D: D["conf"][t]) for t in TAGS}}
+    pool = {"y": cat(lambda D: D["y"]), "apple": cat(lambda D: D["apple"]), "unsure": cat(lambda D: D["unsure"]), "top": {t: cat(lambda D: D["top"][t]) for t in TAGS}, "conf": {t: cat(lambda D: D["conf"][t]) for t in TAGS}}
     def against(D, t, sel=None):
         sh = (D["apple"] >= 0) & (D["conf"][t] >= 0.5) & (sel(D["y"]) if sel else True); return kt_x5.compare((D["top"][t] == D["y"])[sh], (D["apple"] == D["y"])[sh])
     MA, MI = (lambda y: y < 12), (lambda y: y >= 12)
@@ -427,6 +456,18 @@ def main_tables():
         for nm, i in rows.items(): out.append(f"| {nm} | " + " | ".join((sg(S[k][i]) if i == 4 else f1(S[k][i])) for k, _ in MEASURES) + " |")
         out.append("| Beyond luck (lowest sustained above highest shipped) | " + " | ".join("yes" if S[k][5] else "no" for k, _ in MEASURES) + " |")
         out.append("")
+    # added before scoring: the home note (key trial X19's figures), on the clips Apple has read
+    cols = [(t, Ds[n]) for n, t in SETS] + [("Pooled", pool)]; hr = lambda D, k, sel: pct(((k % 12 == D["y"] % 12) & sel).sum(), sel.sum())
+    for title, pick in (("every clip given a key", lambda D: D["apple"] >= 0), ("the clips the shipped reader is not sure of", lambda D: (D["apple"] >= 0) & D["unsure"])):
+        out += [f"### Added before scoring: the home note right, {title}", "", "Clips with an Apple key only, so that Apple's row is on the same clips.", "",
+                "| Reader | " + " | ".join(f"{t} ({int(pick(D).sum()):,} clips)" for t, D in cols) + " |", "|---|" + "---:|" * len(cols)]
+        H = {t: [hr(D, D["top"][t], pick(D)) for _, D in cols] for t in TAGS}
+        out.append("| Apple | " + " | ".join(f1(hr(D, D["apple"], pick(D))) for _, D in cols) + " |")
+        for t in TAGS: out.append(f"| {names[t]} | " + " | ".join(f1(x) for x in H[t]) + " |")
+        S = [summary([H[t][i] for t in R], [H[t][i] for t in Dn]) for i in range(len(cols))]
+        for nm, i in (("Shipped recipe, mean of three", 0), ("Sustained recipe, mean of three", 2), ("Sustained minus shipped", 4), ("Shipped recipe, spread (highest minus lowest)", 1), ("Sustained recipe, spread", 3)):
+            out.append(f"| {nm} | " + " | ".join((sg(x[i]) if i == 4 else f1(x[i])) for x in S) + " |")
+        out += ["| Beyond luck (lowest sustained above highest shipped) | " + " | ".join("yes" if x[5] else "no" for x in S) + " |", ""]
     # the candidate against the same seeding of the shipped recipe
     out += ["### D0 against R0 (the same seeding), every clip given a key", "", "| Set | Clips | Only D0 right | Only R0 right | Sign test, p |", "|---|---:|---:|---:|---:|"]
     for title, D in [(t, Ds[n]) for n, t in SETS] + [("Pooled", pool)]:
@@ -440,9 +481,9 @@ def main_tables():
     # the trained files
     p = os.path.join(kt.HERE, "x14_runs.tsv")
     if os.path.exists(p):
-        out += ["### The trained files (none committed)", "", "| Run | Command that remakes it | Numbers | Bytes at 16 bits | Stopped at pass | Validation exact | The same, as shipped | Lean | Temperature | SHA-256 of the file as shipped |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---|"]
+        out += ["### The trained files (none committed)", "", "| Run | Command that remakes it | Numbers | Bytes at 16 bits | Stopped at pass | Validation exact | The same, as shipped | Lean | Temperature | Cut off and picked up after pass | SHA-256 of the file as shipped |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|"]
         for r in csv.DictReader(open(p), delimiter="\t"):
-            out.append(f"| {r['run']} | `{r['command']}` | {int(r['numbers']):,} | {int(r['bytes']):,} | {r['stopped_at_pass']} | {r['validation_exact']} | {r['validation_exact_as_shipped']} | {r['lean']} | {r['temperature']} | `{r['sha256']}` |")
+            out.append(f"| {r['run']} | `{r['command']}` | {int(r['numbers']):,} | {int(r['bytes']):,} | {r['stopped_at_pass']} | {r['validation_exact']} | {r['validation_exact_as_shipped']} | {r['lean']} | {r['temperature']} | {r['picked_up_after_passes']} | `{r['sha256']}` |")
         out.append("")
     # the verdict
     c0 = against(pool, CANDIDATE); pl = luck["pooled"]["mode_mean"]; dd = summary([diff[t][0] for t in R], [diff[t][0] for t in Dn])
