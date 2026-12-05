@@ -267,6 +267,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
 | `kt_x8_made.py`, `kt_x8.py` | research X8: the generator of twin pieces, and the trial (training, reading as shipped, the tables) |
+| `kt_x22.py` | key trial X22: a second, finer spectrogram of the bass (27.5 to 214 Hz) with its own branch of the model, three trainings against three of the shipped recipe |
 | `kt_x18.py` | key trial X18: Apple's reader and Deckie's together, seven rules on letter X9's pooled set, from the sheets alone (`x18_both_readers_results.md`) |
 | `kt_x28.py`, `x28_clips_*.tsv` | key trial X28: the shipped model proposes three keys, a second model lined up on each candidate picks; a control taught on random wrong keys (`x28_propose_pick_results.md`) |
 | `kt_x20.py`, `x20_test.tsv`, `x20_train.tsv` | key trial X20: open songs for people to label (the sealed test batch and the training batch: id, source, licence, style), a sample fetched for the labelling page, training songs picked by the readers' doubt, and two labellers compared (`docs/research/x20-labelling-plan.md`, `tools/key-labelling/`) |
@@ -428,4 +429,22 @@ python kt_x17.py selftest                                # a shifted input gives
 python kt_x17.py feats --jobs 4
 python kt_x17.py train shared 400 --threads 1            # the candidate (also shared 1|2 and shipped 400|1|2)
 python kt_x17.py read --jobs 4 && python kt_x17.py tables
+```
+
+## Key trial X22: a dedicated ear for the bass
+
+`kt_x22.py` (Dec 5, 2026; result: flat, B0 1.5 points behind Apple on the keys shown, interval 3.4 behind to 0.2 ahead; the home note
+73.2 to 74.1 percent over three trainings against 74.0 to 74.3 for the shipped recipe; the design, the candidate B0, the measures and what counts fixed at its top and committed
+before any training). Beside the shipped input, the model is given a second spectrogram of the low register alone: a
+65,536-sample window (1.5 s), so that neighbouring semitones are told apart down to 27.5 Hz, 24 bands to the octave
+from 27.5 Hz to 214 Hz, read by its own small branch (time pooled, frequency never) that joins the main path at the
+last layer. 37,170 numbers more (+15.8 percent) and one 65,536-point FFT a frame. Three trainings of it and three of
+the unchanged shipped recipe. Results: `x22_bass_results.md`; per-clip sheets `x22_clips_*.tsv`. Data as for X10 and
+X16; GTZAN in `$DECKIE_KT_DATA/gtzan` from `x9_fetch.sh`.
+
+```bash
+python kt_x10.py fetch --jobs 12 && python kt_fetch.py tests && bash x9_fetch.sh $DECKIE_KT_DATA gtzan
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x22.py feats --jobs 4
+python kt_x22.py train bass 400 --threads 1               # the candidate (also: bass 1|2, shipped 400|1|2); resumes if stopped
+python kt_x22.py read --jobs 4 && python kt_x22.py cost && python kt_x22.py tables
 ```
