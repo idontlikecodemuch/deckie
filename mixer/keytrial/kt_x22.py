@@ -506,7 +506,7 @@ def main_tables():
         cells = " | ".join(f1(vals_R[t]) for t in R) + f" | {f1(np.mean([vals_R[t] for t in R]))} | {f1(max(vals_R[t] for t in R) - min(vals_R[t] for t in R))} | "
         cells += " | ".join(f1(vals_B[t]) for t in Bs) + f" | {f1(np.mean([vals_B[t] for t in Bs]))} | {f1(max(vals_B[t] for t in Bs) - min(vals_B[t] for t in Bs))} | "
         return cells + f"{np.mean([vals_B[t] for t in Bs]) - np.mean([vals_R[t] for t in R]):+.1f}"
-    RUNHEAD = "| Clips | Measure | Apple | S | " + " | ".join(R) + " | R mean | R spread | " + " | ".join(Bs) + " | B mean | B spread | B mean minus R mean |\n|---|---|" + "---:|" * (8 + len(R) + len(Bs))
+    RUNHEAD = "| Clips | Measure | Apple | S | " + " | ".join(R) + " | R mean | R spread | " + " | ".join(Bs) + " | B mean | B spread | B mean minus R mean |\n|---|---|" + "---:|" * (7 + len(R) + len(Bs))
 
     # the check of the set-up
     c = pooled("S"); M = over("mtg"); s = measures(M[0], M[2]["S"], M[3]["S"])
@@ -586,7 +586,6 @@ def main_tables():
             g = min(vB) > max(vR); l = max(vB) < min(vR); v = "a gain" if g else "a loss" if l else "flat"
             out.append(f"| {what}: lowest B above highest R (gain), highest B below lowest R (loss) | B {rng_(vB)}; R {rng_(vR)} | {v} |")
             if ruled: verdicts.append(v)
-        overall = "a gain" if "a gain" in verdicts and "a loss" not in verdicts else "a loss" if "a loss" in verdicts and "a gain" not in verdicts else "mixed" if "a gain" in verdicts else "flat"
         out += ["", f"**Ahead of Apple: {'yes' if ahead else 'no'}. The bass branch against the shipped design: on the home note {verdicts[0]}, on the main measure {verdicts[1]}.**"]
     body = "\n".join([BEGIN, ""] + out + ["", END])
     text = open(RESULTS).read() if os.path.exists(RESULTS) else "# Key trial X22: a dedicated ear for the bass\n\n" + BEGIN + "\n" + END + "\n"
