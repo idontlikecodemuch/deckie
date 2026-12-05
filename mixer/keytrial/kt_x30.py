@@ -594,21 +594,26 @@ def mubench_app(udid):
 def free_gb(path): return shutil.disk_usage(path).free / 1e9
 
 
-def mubench(udid, items, outdir, tries=3):
+def mubench(udid, items, outdir, tries=3, seconds=None):
     """mubench over items, one at a time, in the simulator; its console goes to OWN/mu.log. A launch that never
-    starts the bench (the simulator not ready yet) is tried again, then the run stops."""
+    starts the bench (the simulator not ready yet) is tried again, then the run stops. With `seconds`, a run that
+    takes longer is ended (on Dec 5, 2026 the simulator's first open of a file on the external drive never returned)."""
     import time
     man = os.path.join(own(), "mu_manifest.json"); json.dump([{"id": i, "path": p} for i, p in items], open(man, "w"))
     for t in range(tries):
-        r = subprocess.run(["xcrun", "simctl", "launch", "--console", udid, "io.deckie.mubench", "-manifest", man,
-                            "-outdir", outdir], capture_output=True, text=True)
+        try:
+            r = subprocess.run(["xcrun", "simctl", "launch", "--console", udid, "io.deckie.mubench", "-manifest", man,
+                                "-outdir", outdir], capture_output=True, text=True, timeout=seconds)
+        except subprocess.TimeoutExpired:
+            subprocess.run(["xcrun", "simctl", "terminate", udid, "io.deckie.mubench"], capture_output=True)
+            print(f"apple: mubench ended after {seconds} s without finishing"); return
         with open(os.path.join(own(), "mu.log"), "a") as fh: fh.write(r.stdout + r.stderr)
         if "MUBench on" in r.stdout: return
         subprocess.run(["xcrun", "simctl", "terminate", udid, "io.deckie.mubench"], capture_output=True); time.sleep(20)
     sys.exit("apple: mubench did not start in the simulator (see OWN/mu.log)")
 
 
-def main_apple(batch=40):
+def main_apple(batch=10):
     cfg = config(); udid, state = sim_udid(cfg.get("simulator", "deckie-mubench"))
     if state != "Booted": subprocess.run(["xcrun", "simctl", "boot", udid])     # bootstatus below says whether it came up
     try:
@@ -623,8 +628,10 @@ def read_with_apple(cfg, udid, batch):
     outdir = os.path.join(own(), "mu"); os.makedirs(outdir, exist_ok=True)
     todo = [(s, p) for s, p in located().items() if not os.path.exists(os.path.join(outdir, s + ".mu.json"))]
     if todo:
-        mubench(udid, todo[:1], outdir)                       # can the simulator open the drive in place?
-        in_place = os.path.exists(os.path.join(outdir, todo[0][0] + ".mu.json")) and os.environ.get("KT_X30_COPY") != "1"
+        in_place = False
+        if cfg.get("apple_in_place", True) and os.environ.get("KT_X30_COPY") != "1":
+            mubench(udid, todo[:1], outdir, seconds=300)     # can the simulator open the drive in place?
+            in_place = os.path.exists(os.path.join(outdir, todo[0][0] + ".mu.json"))
         print(f"apple: the simulator {'reads' if in_place else 'cannot read'} the files in place")
         if in_place: mubench(udid, todo[1:], outdir)
         else:

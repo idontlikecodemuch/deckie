@@ -18,8 +18,15 @@ Words used: the **home note** is the note a song rests on; the **mode** is major
 
 - **Part 1 is done:** the lists are gathered, matched to the library through its crate files, and the rest is one
   command, `python kt_x30.py all` (below).
-- **Part 2 has not run.** The drive that holds the audio was not connected on Dec 5, 2026, so no song has been read
-  by any reader and no score exists. The comparison below is fixed now, before any score is seen.
+- **Part 2 ran in part, and no score exists yet.** With the drive connected on Dec 5, 2026, all 256 scored songs
+  (the 261 strict matches less the 5 the lists disagree on) were found on it with the crate's SHA-256. The shipped
+  reader read all 256 and the sorting into club, other and unclear was done for all 256, in about four minutes
+  together. Apple's step stopped. The simulator's first open of a file on the external drive never returned (its
+  process sat in the system's file-open call for nine minutes), so the songs must be copied to the Mac's own disk for
+  Apple. Before any copy was made, free disk on the Mac had fallen to 26 GB for reasons outside this run (with the
+  simulator shut down it stayed at 26), under the 30 GB floor, so the run was stopped and nothing was copied. No
+  table has been made, so no reader's score on these songs has been looked at. The comparison below is fixed, as
+  before.
 
 ## The lists
 
@@ -140,8 +147,9 @@ works at the lowest priority, and does, in order (each step skips what it has al
 3. **style**: YAMNet's mean class scores over each whole song at 16 kHz (key trial X25's code and its published
    weights), for X25's rule.
 4. **apple**: boots the simulator `deckie-mubench` (and no other), builds and installs `tools/mubench`, and reads one
-   song in place; if the simulator cannot open the drive, the songs are copied to the private folder in batches of 40,
-   never below 30 GB free, and each batch is deleted once read. Apple's key is its longest key range. The simulator is
+   song in place, waiting at most five minutes; if the simulator cannot open the drive, the songs are copied to the
+   private folder in batches of 10, never below 30 GB free, and each batch is deleted once read. Setting
+   `"apple_in_place": false` in `config.json` goes straight to copies, as the drive needs. Apple's key is its longest key range. The simulator is
    shut down at the end.
 5. **tables**: the comparison below, written between the marks at the end of this page, totals only.
 
@@ -174,7 +182,7 @@ non-commercial. The owner has been told of those terms and has not ruled on them
 
 <!-- tables: written by kt_x30.py tables; begin -->
 
-Not run: the drive was not connected.
+Not made yet: Apple has not read the songs.
 
 <!-- tables: end -->
 
@@ -187,13 +195,14 @@ Not run: the drive was not connected.
   three songs in four, the comparison with Apple would rest on about 170 shown keys. The interval on a difference
   would then run roughly seven points either way, so this set can show a large gap but cannot by itself settle the
   one-to-three-point differences of the earlier trials. It is best read beside them, not instead of them.
-- **Nothing is scored yet.** No reader has read these songs. The crate's stored keys come from an earlier Deckie
-  reader and are not used.
+- **Nothing is scored yet.** The shipped reader has read the songs, but no table is made until Apple has too. The
+  crate's stored keys come from an earlier Deckie reader and are not used.
+- **What the songs are like.** Of the 229 full-key songs, 12.2 percent are sorted club, 59.0 other and 28.8 unclear,
+  so candidate B's lean changes few of them; without the songs labelled only by Hooktheory (65 full-key songs), 16.9,
+  50.8 and 32.3. Of the 27 home-note songs, 3.7 percent are sorted club.
 
 ## What I could not verify
 
-- **The drive was not connected,** so nothing about the audio is checked: that every matched file is on it, that the
-  simulator can read it in place, how long the run takes.
 - **Hooktheory's terms say non-commercial.** Using its labels to test a product before release may or may not fit;
   that is the owner's decision, not a legal finding. `config.json` can name lists to leave out ("exclude_lists");
   without Hooktheory, 73 songs remain.
@@ -208,6 +217,6 @@ Not run: the drive was not connected.
 - **Whether any earlier key work read these songs.** No key trial from X2 to X29 scored a reader on the owner's
   library as far as their pages say, but earlier key-reader work in October 2026 did look at the library with older
   readers.
-- **Apple's step** ran on made-up tones only; whether the simulator opens files on the external drive in place is
-  not known (the script tries one song and falls back to copies if it cannot).
+- **Why the simulator cannot open the external drive.** It stalls in the system's file-open call; no permission
+  request showed in the privacy log, and none was approved. Copies to the Mac's own disk worked on made-up tones.
 - **The sorting** uses the published YAMNet in Python, as X25 did, not the engine's own copy of it.
