@@ -336,3 +336,24 @@ python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_
 python kt_x16.py train number 400 --threads 1            # the candidate (also: number 1|2, shipped 400|1|2)
 python kt_x16.py read --jobs 4 && python kt_x16.py tables
 ```
+
+## Key trial X24: the home note from music nobody labelled (Dec 5 and 6, 2026)
+
+`kt_x24.py` (the plan, the one candidate U0 and the measures fixed at its top before any pretraining or training).
+The model's layers are first taught on open unlabelled music (the Free Music Archive's open clips and key trial X20's
+training batch of open songs) by S-KEY's scale and home terms, rebuilt from the papers in a teacher-student form
+started from a plain seven-note template; then the shipped recipe (`kt_x4.py cnn mix`) runs unchanged. Three
+trainings of it and three of the shipped recipe. Results: `x24_unlabelled_results.md`; per-clip sheets
+`x24_clips_*.tsv`. Data as for X4 and X9 (GTZAN linked in as `$DECKIE_KT_DATA/gtzan`); X20's songs fetched by
+`kt_x20.py` into `$DECKIE_KT_DATA/x20` (one stream per host is enough: split `x20_train.tsv` by source).
+
+```bash
+python kt_fetch.py tests && python kt_fetch.py lists && python kt_fetch.py fsl && python kt_fetch.py fmak && python kt_fetch.py wtc && python kt_fetch.py fma
+python kt_x20.py survey $DECKIE_KT_DATA/x20 && python kt_x20.py fetch $DECKIE_KT_DATA/x20 x20_train.tsv --n 0 --with-checks 0
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x24.py feats --jobs 4 && python kt_x24.py pool --jobs 4
+python kt_x24.py pretrain 0 --threads 1                  # and 1, 2 (about six hours each; resumes where it stopped)
+python kt_x24.py check 0                                 # and 1, 2: did the pretraining learn anything (no test clip)
+python kt_x24.py train shipped 400 --threads 1           # and 1, 2: the shipped recipe (R0, R1, R2)
+python kt_x24.py train pre 400 --threads 1               # and 1, 2: the same from pretraining 0, 1, 2 (U0, U1, U2)
+python kt_x24.py read --jobs 4 && python kt_x24.py tables
+```
