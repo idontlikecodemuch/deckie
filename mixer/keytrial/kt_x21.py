@@ -356,6 +356,19 @@ def main_train(recipe, seed, threads):
 
 # ------------------------------------------------------------------------------------------------ reading as shipped
 def _read_model(job):
+    """kept in the cache, keyed by the trained file's SHA-256, so a model already read is not read again."""
+    tag, recipe, seed = job
+    src = os.path.join(CACHE, f"x21_{recipe}_{seed}.pt") if tag != "S" else ""
+    key = hashlib.sha256(open(src, "rb").read()).hexdigest() if src else "published"
+    keep = os.path.join(CACHE, f"x21_read_{tag}.npz")
+    if os.path.exists(keep):
+        z = np.load(keep, allow_pickle=False)
+        if str(z["key"]) == key: return tag, {name: z[name] for name, _ in SETS}, json.loads(str(z["info"]))
+    tag, out, info = _read_model_now(job)
+    np.savez(keep + ".tmp.npz", key=key, info=json.dumps(info), **out); os.replace(keep + ".tmp.npz", keep)
+    return tag, out, info
+
+def _read_model_now(job):
     tag, recipe, seed = job
     import torch, kt_cnn as C, kt_ship as KS, kt_x4 as X4, kt_x10 as X10, kt_x16 as X16
     torch.set_num_threads(1)
