@@ -195,6 +195,40 @@ python kt_x9.py tables                                            # Deckie's fig
 python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: what tools/mubench reads; then apple, compare
 ```
 
+## Research X8: music made by rule, to teach the mode
+
+Short club-style pieces in chosen keys, made by `kt_x8_made.py` from our own synthesis only, in twin pairs that
+differ only in the notes that carry the mode; added to the shipped recipe's training and compared with three
+retrains without them. Rules fixed at the top of `kt_x8.py` before any test score was looked at; results in
+`x8_made_music_results.md`. No audio, made piece or trained number is committed. Result (Dec 5, 2026): the mode did not
+improve on real recordings (MTG +0.9 points, less than the 3.7-point spread between trainings), and the trial reader is
+level with Apple, not ahead: over MTG, GiantSteps Key and GTZAN pooled it is -0.3 points (interval -2.1 to +1.5).
+
+```bash
+venv/bin/python kt_x8_made.py make --pairs 1200 --held 200 --jobs 4   # the twin pool, spectrograms only
+venv/bin/python kt_x8.py feats --jobs 4                               # the test sets' spectrograms
+venv/bin/python kt_x8.py train base 0 --threads 4                     # and base 1-3, made20 1, made40 1
+venv/bin/python kt_x8.py choose                                       # the share, on the validation artists -> x8_share.json
+venv/bin/python kt_x8.py score base 0                                 # each run, read as shipped
+venv/bin/python kt_x8.py check && venv/bin/python kt_x8.py report     # -> x8_made_music_results.md, x8_clips_*.tsv
+```
+
+## Key trial X12: overtones in view (Dec 5, 2026)
+
+The model's first layer is shown each pitch beside the pitches where its overtones lie (nine copies of the same
+spectrogram, moved along the pitch axis). The idea, the one candidate, the measures and the verdict are fixed at the
+top of `kt_x12.py`; the results are in `x12_overtones_results.md`. Evaluation only. It needs the data and features
+of X2 to X4 above, GTZAN as X9 fetches it, and the published file `deckie-key-2b4fe8fa.f16` in `$DECKIE_KT_CACHE`.
+
+```bash
+venv/bin/python kt_x12.py selftest                       # the stack on a made tone
+venv/bin/python kt_x7.py gtzan <folder> --jobs 4         # GTZAN's spectrograms (the folder x9_fetch.sh wrote)
+venv/bin/python kt_x12.py train B 1 --threads 1          # and seeds 2, 3, 4: the shipped recipe (about 2 hours each, four at a time)
+venv/bin/python kt_x12.py train H 1 --threads 1          # and seeds 2, 3, 4: the same with overtones in view
+venv/bin/python kt_x12.py read --jobs 4                  # the shipped file and the eight trainings, read as shipped
+venv/bin/python kt_x12.py tables                         # -> x12_overtones_results.md, x12_clips.tsv
+```
+
 ## Files
 
 | File | What |
@@ -211,9 +245,13 @@ python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: 
 | `kt_x4.py` | research X4: pseudo-labels, no-label pretraining, the lean, the reader as shipped, its export, record, fixture and parity |
 | `kt_fetch.py` | every data set of X2 to X4 fetched again, each file's checksum checked |
 | `kt_x7.py` | research X7: five trainings averaged and read at twelve pitch shifts, against Apple |
+| `kt_x12.py` | key trial X12: the first layer shown each pitch beside its overtones (harmonic stacking), four trainings against four of the shipped recipe |
 | `kt_x5.py` | research X5: the learned reader against Apple on the same MTG clips |
 | `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
+| `kt_x8_made.py`, `kt_x8.py` | research X8: the generator of twin pieces, and the trial (training, reading as shipped, the tables) |
+| `kt_x18.py` | key trial X18: Apple's reader and Deckie's together, seven rules on letter X9's pooled set, from the sheets alone (`x18_both_readers_results.md`) |
+| `kt_x20.py`, `x20_test.tsv`, `x20_train.tsv` | key trial X20: open songs for people to label (the sealed test batch and the training batch: id, source, licence, style), a sample fetched for the labelling page, training songs picked by the readers' doubt, and two labellers compared (`docs/research/x20-labelling-plan.md`, `tools/key-labelling/`) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -268,4 +306,15 @@ python kt_x13.py train BM 0 && python kt_x13.py train Bm 0    # and 1, 2: design
 python kt_x13.py train J1 0 && python kt_x13.py train J2 0 && python kt_x13.py choose   # design A's two judges; the choice
 python kt_x13.py train J2 1                              # and 2: the chosen judge (J1 or J2, as x13_choice.json says)
 python kt_x13.py read --jobs 4 && python kt_x13.py cost && python kt_x13.py tables && python kt_x13.py sources
+
+## Key trial X20: songs for people to label (Dec 5, 2026)
+
+`kt_x20.py` (standard library only). The plan, the sources and the method are in `docs/research/x20-labelling-plan.md`;
+the page is `tools/key-labelling/`. Nothing fetched is committed; use a folder outside the repository.
+
+```bash
+python3 kt_x20.py survey <data>                         # catalogues and counts by style and licence
+python3 kt_x20.py lists <data>                          # -> x20_test.tsv, x20_train.tsv; <data>/x20_pool.tsv, x20_check.tsv
+python3 kt_x20.py fetch <data> x20_train.tsv --n 100 --with-checks 5 --seed 1   # songs and the page's list
+python3 kt_x20.py compare labels-A.csv labels-B.csv --checks <data>/x20_check.tsv --out agreed.csv
 ```
