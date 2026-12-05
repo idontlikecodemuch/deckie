@@ -22,7 +22,7 @@ Step 1, the check before anything else. `kt_x4.py cnn mix`, unchanged, retrained
   song given a key, exact (60.9); shown keys right (69.9); a key shown, percent of songs (73.1). If any is further
   off, nothing else is read: the set-up is not the shipped one.
 
-  CHANGED Dec 4, 2026, with the owner's approval, after step 1's numbers were seen and before any figure against
+  CHANGED Dec 4, 2026, by the session that wrote the brief, after step 1's numbers were seen and before any figure against
   Apple was computed. The rule above failed: R0 was within 0.2 on every song given a key, but +1.47 on shown keys
   right and -1.05 on the share shown. The rule was too strict for its purpose, which is to confirm that the set-up is
   the one that made the shipped reader. The published file read here gives the shipped figures exactly, and the
