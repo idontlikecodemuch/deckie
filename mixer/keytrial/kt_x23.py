@@ -373,7 +373,8 @@ def main_tables():
         for t in ["Apple", "S"] + tags:
             k, a, y = gather(CAND if t == "Apple" else t, unsure=unsure); k = a if t == "Apple" else k; kd = X19.kind(k, y)
             out.append(f"| {names.get(t, t)} | {'S not sure' if unsure else 'all'}, {len(y):,} | " + " | ".join(f1(pct((kd == i).sum(), len(y))) for i in range(5)) + " |")
-    out += ["", f"{CAND}'s home note right, paired, against Apple's and against S's on the same clips:", "", X5.HEAD.format(what="Comparison").replace("Deckie", "First").replace("Apple", "second"), ]
+    out += ["", f"{CAND}'s home note right, paired, against Apple's and against S's on the same clips:", "", "| Comparison | Clips | The first right, percent | The second right, percent | First minus second, points | 95 percent interval | Only the first right | Only the second right | Sign test, p |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for lab, kw in (("all", {}), ("S not sure", {"unsure": True}), ("GiantSteps Key", {"only": "gs"}), ("GiantSteps Key, S not sure", {"only": "gs", "unsure": True})):
         k, a, y = gather(CAND, **kw); ks, _, _ = gather("S", **kw)
         out.append(X5.row(f"{CAND} against Apple, {lab}", X5.compare(home_ok(k, y), home_ok(a, y))))
