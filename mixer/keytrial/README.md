@@ -251,6 +251,7 @@ venv/bin/python kt_x12.py tables                         # -> x12_overtones_resu
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
 | `kt_x8_made.py`, `kt_x8.py` | research X8: the generator of twin pieces, and the trial (training, reading as shipped, the tables) |
 | `kt_x18.py` | key trial X18: Apple's reader and Deckie's together, seven rules on letter X9's pooled set, from the sheets alone (`x18_both_readers_results.md`) |
+| `kt_x28.py`, `x28_clips_*.tsv` | key trial X28: the shipped model proposes three keys, a second model lined up on each candidate picks; a control taught on random wrong keys (`x28_propose_pick_results.md`) |
 | `kt_x20.py`, `x20_test.tsv`, `x20_train.tsv` | key trial X20: open songs for people to label (the sealed test batch and the training batch: id, source, licence, style), a sample fetched for the labelling page, training songs picked by the readers' doubt, and two labellers compared (`docs/research/x20-labelling-plan.md`, `tools/key-labelling/`) |
 | `kt_x25.py`, `x25_clips.tsv`, `x25_style_lean_results.md` | key trial X25: a lean toward minor that follows the style of the music, from YAMNet's style classes, with shares counted from FMAK; the kind and lean given to each clip |
 | `kt_x29.py`, `x29_candidates.md` | key trial X29: two candidates written down before any fresh song exists (the teacher recipe and the shipped file, each with a lean toward minor for club songs only), the measures they will be scored by, and the look back that led to them, remade from the sheets in this folder |
@@ -350,4 +351,24 @@ them) in a Python with TensorFlow.
 python kt_x25.py shares <fma_metadata.zip> <fma_keys_metadata.csv>     # the share of minor for each kind, from FMAK
 YAMNET_DIR=<folder> python kt_x25.py style mtg|gs|gtzan <audio folder>  # YAMNet's mean class scores per clip
 python kt_x25.py score <GiantSteps Key repo>/annotations/genre           # -> x25_clips.tsv, x25_style_lean_results.md
+```
+
+## Key trial X28: propose, then pick
+
+`kt_x28.py` (Dec 5, 2026; the design, the candidate, the control and the measures fixed at its top and committed
+before any training ran). The shipped model proposes its three likeliest keys; a second model (the picker, 106,492
+numbers), shown the recording moved so one candidate's home note sits at a fixed place and judging the whole
+recording at once, scores each candidate; its score and the shipped probability are multiplied. The picker is taught
+on the human-labelled training recordings against the wrong keys the shipped model itself ranks highest for each; a
+control is taught against random wrong keys. Results: `x28_propose_pick_results.md`; per-clip sheets
+`x28_clips_*.tsv`. Data as for X4 and X9 (no Free Music Archive clips are needed); GTZAN is linked in as
+`$DECKIE_KT_DATA/gtzan` from `x9_fetch.sh`'s folder; the published file in `$DECKIE_KT_CACHE`.
+
+```bash
+python kt_fetch.py tests && python kt_fetch.py lists && python kt_fetch.py fsl && python kt_fetch.py fmak && python kt_fetch.py wtc
+bash x9_fetch.sh <folder> gtzan && ln -s <folder>/gtzan $DECKIE_KT_DATA/gtzan
+bash ../../core/Tools/fetch-key-model.sh --into $DECKIE_KT_CACHE
+python kt_x28.py feats --jobs 4 && python kt_x28.py propose --jobs 4
+python kt_x28.py train K 0 --threads 1                  # and K 1, K 2, U 0, U 1, U 2 (about 2 hours each; resumable)
+python kt_x28.py read --jobs 4 && python kt_x28.py cost && python kt_x28.py tables
 ```
