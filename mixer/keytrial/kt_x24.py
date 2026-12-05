@@ -375,9 +375,13 @@ def T_scale(k):
     k = np.asarray(k); return np.where(k < 12, k, (k - 12 + 3) % 12)
 
 # ------------------------------------------------------------------------------------------------ the fine-tuning
+def run_name(recipe, seed):
+    """the fine-tuned files: x24_shipped_<seed> (R runs) and x24_tuned_<seed> (U runs; not x24_pre_<n>, the pretraining's)."""
+    return f"x24_shipped_{seed}" if recipe == "shipped" else f"x24_tuned_{seed}"
+
 def main_train(recipe, seed, threads):
     import torch, kt_cnn as C, kt_ship as KS, kt_x4 as X4
-    torch.set_num_threads(threads); ts, ns = SEEDS[seed]; tag = f"x24_{recipe}_{seed}"
+    torch.set_num_threads(threads); ts, ns = SEEDS[seed]; tag = run_name(recipe, seed)
     real = KS.with_L(KS.load_real()); va = [r for r in real if r["group"] % 5 == 0]; tr_real = [r for r in real if r["group"] % 5 != 0]
     yv = np.array([int(r["target"].argmax()) for r in va]); H = len(tr_real)
     rng = np.random.default_rng(0)
@@ -442,9 +446,9 @@ def _read_model(job):
     share = json.load(open(os.path.join(kt.HERE, "x4_lean.json")))["lean_minor_share"]
     if tag == "S": flat, lean, T = X10.published(); info = {"lean": lean, "temperature": T}
     else:
-        info = json.load(open(cpath(f"x24_{recipe}_{seed}.json"))); tm = info["train_minor"]
+        info = json.load(open(cpath(run_name(recipe, seed) + ".json"))); tm = info["train_minor"]
         lean = float(np.log(share / (1 - share)) - np.log(tm / (1 - tm)))
-        model = C.Net(); model.load_state_dict(torch.load(cpath(f"x24_{recipe}_{seed}.pt"))); model.eval(); flat = X4.folded(model)
+        model = C.Net(); model.load_state_dict(torch.load(cpath(run_name(recipe, seed) + ".pt"))); model.eval(); flat = X4.folded(model)
         va = [r for r in KS.with_L(KS.load_real()) if r["group"] % 5 == 0]; yv = np.array([int(r["target"].argmax()) for r in va])
         lp = np.array([X10.logp(X4.shipped_scores(C.crop(r["L"].astype(np.float32)), flat)) for r in va]); lp[:, 12:] += lean
         T = X4.temperature(lp, yv, X4.lean_weights(yv, share)); raw = flat.astype("<f2").tobytes()
@@ -457,7 +461,7 @@ def _read_model(job):
 
 def main_read(n):
     from multiprocessing import Pool
-    jobs = [("S", "shipped", None)] + [(t, r, s) for t, r, s in RUNS if os.path.exists(cpath(f"x24_{r}_{s}.pt"))]; got = {}
+    jobs = [("S", "shipped", None)] + [(t, r, s) for t, r, s in RUNS if os.path.exists(cpath(run_name(r, s) + ".pt"))]; got = {}
     with Pool(min(n, len(jobs))) as pool:
         for tag, out, info in pool.imap_unordered(_read_model, jobs): got[tag] = (out, info); print(tag, "read", flush=True)
     json.dump({t: got[t][1] for t in got}, open(cpath("x24_models.json"), "w"), indent=1)
