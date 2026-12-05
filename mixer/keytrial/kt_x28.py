@@ -219,12 +219,13 @@ def _propose_one(item):
 def main_propose(n):
     from multiprocessing import Pool
     tr, va = lists(); T = test_clips(); items = [("tr:" + r["id"], r["L"]) for r in tr] + [("va:" + r["id"], r["L"]) for r in va]
-    items += [(f"{s}:{i}", test_L(i)) for s in SETS for i in T[s]["ids"]]
-    with Pool(n) as pool: res = dict(pool.imap_unordered(_propose_one, items, chunksize=8))
-    miss = [k for k, v in res.items() if v is None]
-    np.savez_compressed(os.path.join(CACHE, "x28_propose.npz"), ids=np.array([k for k in res if res[k] is not None]), P=np.array([v for v in res.values() if v is not None]))
-    print(f"read {len(res)}, no answer (too short) {len(miss)} {miss[:5]}")
-    check()
+    items += [(f"{s}:{i}", test_L(i)) for s in SETS for i in T[s]["ids"] if os.path.exists(os.path.join(CACHE, "feat", i + ".npz"))]
+    p = os.path.join(CACHE, "x28_propose.npz"); have = proposals() if os.path.exists(p) else {}   # resumable: test sets may arrive later
+    with Pool(n) as pool: res = dict(pool.imap_unordered(_propose_one, [x for x in items if x[0] not in have], chunksize=8))
+    miss = [k for k, v in res.items() if v is None]; res = {**have, **{k: v for k, v in res.items() if v is not None}}
+    np.savez_compressed(p, ids=np.array(list(res)), P=np.array(list(res.values())))
+    print(f"read {len(res)}, no answer (too short) {len(miss)} {miss[:5]}; test clips {sum(':' in k and k[:3] not in ('tr:', 'va:') for k in res)} of {sum(len(T[s]['ids']) for s in SETS)}")
+    if all(f"{s}:{i}" in res for s in SETS for i in T[s]["ids"]): check()
 
 def proposals():
     z = np.load(os.path.join(CACHE, "x28_propose.npz")); return dict(zip([str(i) for i in z["ids"]], z["P"]))
