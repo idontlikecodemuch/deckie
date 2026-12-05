@@ -168,8 +168,8 @@ def main_moments(jobs):
         for name, ids, paths, extra in todo: save(name, ids, pool.map(_mom, paths, chunksize=4), extra)
 
 def load(name):
-    z = np.load(cache(f"x27_moments_{name}.npz")); off = z["off"]
-    return {"ids": [str(i) for i in z["ids"]], "clips": [(z["Z"][a:b], z["w"][a:b], z["ps"][a:b]) for a, b in zip(off[:-1], off[1:])], "y": z["y"] if "y" in z.files else None}
+    z = np.load(cache(f"x27_moments_{name}.npz")); off = z["off"]; Z, w, ps = z["Z"], z["w"], z["ps"]          # each read from the file once
+    return {"ids": [str(i) for i in z["ids"]], "clips": [(Z[a:b], w[a:b], ps[a:b]) for a, b in zip(off[:-1], off[1:])], "y": z["y"] if "y" in z.files else None}
 
 # ------------------------------------------------------------------------------------------------ the rules
 def soft(z):
