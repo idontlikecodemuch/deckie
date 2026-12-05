@@ -253,6 +253,8 @@ def main_feats(n):
     todo = {}
     for s in ("mtg", "gsplus", "gs"):
         for c in kt.load(s): todo.setdefault(c["id"], c["path"])
+    if os.path.isdir(os.path.join(DATA, "gtzan")):
+        import kt_x9; todo.update(kt_x9.gtzan_recordings(DATA))
     bad = []
     with Pool(n) as pool:
         for cid, err in pool.imap_unordered(_test_one, sorted(todo.items()), chunksize=4):
@@ -396,13 +398,29 @@ def main_train(recipe, seed, threads):
 RUNS = [("R0", "shipped", "400"), ("R1", "shipped", "1"), ("R2", "shipped", "2"), ("C0", "student", "400"), ("C1", "student", "1"), ("C2", "student", "2")]
 SETS = (("mtg", "MTG, 1,270"), ("gsplus", "GiantSteps+, 468"), ("gs", "GiantSteps Key, 604"))
 
+# ADDED ON DEC 4, 2026, AFTER THE CANDIDATE WAS SCORED (not part of the plan above, and nothing is chosen from it):
+# Apple's keys on the GiantSteps Key clips and on GTZAN reached main (key trial X9 and X6, part two), and the pooled
+# comparison was asked for as the main measure against Apple. GTZAN (the 837 clips with a key label, fetched by
+# x9_fetch.sh, linked under $DECKIE_KT_DATA/gtzan) is read as a fourth set, every run the same way; the pooled measure
+# is kt_x9.py compare's: every clip of MTG, GiantSteps Key and GTZAN with a plain label and an Apple key where the
+# reader shows a key at 0.5, Deckie's share right minus Apple's, kt_x5's paired interval and sign test, and the same
+# split by the label's mode. GiantSteps+ is the same recordings as GiantSteps Key and is not pooled.
+ADDED = (("gtzan", "GTZAN, 837"),)
+
 def outside(name):
     """(ids, labels as written, keys 0..23, Apple's keys or None) of one outside set, in its sheet's order."""
     if name == "mtg":
         import kt_x5; c = kt_x5.the_clips(); return [x[0] for x in c], [x[1] for x in c], np.array([kt.key_of(x[1]) for x in c]), np.array([kt.key_of(x[2]) for x in c])
+    if name == "gtzan":
+        rows = list(csv.DictReader(open(os.path.join(kt.HERE, "x9_gtzan.tsv")), delimiter="\t")); ap = apple_of("gtzan")
+        return [r["id"] for r in rows], [r["label"] for r in rows], np.array([kt.key_of(r["label"]) for r in rows]), np.array([kt.key_of(ap.get(r["id"], "")) if kt.key_of(ap.get(r["id"], "")) is not None else -1 for r in rows])
     f = {"gsplus": "x_clips_gsplus_key_modal.tsv", "gs": "x_clips_gs_key.tsv"}[name]
     rows = list(csv.DictReader(open(os.path.join(kt.HERE, f)), delimiter="\t"))
     return [r["id"] for r in rows], [r["key"] for r in rows], np.array([kt.key_of(r["key"], modal=(name == "gsplus")) for r in rows]), None
+
+def apple_of(source):
+    """id -> Apple's key as written, from key trial X9's sheets (x9_gtzan_apple.tsv, x9_giantsteps_apple.tsv)."""
+    return {r["id"]: r["apple"] for r in csv.DictReader(open(os.path.join(kt.HERE, f"x9_{source}_apple.tsv")), delimiter="\t")}
 
 def read_set(flat, lean, T, Ls):
     import kt_cnn as C, kt_x4 as X4
@@ -425,7 +443,7 @@ def _read_model(job):
         T = X4.temperature(lp, yv, X4.lean_weights(yv, share)); raw = flat.astype("<f2").tobytes()
         info.update(lean=lean, temperature=T, sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw), numbers=int(len(flat)), validation_exact_as_shipped=float((lp.argmax(1) == yv).mean()))
     out = {}
-    for name, _ in SETS:
+    for name, _ in SETS + ADDED:
         ids = outside(name)[0]; out[name] = read_set(flat, lean, T, [np.load(os.path.join(CACHE, "feat", i + ".npz"))["L"] for i in ids])
     return tag, out, info
 
@@ -436,7 +454,7 @@ def main_read(n):
     with Pool(min(n, len(jobs))) as pool:
         for tag, out, info in pool.imap_unordered(_read_model, jobs): got[tag] = (out, info); print(tag, "read", flush=True)
     json.dump({t: got[t][1] for t in got}, open(os.path.join(CACHE, "x10_models.json"), "w"), indent=1)
-    for name, _ in SETS:
+    for name, _ in SETS + ADDED:
         ids, labels, y, apple = outside(name); P, Q = got["S"][0][name], got["C0"][0][name]
         head = ["id", "label"] + (["apple"] if apple is not None else []) + [f"S {kt.key_name(k)}" for k in range(24)] + [f"C0 {kt.key_name(k)}" for k in range(24)]
         others = [t for t, _, _ in RUNS if t != "C0" and t in got]
@@ -444,7 +462,7 @@ def main_read(n):
         with open(os.path.join(kt.HERE, f"x10_clips_{name}.tsv"), "w", newline="") as fh:
             w = csv.writer(fh, delimiter="\t", lineterminator="\n"); w.writerow(head)
             for i, cid in enumerate(ids):
-                row = [cid, labels[i]] + ([kt.key_name(int(apple[i]))] if apple is not None else []) + [f"{x:.6f}" for x in P[i]] + [f"{x:.6f}" for x in Q[i]]
+                row = [cid, labels[i]] + (([kt.key_name(int(apple[i]))] if apple[i] >= 0 else [""]) if apple is not None else []) + [f"{x:.6f}" for x in P[i]] + [f"{x:.6f}" for x in Q[i]]
                 for t in others: R = got[t][0][name][i]; row += [kt.key_name(int(R.argmax())), f"{R.max():.6f}"]
                 w.writerow(row)
         print(f"wrote x10_clips_{name}.tsv ({len(ids)} clips)")
@@ -459,7 +477,7 @@ def sheet(name):
     rows = list(csv.DictReader(open(os.path.join(kt.HERE, f"x10_clips_{name}.tsv")), delimiter="\t"))
     ids, labels, y, apple = outside(name)
     if [r["id"] for r in rows] != ids or [r["label"] for r in rows] != labels: sys.exit(f"x10_clips_{name}.tsv: the clips or labels are not the fixed ones")
-    D = {"y": y, "apple": apple, "P": {}, "top": {}, "conf": {}}
+    D = {"y": y, "apple": apple, "P": {}, "top": {}, "conf": {}, "ids": ids}
     for t in ("S", "C0"):
         P = np.array([[float(r[f"{t} {kt.key_name(k)}"]) for k in range(24)] for r in rows]); D["P"][t] = P; D["top"][t] = P.argmax(1); D["conf"][t] = P.max(1)
     for t, _, _ in RUNS:
@@ -547,6 +565,39 @@ def main_tables():
             if t == "S": out.append(f"| S (published) | | | | {v['lean']:.4f} | {v['temperature']:.4f} | 471,196 | `{MODEL_SHA256}` |"); continue
             out.append(f"| {t} | {v['stopped_at_pass']} | {100 * v['validation_exact']:.1f} | {100 * v['validation_exact_as_shipped']:.1f} | {v['lean']:.4f} | {v['temperature']:.4f} | {v['bytes']:,} | `{v['sha256']}` |")
         out.append("")
+    # ADDED AFTER SCORING: GTZAN and the pooled comparison with Apple (see ADDED above)
+    if os.path.exists(os.path.join(kt.HERE, "x10_clips_gtzan.tsv")):
+        Z = sheet("gtzan"); y = Z["y"]; S = measures(y, Z["top"]["S"], Z["conf"]["S"], Z["P"]["S"]); cov = S["shown"] / 100
+        out += ["### Added after the candidate was scored: GTZAN (837 clips, other styles of music)", "",
+                "This set and the pooled measure below were added on Dec 4, 2026, after the candidate had been scored on the three sets above (at a peer session's request, when Apple's readings of GiantSteps Key and GTZAN reached `main`). The candidate was not changed and nothing was chosen from them.", "",
+                "| Reader | Key shown, percent of songs | Shown keys right | Wrong keys shown per 100 songs | Home note only, percent | Those home notes right | Not sure | Every song given a key: exact | Major-labelled | Minor-labelled | Mode right when the home note is right | Right at the file's share shown |",
+                "|---|" + "---:|" * 11]
+        for t, nm in (("S", "Published file (S)"), ("C0", "Candidate (C0)")):
+            m = measures(y, Z["top"][t], Z["conf"][t], Z["P"][t], cov)
+            out.append(f"| {nm} | " + " | ".join(f1(m[k]) for k in ("shown", "right", "wrong100", "home_only", "home_right", "none", "exact", "major", "minor", "mode_home", "at_cov")) + " |")
+        g, l, pv = kt.paired(Z["top"]["S"] == y, Z["top"]["C0"] == y); out += ["", f"Every song given a key, C0 against S: {g} clips only C0 has right, {l} only S; sign test p = {kt_x5.p_text(pv)}.", ""]
+        # the pooled comparison with Apple
+        gsa = apple_of("giantsteps"); G = Ds["gs"]; ga = np.array([kt.key_of(gsa.get(i, "")) if kt.key_of(gsa.get(i, "")) is not None else -1 for i in G["ids"]])
+        parts = [("MTG", M, M["apple"], np.ones(len(M["y"]), bool)), ("GiantSteps Key", G, ga, ga >= 0), ("GTZAN", Z, Z["apple"], Z["apple"] >= 0)]
+        out += ["### Added after the candidate was scored: against Apple, pooled over MTG, GiantSteps Key and GTZAN", "",
+                "kt_x9.py compare's measure: every clip with a plain label and an Apple key where the reader shows a key at 0.5. " +
+                "; ".join(f"{nm}: {int(ok.sum()):,} clips with an Apple key" for nm, D, a, ok in parts) + ".", "", kt_x5.HEAD.format(what="Clips where the reader shows a key")]
+        def pooled(t, sel=None):
+            d, a_ = [], []
+            for nm, D, ap, ok in parts:
+                sh = ok & (D["conf"][t] >= 0.5) & (sel(D["y"]) if sel else True); d += list((D["top"][t] == D["y"])[sh]); a_ += list((ap == D["y"])[sh])
+            return kt_x5.compare(d, a_)
+        for t, nm in (("S", "Published file (S)"), ("C0", "Candidate (C0)")):
+            for pn, D, ap, ok in parts:
+                sh = ok & (D["conf"][t] >= 0.5); out.append(kt_x5.row(f"{nm}, {pn}", kt_x5.compare((D["top"][t] == D["y"])[sh], (ap == D["y"])[sh])))
+            out.append(kt_x5.row(f"**{nm}, pooled**", pooled(t)))
+            out.append(kt_x5.row(f"{nm}, pooled, major-labelled", pooled(t, lambda y: y < 12)))
+            out.append(kt_x5.row(f"{nm}, pooled, minor-labelled", pooled(t, lambda y: y >= 12)))
+        out += ["", "Every training run, pooled (each run read as shipped):", "", kt_x5.HEAD.format(what="Run")]
+        for t in ["S"] + [t for t, _, _ in RUNS]:
+            if all(t in D["top"] for _, D, _, _ in parts): out.append(kt_x5.row(t, pooled(t)))
+        out.append("")
+
     # the verdict, by the rules fixed at the top
     at = {}
     for name, _ in SETS:
