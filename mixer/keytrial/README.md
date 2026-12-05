@@ -195,6 +195,24 @@ python kt_x9.py tables                                            # Deckie's fig
 python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: what tools/mubench reads; then apple, compare
 ```
 
+## Research X8: music made by rule, to teach the mode
+
+Short club-style pieces in chosen keys, made by `kt_x8_made.py` from our own synthesis only, in twin pairs that
+differ only in the notes that carry the mode; added to the shipped recipe's training and compared with three
+retrains without them. Rules fixed at the top of `kt_x8.py` before any test score was looked at; results in
+`x8_made_music_results.md`. No audio, made piece or trained number is committed. Result (Dec 5, 2026): the mode did not
+improve on real recordings (MTG +0.9 points, less than the 3.7-point spread between trainings), and the trial reader is
+level with Apple, not ahead: over MTG, GiantSteps Key and GTZAN pooled it is -0.3 points (interval -2.1 to +1.5).
+
+```bash
+venv/bin/python kt_x8_made.py make --pairs 1200 --held 200 --jobs 4   # the twin pool, spectrograms only
+venv/bin/python kt_x8.py feats --jobs 4                               # the test sets' spectrograms
+venv/bin/python kt_x8.py train base 0 --threads 4                     # and base 1-3, made20 1, made40 1
+venv/bin/python kt_x8.py choose                                       # the share, on the validation artists -> x8_share.json
+venv/bin/python kt_x8.py score base 0                                 # each run, read as shipped
+venv/bin/python kt_x8.py check && venv/bin/python kt_x8.py report     # -> x8_made_music_results.md, x8_clips_*.tsv
+```
+
 ## Files
 
 | File | What |
@@ -214,6 +232,7 @@ python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: 
 | `kt_x5.py` | research X5: the learned reader against Apple on the same MTG clips |
 | `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
+| `kt_x8_made.py`, `kt_x8.py` | research X8: the generator of twin pieces, and the trial (training, reading as shipped, the tables) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
