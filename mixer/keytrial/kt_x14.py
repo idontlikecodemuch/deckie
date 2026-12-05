@@ -389,7 +389,8 @@ def main_tables():
         out += [f"### {title}: {n:,} clips ({int((y < 12).sum())} major-labelled, {int((y >= 12).sum())} minor-labelled)", "",
                 "| Reader | " + " | ".join(nm for _, nm in MEASURES) + " |", "|---|" + "---:|" * len(MEASURES)]
         hasa = D["apple"] >= 0
-        if hasa.all(): a = measures(y, D["apple"]); out.append("| Apple (names a key for every clip) | 100.0 | " + f1(a["exact"]) + " | " + " | ".join(f1(a[k]) for k, _ in MEASURES[2:]) + " |")
+        a = measures(y[hasa], D["apple"][hasa])
+        out.append(f"| Apple (names a key for every clip; {int(hasa.sum()):,} clips it read) | 100.0 | " + f1(a["exact"]) + " | " + " | ".join(f1(a[k]) for k, _ in MEASURES[2:]) + " |")
         for t in TAGS: out.append(f"| {names[t]} | " + " | ".join(f1(ms[t][k]) for k, _ in MEASURES) + " |")
         rows = {"Shipped recipe, mean of three": 0, "Sustained recipe, mean of three": 2, "Sustained minus shipped": 4, "Shipped recipe, spread (highest minus lowest)": 1, "Sustained recipe, spread": 3}
         S = {k: summary([ms[t][k] for t in R], [ms[t][k] for t in Dn]) for k, _ in MEASURES}; luck[name] = S

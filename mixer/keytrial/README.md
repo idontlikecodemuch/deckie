@@ -233,6 +233,7 @@ venv/bin/python kt_x8.py check && venv/bin/python kt_x8.py report     # -> x8_ma
 | `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
 | `kt_x8_made.py`, `kt_x8.py` | research X8: the generator of twin pieces, and the trial (training, reading as shipped, the tables) |
+| `kt_x14.py` | key trial X14: the sustained part of the spectrogram as a second layer for the model, six trainings, the tables |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -264,4 +265,24 @@ python kt_x10.py train student 400 --threads 2           # the candidate (also: 
 python kt_x10.py read --jobs 3 && python kt_x10.py tables
 python kt_x10.py export student 400                      # the file, outside the repository
 python kt_x10.py parity <file> ../../core/.build/release/deckie-keyparity
+```
+
+## Key trial X14: the drums taken out before the model listens
+
+`kt_x14.py` (Dec 5, 2026; the plan fixed at its top before any test score). The model's spectrogram is split by
+median filters into a sustained part (what holds across time) and the rest; the model is shown the sustained part as
+a second layer beside the full sound. Three trainings of that and three of the unchanged shipped recipe, side by
+side; the candidate is scored against Apple pooled over MTG, GiantSteps Key and GTZAN. Results:
+`x14_drums_out_results.md`; per-clip sheets `x14_clips_*.tsv`; the trained files' hashes and commands
+`x14_runs.tsv`. No audio, data set or trained number is committed.
+
+```bash
+python kt_fetch.py tests && python kt_fetch.py lists                 # the data, as for X7; then fsl, fmak, fma, wtc
+bash x9_fetch.sh $DECKIE_KT_DATA gtzan                               # GTZAN, under $DECKIE_KT_DATA/gtzan
+bash ../../core/Tools/fetch-key-model.sh --into $DECKIE_KT_CACHE     # the published model, for reference
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x14.py feats --jobs 4
+python kt_x14.py made                                                # the separation on a made-up mix
+python kt_x14.py train shipped 400 --threads 1                       # also shipped 1|2 and sustained 400|1|2
+python kt_x14.py read --jobs 4 && python kt_x14.py tables
+python kt_x14.py cost                                                # what the separation adds in reading time
 ```
