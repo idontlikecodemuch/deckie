@@ -447,6 +447,8 @@ enum Look {
         static let linkMinHeight: CGFloat = 44
         /// The foot: the privacy line and the Credits button.
         static let footFont = Font.system(size: 13)
+        /// How long the build line says "Copied" after a tap (D50).
+        static let copiedFor = 1.5
         static let footColor = Theme.dim
         static let footGap: CGFloat = 4
         static let creditsFont = Font.system(size: 13, weight: .semibold)

@@ -448,6 +448,10 @@ char *deskshell_choose_file(deskshell_t s, const char *title, const char *accept
   return choose(s, title, false, accept, cancel);
 }
 
+void deskshell_set_title(deskshell_t s, const char *title) {
+  if (s && title) webview_set_title(s->w, title);
+}
+
 void deskshell_open_folder(const char *path) {
 #if defined(_WIN32)
   std::wstring p = windows_path(path);

@@ -945,3 +945,8 @@ dialog.wide.lookup { max-width: min(var(--lookup-wide-max-w), var(--lookup-wide-
 dialog.film { max-width: min(var(--film-max-w), var(--film-max-vw)); }
 .film-video { display: block; width: 100%; aspect-ratio: var(--qs-poster-ratio); border-radius: var(--film-r); background: var(--film-bg); }
 .to-ipad-then { margin: var(--to-ipad-then-above) 0 0; }
+
+/* The build line at the foot of the More menu (D50): "Build 12" first, the hand-out file's mark under it, smaller. */
+.menu .build-line { flex-direction: column; align-items: flex-start; }
+.build-number { font-variant-numeric: tabular-nums; }
+.build-mark { font-size: var(--fs-small); font-weight: normal; color: var(--mut); }

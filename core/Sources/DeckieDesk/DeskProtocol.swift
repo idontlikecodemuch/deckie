@@ -52,6 +52,8 @@ public final class DeskProtocol: @unchecked Sendable {
     public var soundWait: Double = SoundInputs.answerWithin
     /// Which hand-out file this engine came from (`DeskBuildMark`), sent in `hello` as `build`; nil from a checkout.
     public var buildMark: String?
+    /// The build number a tester reads out (`DeskBuildNumber`, D50), sent in `hello` as `buildNumber`; nil from a checkout.
+    public var buildNumber: Int?
 
     public init(home: DeskHome, output: @escaping Output, makeRun: @escaping RunMaker,
                 analysisCheck: () throws -> Void = { try Builder.checkEngine() },
@@ -158,7 +160,11 @@ public final class DeskProtocol: @unchecked Sendable {
               "quickStart": DeskQuickStart.hello(session.home),
               // Which hand-out file this is (an addition to protocol 2, Nov 29, 2026): the page shows it at the foot
               // of the crate menu, so a tester can say which build they have; null from a checkout.
-              "build": buildMark ?? NSNull()])
+              "build": buildMark ?? NSNull(),
+              // The build number (an addition to protocol 2, Dec 5, 2026, D50): "Build 12" in the window's title and
+              // first at the foot of the More menu; null from a checkout ("Development build").
+              "buildNumber": buildNumber.map { $0 as Any } ?? NSNull(),
+              "buildPlatform": DeskBuildNumber.here])
         lock.lock(); defer { lock.unlock() }
         sendState(); sendSongs()
     }

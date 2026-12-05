@@ -96,7 +96,7 @@
     for (const e of root.querySelectorAll("[data-w]")) e.textContent = t(e.dataset.w);
     for (const e of root.querySelectorAll("[data-w-label]")) e.setAttribute("aria-label", t(e.dataset.wLabel));
     for (const e of root.querySelectorAll("[data-w-title]")) e.title = t(e.dataset.wTitle);
-    document.title = t("appName");
+    document.title = buildTitle();
     // The marks desk.css draws with `content` (a menu's tick, a folder, the sort arrows) are words too: handed to the
     // CSS as custom properties, so the style sheet holds none.
     for (const [prop, key] of [["--glyph-checked", "glyph.checked"], ["--glyph-folder", "glyph.folder"],
@@ -161,6 +161,9 @@
       case "hello":
         hello = m; W = m.words || {}; computer = m.computer || "other";
         applyWords(document);
+        // The window's title says the build (D50): "Deckie Desk · Build 12". A shell from before D50 does not know the
+        // request and keeps its own title.
+        request("shell.setTitle", { title: buildTitle() }, { quiet: true });
         if (quickStart) quickStart.hello(m.quickStart);
         if (m.protocol !== 2) {
           message([PAGE_WORDS.protocol]);
@@ -1581,13 +1584,39 @@
       list.append(sep());
       list.append(item(t("quickStartMenu"), () => { close(true); quickStart.open(); }));
     }
-    // Which hand-out file this is (the engine's `build`, Nov 29, 2026), so a tester can say which one they have; not
-    // a choice, so it cannot be clicked. A Desk run from a checkout has none and shows nothing.
-    if (hello && hello.build) {
+    // Which build this is (D50): "Build 12" first, and the hand-out file's mark after it in smaller text (the engine's
+    // `build`, Nov 29, 2026; none from a checkout). Clicking it copies "Deckie Desk for Windows, Build 12" for a
+    // tester's message.
+    if (hello) {
       list.append(sep());
-      list.append(item(t("buildMark", { mark: hello.build }), () => {}, { disabled: true }));
+      const line = el("button", { role: "menuitem", tabindex: "-1", id: "build-line", class: "build-line", title: t("build.copyHelp"),
+        on: { click: () => { close(true); copyBuild(); } } },
+        el("span", { class: "build-number", text: buildShown() }),
+        hello.build ? el("span", { class: "build-mark", text: t("buildMark", { mark: hello.build }) }) : null);
+      list.append(el("li", { role: "none" }, line));
     }
   });
+
+  /// "Build 12", or "Development build" from a checkout (the engine's `buildNumber`, D50).
+  function buildShown() {
+    const n = hello && hello.buildNumber;
+    return typeof n === "number" && n > 0 ? t("build.number", { n }) : t("build.development");
+  }
+  function buildTitle() { return t("build.title", { app: t("appName"), build: buildShown() }); }
+
+  /// Copies "Deckie Desk for Windows, Build 12" (the clipboard, or a selected field where the page may not write it).
+  function copyBuild() {
+    const text = t("build.copy", { platform: buildPlatform(), build: buildShown() });
+    const done = () => message([t("build.copied", { text })], null, true);
+    const fallback = () => {
+      const f = el("textarea", { class: "sr" }); f.value = text; document.body.append(f); f.select();
+      try { document.execCommand("copy"); } catch (e) { /* the message still shows the words to copy by hand */ }
+      f.remove(); done();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+  function buildPlatform() { return (hello && hello.buildPlatform) || (computer === "mac" ? "Mac" : "Windows"); }
 
   function lookedAgainLines(s) {
     const rep = s.report || {};

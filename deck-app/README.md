@@ -399,6 +399,14 @@ through it in real time, as the microphone would hear it; waits for Deckie's ind
 24, 2026, the first upload; build 4 was uploaded on Nov 25, 2026, and differs from it only by the icon; the next upload is build 5). The fields to fill in App
 Store Connect are in `docs/product/testflight/app-store-connect-fields.md`.
 
+**The build number (D50, Dec 5, 2026).** Since D50 the app's `CFBundleVersion` is the repository's `BUILD` file, the one
+build number shared with the three Desks: the build's step "The build number from BUILD" writes it into the app, and
+`project.yml` and `Deck/Info.plist` carry the same number (a core test checks they agree). **The first step of every
+hand-out is to raise `BUILD` by one** (and the two copies with it, then `xcodegen generate`), before anything is built;
+it only ever goes up, as App Store Connect wants. The app shows it as "Build 5" at the foot of the first screen and
+beside the Crate tab's Credits button (`BuildLine`, FirstRun.swift), where a tester sees it without looking; a tap
+copies "Deckie for iPad, Build 5".
+
 **Build 3, archived Nov 24, 2026** (`pc/testflight-3`, main at d6c3091), signed with what was already on the Mac (the
 development certificate and the team's wildcard development profile) and without `-allowProvisioningUpdates`, so
 nothing in the developer account was made or changed. The app is 3.9 MB (2.2 MB zipped), arm64 only, iPad only

@@ -178,9 +178,10 @@ Please tell the person who gave you Deckie:
 
   1. What you clicked, and what the window said. A photo or screenshot helps.
   2. Which Windows you have (Windows 10 or 11).
-  3. Which test build you have. This folder is the test build of
-     {build}. Deckie Desk shows it too, at the bottom of
-     its "More" menu (the ⋯ button).
+  3. Which build you have. This folder is Build {number}, the test build
+     of {build}. Deckie Desk shows the build
+     number in its window's title, and at the bottom of its "More" menu
+     (the ⋯ button), where a click copies it for your message.
 
 If Deckie Desk does not open at all and says nothing, say that too. It is the
 most useful thing we can learn while Deckie is being tested.

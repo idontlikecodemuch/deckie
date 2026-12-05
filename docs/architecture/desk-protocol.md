@@ -65,6 +65,13 @@ The engine's first line, before it reads anything:
   (`DeskBuildMark`; the Windows package writes it from `tools/build-mark.sh`), or null for an engine run from a
   checkout. The page shows it as the last line of the More menu (`buildMark`), so a tester can say which build they
   have. A page from before it ignores it.
+- `buildNumber` and `buildPlatform` (additions of Dec 5, 2026, D50, protocol still 2): the build number a tester reads
+  out, a whole number from `build-number.txt` beside the engine's program (`DeskBuildNumber`; the Windows package
+  copies it from the repository's `BUILD` file), or null for an engine run from a checkout; and `Mac`, `Windows` or
+  `Linux`. The page shows "Build 12" (`build.number`; null: `build.development`, "Development build") in the window's
+  title (`shell.setTitle`, with `build.title`) and first in the More menu's last line, the build mark after it in
+  smaller text; clicking that line copies `build.copy` ("Deckie Desk for Windows, Build 12"). A page from before it
+  ignores them.
 
 Then the engine sends `state` and, when a crate with songs is showing, `songs`.
 
@@ -615,6 +622,7 @@ Both are answered while music is read or looked up, as they change nothing of a 
 | `shell.chooseFolder` | `purpose`: `addMusic` or `export`; `start` (optional, added Nov 14: the folder it opens at, a big drive's top) | `path`, or `cancelled: true`, or (added Nov 21) `ok: false` with error `no_folder` when the chooser ended without a folder and the DJ did not cancel; `detail` says what went wrong. On Windows Export keeps its own memory of where it was last |
 | `shell.chooseFile` | `purpose`: `import`, `library` or `playlist` | `path`, or `cancelled: true` |
 | `shell.openFolder` | `path` | |
+| `shell.setTitle` (added Dec 5, 2026, D50) | `title` (at most 120 characters) | (the window's title is set: "Deckie Desk · Build 12"). A shell from before it does not know it, and the page goes on |
 
 And one event from the shell: `{"event": "shell.dropped", "paths": ["…"]}` when the DJ drops folders on the window
 (where the system's web view hands the shell their paths; a web page alone is never told a folder's path), and

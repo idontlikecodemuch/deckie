@@ -55,6 +55,11 @@ the upload goes through the team's account signed in at Xcode > Settings > Accou
 (decided Nov 25, 2026: no app-specific password, no API key, no notarytool profile). Collecting the notarised app
 afterwards needs no sign-in: it staples Apple's ticket to the app Xcode sent.
 
+**First, raise the build number** (D50): add one to the repository's `BUILD` file (the iPad's copies with it,
+`deck-app/README.md`, TestFlight) and commit, so the hand-out says "Build 12" in its title bar, its app menu and its
+About box. Every build reads `BUILD` (the build step "Write the build number" puts it in Info.plist as
+`DeckieBuildNumber`; the release script writes and checks it again); a build with none says "Development build".
+
 **Then, from the main checkout**, with `Vendor/` filled as for the everyday build:
 
     bash desk-app/tools/release-mac.sh                  # build, sign, verify, package (nothing sent to Apple)

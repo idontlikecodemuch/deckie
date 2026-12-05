@@ -910,6 +910,26 @@ Mac, Windows or Linux, came away with no recording and no list of what was playe
   not take the sound, recording stops cleanly, the chip says why, and listening goes on. Stopping Booth, closing the
   window and quitting close the file properly. The music files are still never copied.
 
+### D50. Each hand-out carries one build number, "Build 12" (Dec 5)
+Decided on Dec 5, 2026. Testers could name a Desk only by its build mark ("Nov 29, 2026 (b77ea45)", D47), which is
+long to read out, and the iPad app by a version and build number shown only in its Credits.
+
+- **One number, one file.** Each hand-out of Deckie carries one small whole number, the same across the three Desks and
+  the iPad app when they are built from the same commit, shown as "Build 12": a plain number, no letters, no commit,
+  no dots. It lives in one file, `BUILD` at the top of the repository, read by every build (the Mac's build step and
+  release script, the Windows package and its check, the iPad's build step, as its CFBundleVersion). It started at 5,
+  since the iPad's CFBundleVersion only goes up and the newest uploaded was 4. It is not taken from the count of
+  commits, which a shallow checkout does not know.
+- **Raised by hand.** The first step of each hand-out is to raise `BUILD` by one and commit it.
+- **Seen without a menu.** In both Desks, in the window's title ("Deckie Desk · Build 12"; on the Mac, the title bar
+  under the crate's name); and first in the places that already name the build (the Mac's About box and app menu, the
+  More menu's last line on Windows and Linux), with the build mark after it in smaller text, since the mark is what
+  ties a file to its commit (D47, D48). On the iPad, a quiet line at the foot of the first screen and beside the Crate
+  tab's Credits button. The download files keep their commit names.
+- **Copied with a click.** Clicking or tapping the build line copies "Deckie Desk for Mac, Build 12" (or Windows,
+  Linux; "Deckie for iPad, Build 12"), for a tester's message.
+- **A build with no number says so:** "Development build", never nothing and never 0.
+
 ### Note on D22 (Nov 21): the iPad app is now called Deckie
 D22 named the iPad app "Deckie Booth". Since D43 it is called just "Deckie"; Desk's listening mode is "Booth".
 

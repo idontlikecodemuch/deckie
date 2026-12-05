@@ -40,6 +40,9 @@ let engine = DeskProtocol(home: home, output: { data in
 // Which hand-out file this is (app/build-mark.txt beside this program, written when the zip is made): shown in the
 // window and written to the log, so a tester's report names the exact code.
 engine.buildMark = DeskBuildMark.read(in: OnnxRuntime.programFolder)
+// The build number a tester reads out (app/build-number.txt, from the repository's BUILD file: D50).
+engine.buildNumber = DeskBuildNumber.read(in: OnnxRuntime.programFolder)
+FileHandle.standardError.write(Data("deckie-desk-engine: \(DeskBuildNumber.shown(engine.buildNumber))\n".utf8))
 FileHandle.standardError.write(Data("deckie-desk-engine: build \(engine.buildMark ?? "none (not a hand-out file)")\n".utf8))
 FileHandle.standardError.write(Data("deckie-desk-engine: protocol \(DeskProtocol.version), storage \(home.root.path)\n".utf8))
 FileHandle.standardError.write(Data("deckie-desk-engine: \(jobs.count) songs at once (by \(jobs.reason.rawValue))\n".utf8))

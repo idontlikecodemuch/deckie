@@ -43,7 +43,7 @@ targets:
       properties:
         CFBundleDisplayName: Deckie
         CFBundleShortVersionString: "0.1.0"
-        CFBundleVersion: "4"
+        CFBundleVersion: "5"   # the repository's BUILD file (D50); the build step below writes it from there too
         UILaunchScreen:
           UIColorName: ""
         NSMicrophoneUsageDescription: "Deckie listens to the music to recognise which song is playing. Audio never leaves the iPad."
@@ -111,6 +111,19 @@ targets:
           $B -c "Add :CFBundleURLTypes:0:CFBundleURLName string io.deckie.booth" "$P"
           $B -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$P"
           $B -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string deck" "$P"
+      # The build number a tester reads out (D50): the repository's BUILD file is the app's CFBundleVersion, which must
+      # only ever go up (the newest uploaded was 4; BUILD started at 5). Raised by hand, once per hand-out, before
+      # anything is built. The app shows it as "Build 12" (BuildLine, FirstRun.swift).
+      - name: The build number from BUILD
+        shell: /bin/sh
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+        script: |
+          set -e
+          N="$(tr -d ' \r' < "$SRCROOT/../BUILD" | head -1)"
+          case "$N" in ''|*[!0-9]*|0*) echo "error: BUILD at the top of the repository must hold one whole number (it holds \"$N\")" >&2; exit 1 ;; esac
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $N" "$TARGET_BUILD_DIR/$INFOPLIST_PATH"
     scheme:
       testTargets: [DeckTests]
   DeckTests:
