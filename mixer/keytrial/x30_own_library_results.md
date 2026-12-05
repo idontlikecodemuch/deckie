@@ -168,6 +168,10 @@ of X30. X29's measures:
 
 And on the home-note songs Apple gives a key: the home note right, for each of the three.
 
+Added on Dec 5, 2026, after part 1 and before any song was read: every table is given twice, (A) on all the strict
+songs, the main result, and (B) without the songs whose only label is from Hooktheory, the list whose terms say
+non-commercial. The owner has been told of those terms and has not ruled on them. Nothing else changes.
+
 <!-- tables: written by kt_x30.py tables; begin -->
 
 Not run: the drive was not connected.

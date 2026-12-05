@@ -721,7 +721,14 @@ def main_tables():
     apple = {r["song"]: r["apple"] for r in csv.DictReader(open(os.path.join(own(), "apple.tsv")), delimiter="\t")}
     style = json.load(open(os.path.join(own(), "style.json")))
     songs = [(s[0], s[4], s[5]) for s in scored_songs()]
-    body = "\n".join([BEGIN, ""] + tables(songs, deckie, apple, style) + ["", END])
+    # Added Dec 5, 2026, before any song was read: every table twice, on all the strict songs (the main result) and
+    # without the songs whose only label is from Hooktheory (the list whose terms say non-commercial).
+    lists = {k: v[2] for k, v in song_table(load_matches(), "strict").items()}
+    other = [s for s in songs if lists.get(s[0]) != ["Hooktheory"]]
+    demote = lambda ls: [("#" + l) if l.startswith("### ") else l for l in ls]
+    body = "\n".join([BEGIN, "", "### A. All the strict songs (the main result)", ""] + demote(tables(songs, deckie, apple, style)) +
+                     ["", "### B. Without the songs whose only label is from Hooktheory (non-commercial terms)", ""] +
+                     demote(tables(other, deckie, apple, style)) + ["", END])
     text = open(RESULTS).read()
     if BEGIN not in text or END not in text: sys.exit("x30_own_library_results.md has lost its tables marks")
     open(RESULTS, "w").write(text[:text.index(BEGIN)] + body + text[text.index(END) + len(END):]); print(body)
