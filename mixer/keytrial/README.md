@@ -229,6 +229,22 @@ venv/bin/python kt_x12.py read --jobs 4                  # the shipped file and 
 venv/bin/python kt_x12.py tables                         # -> x12_overtones_results.md, x12_clips.tsv
 ```
 
+## Key trial X23: the song's moments read in order (Dec 5, 2026)
+
+A two-way recurrent layer (24 numbers of memory each way) between the model's per-moment features and its answer, so
+the order of the 1.6-second moments can count; three trainings against three of the shipped recipe. The design, the
+candidate (O1), the measures and the rules are at the top of `kt_x23.py`; the results are in
+`x23_in_order_results.md` and the per-clip sheets `x23_clips_*.tsv`. Result: the home note does not move (74.0
+percent, Apple 77.4) and the candidate is level with Apple on the keys it shows (-1.4 points, interval -3.2 to +0.4).
+
+```bash
+venv/bin/python kt_x23.py reach                          # how far one unit of the shipped model sees (14 s)
+venv/bin/python kt_x23.py feats --jobs 4                 # the three test sets' spectrograms
+venv/bin/python kt_x23.py train order 1 --threads 1      # and order 2, 3, shipped 1, 2, 3 (about 2.7 hours each)
+venv/bin/python kt_x23.py read --jobs 4                  # every run read as shipped -> x23_clips_*.tsv
+venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in_order_results.md
+```
+
 ## Files
 
 | File | What |
@@ -246,6 +262,7 @@ venv/bin/python kt_x12.py tables                         # -> x12_overtones_resu
 | `kt_fetch.py` | every data set of X2 to X4 fetched again, each file's checksum checked |
 | `kt_x7.py` | research X7: five trainings averaged and read at twelve pitch shifts, against Apple |
 | `kt_x12.py` | key trial X12: the first layer shown each pitch beside its overtones (harmonic stacking), four trainings against four of the shipped recipe |
+| `kt_x23.py` | key trial X23: the song's moments read in order by a recurrent layer, three trainings against three of the shipped recipe |
 | `kt_x5.py` | research X5: the learned reader against Apple on the same MTG clips |
 | `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
