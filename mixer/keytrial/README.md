@@ -205,10 +205,10 @@ of X2 to X4 above, GTZAN as X9 fetches it, and the published file `deckie-key-2b
 ```bash
 venv/bin/python kt_x12.py selftest                       # the stack on a made tone
 venv/bin/python kt_x7.py gtzan <folder> --jobs 4         # GTZAN's spectrograms (the folder x9_fetch.sh wrote)
-venv/bin/python kt_x12.py train B 1 --threads 1          # and seeds 2, 3, 4: the shipped recipe (about 4 hours each, four at a time)
+venv/bin/python kt_x12.py train B 1 --threads 1          # and seeds 2, 3, 4: the shipped recipe (about 2 hours each, four at a time)
 venv/bin/python kt_x12.py train H 1 --threads 1          # and seeds 2, 3, 4: the same with overtones in view
 venv/bin/python kt_x12.py read --jobs 4                  # the shipped file and the eight trainings, read as shipped
-venv/bin/python kt_x12.py tables                         # -> x12_overtones_results.md
+venv/bin/python kt_x12.py tables                         # -> x12_overtones_results.md, x12_clips.tsv
 ```
 
 ## Files

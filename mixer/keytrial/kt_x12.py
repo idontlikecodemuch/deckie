@@ -8,7 +8,9 @@ repository.
   python kt_x12.py train <B|H> <seed> [--threads 1]   one training -> $CACHE/x12_<arm><seed>.pt and .json
   python kt_x12.py read [--jobs 4]               S and every training on the validation recordings and the outside sets,
                                                  as shipped -> $CACHE/x12_read.npz
-  python kt_x12.py tables                        every table -> x12_overtones_results.md, between its "tables" marks
+  python kt_x12.py tables                        every table -> x12_overtones_results.md, between its "tables" marks, and the
+                                                 sheet x12_clips.tsv (each clip's label, Apple's key, and each reader's key and
+                                                 probability; added after the tables were first read, no figure depends on it)
 
 Before it: the data of letters X2 to X4 (kt_fetch.py), their features (kt_extract.py, kt_ship.py feats, kt_x4.py
 feats), GTZAN (x9_fetch.sh <folder> gtzan; kt_x7.py gtzan <folder>), and the published file deckie-key-2b4fe8fa.f16
@@ -102,6 +104,7 @@ SHIPPED_SHA256 = "2b4fe8fabf4fc5bd301e04af6c136afe76399f0077984a7f5df78b0ba0b07f
 X4_MTG = (60.9, 69.9, 73.1); X9_POOLED = (72.8, 74.3, 2016); TOL = 0.2
 READ = os.path.join(kt.CACHE, "x12_read.npz")
 RESULTS = os.path.join(kt.HERE, "x12_overtones_results.md")
+SHEET = os.path.join(kt.HERE, "x12_clips.tsv")
 BEGIN, END = "<!-- tables: written by kt_x12.py tables; begin -->", "<!-- tables: end -->"
 POOL = ("mtg", "gs", "gtzan")
 SET_NAMES = {"mtg": "MTG", "gs": "GiantSteps Key", "gtzan": "GTZAN", "gsplus": "GiantSteps+"}
@@ -391,6 +394,16 @@ def main_tables():
             "| S, the shipped file | " + " | ".join(f1(x) for x in ks) + " |", "| B, mean of four | " + " | ".join(f1(x) for x in kb) + " |", "| H, mean of four | " + " | ".join(f1(x) for x in kh) + " |",
             "| H minus B | " + " | ".join(sg(x) for x in kh - kb) + " |", "",
             "The prediction: fewer keys a fifth away and fewer wrong modes on the right home note under H, and little change in relative keys.", ""]
+    # ---- the per-clip sheet (added after the tables were first read, Dec 5, 2026; no figure depends on it)
+    order = ["S"] + arm_names["B"] + arm_names["H"]
+    with open(SHEET, "w") as f:
+        f.write("\t".join(["id", "set", "label", "apple"] + [f"{n}_{x}" for n in order for x in ("key", "probability")]) + "\n")
+        for g in POOL + ("gsplus",):
+            ak = AP[g][0] if g in AP else np.full(len(Y[g]), -1)
+            for i, cid in enumerate(R[g + "_ids"]):
+                cells = [str(cid), g, kt.key_name(int(Y[g][i])), kt.key_name(int(ak[i])) if ak[i] is not None and int(ak[i]) >= 0 else ""]
+                for n in order: pr = P[n][g][i]; cells += [kt.key_name(int(pr.argmax())), f"{pr.max():.4f}"]
+                f.write("\t".join(cells) + "\n")
     text = open(RESULTS).read(); a, b = text.index(BEGIN) + len(BEGIN), text.index(END)
     open(RESULTS, "w").write(text[:a] + "\n\n" + "\n".join(out) + "\n" + text[b:]); print("\n".join(out))
     if not ok: sys.exit(1)
