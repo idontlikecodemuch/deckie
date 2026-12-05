@@ -18,15 +18,13 @@ Words used: the **home note** is the note a song rests on; the **mode** is major
 
 - **Part 1 is done:** the lists are gathered, matched to the library through its crate files, and the rest is one
   command, `python kt_x30.py all` (below).
-- **Part 2 ran in part, and no score exists yet.** With the drive connected on Dec 5, 2026, all 256 scored songs
-  (the 261 strict matches less the 5 the lists disagree on) were found on it with the crate's SHA-256. The shipped
-  reader read all 256 and the sorting into club, other and unclear was done for all 256, in about four minutes
-  together. Apple's step stopped. The simulator's first open of a file on the external drive never returned (its
-  process sat in the system's file-open call for nine minutes), so the songs must be copied to the Mac's own disk for
-  Apple. Before any copy was made, free disk on the Mac had fallen to 26 GB for reasons outside this run (with the
-  simulator shut down it stayed at 26), under the 30 GB floor, so the run was stopped and nothing was copied. No
-  table has been made, so no reader's score on these songs has been looked at. The comparison below is fixed, as
-  before.
+- **Part 2 has run, once.** With the drive connected on Dec 5, 2026, all 256 scored songs (the 261 strict matches
+  less the 5 the lists disagree on) were found on it with the crate's SHA-256. The shipped reader read all 256 and
+  the sorting into club, other and unclear was done for all 256, in about four minutes together. Apple read all 256
+  and gave a key on 255: the first 40 through copies on the Mac's own disk (10 at a time, each batch deleted once
+  read, about 8 minutes), the other 216 in place once the owner had let the simulator use the external drive (about
+  41 minutes, some 11 seconds a song). Free disk stayed at 31 to 32 GB, above the 30 GB floor. The tables are at
+  the end of the comparison.
 
 ## The lists
 
@@ -182,24 +180,89 @@ non-commercial. The owner has been told of those terms and has not ruled on them
 
 <!-- tables: written by kt_x30.py tables; begin -->
 
-Not made yet: Apple has not read the songs.
+### A. All the strict songs (the main result)
+
+Songs with a label: full key 229, home note only 27. Read by all three and sorted: full key 228, home note only 27. Full-key songs sorted club 12.3 percent, other 59.2, unclear 28.5.
+
+#### 1. The keys each reader shows, against Apple on the same songs
+
+| Reader | Songs shown a key | Reader right | Apple right | Reader minus Apple, points | 95 percent interval | Only the reader right | Only Apple right | Sign test, p | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| the shipped file, as shipped | 195 | 75.4 | 80.5 | -5.1 | -10.3 to 0.0 | 8 | 18 | 0.076 | level |
+| candidate B (the shipped file, dance only) | 193 | 75.6 | 80.8 | -5.2 | -10.4 to 0.0 | 8 | 18 | 0.076 | level |
+
+#### 2 and 4. Every full-key song given a key
+
+| Reader | Songs | Key right | Home note right | Mode right given the home note, major-labelled | minor-labelled | Shown a key |
+|---|---:|---:|---:|---:|---:|---:|
+| the shipped file, as shipped | 228 | 68.9 | 71.5 | 93.4 | 98.9 | 85.5 |
+| candidate B (the shipped file, dance only) | 228 | 69.7 | 71.9 | 93.4 | 100.0 | 84.6 |
+| Apple | 228 | 79.8 | 80.7 | 97.5 | 100.0 |  |
+
+#### 3. Candidate B against the shipped file, every full-key song
+
+Key right 69.7 against 68.9: +0.9 points (interval 0.0 to +2.2; B alone right on 2, the shipped file alone on 0; sign test p 0.500). On the 200 songs not sorted club: 0.0 points. By X29's rule B is not shown better.
+
+#### The home-note songs
+
+| Reader | Songs | Home note right |
+|---|---:|---:|
+| the shipped file, as shipped | 27 | 81.5 |
+| candidate B (the shipped file, dance only) | 27 | 81.5 |
+| Apple | 27 | 81.5 |
+
+### B. Without the songs whose only label is from Hooktheory (non-commercial terms)
+
+Songs with a label: full key 65, home note only 4. Read by all three and sorted: full key 64, home note only 4. Full-key songs sorted club 17.2 percent, other 51.6, unclear 31.2.
+
+#### 1. The keys each reader shows, against Apple on the same songs
+
+| Reader | Songs shown a key | Reader right | Apple right | Reader minus Apple, points | 95 percent interval | Only the reader right | Only Apple right | Sign test, p | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| the shipped file, as shipped | 49 | 81.6 | 79.6 | +2.0 | -4.1 to +10.2 | 2 | 1 | 1.000 | level |
+| candidate B (the shipped file, dance only) | 48 | 83.3 | 81.2 | +2.1 | -4.2 to +10.4 | 2 | 1 | 1.000 | level |
+
+#### 2 and 4. Every full-key song given a key
+
+| Reader | Songs | Key right | Home note right | Mode right given the home note, major-labelled | minor-labelled | Shown a key |
+|---|---:|---:|---:|---:|---:|---:|
+| the shipped file, as shipped | 64 | 68.8 | 68.8 | 100.0 | 100.0 | 76.6 |
+| candidate B (the shipped file, dance only) | 64 | 68.8 | 68.8 | 100.0 | 100.0 | 75.0 |
+| Apple | 64 | 73.4 | 73.4 | 100.0 | 100.0 |  |
+
+#### 3. Candidate B against the shipped file, every full-key song
+
+Key right 68.8 against 68.8: 0.0 points (interval 0.0 to 0.0; B alone right on 0, the shipped file alone on 0; sign test p 1.000). On the 53 songs not sorted club: 0.0 points. By X29's rule B is not shown better.
+
+#### The home-note songs
+
+| Reader | Songs | Home note right |
+|---|---:|---:|
+| the shipped file, as shipped | 4 | 100.0 |
+| candidate B (the shipped file, dance only) | 4 | 100.0 |
+| Apple | 4 | 100.0 |
 
 <!-- tables: end -->
 
 ## What can be said
 
-- **There is a fresh set, and it is the kind that was missing.** About 230 songs from the owner's own library carry a
-  full key worked out by people, and 27 more a home note, under a strict match. Most come from Hooktheory and the
-  KeyFinder list, which between them cover the pop, hip-hop, R&B and older hits that DJs play at parties.
-- **It is small for the question.** With about 230 full-key songs, and the shipped reader showing a key on roughly
-  three songs in four, the comparison with Apple would rest on about 170 shown keys. The interval on a difference
-  would then run roughly seven points either way, so this set can show a large gap but cannot by itself settle the
-  one-to-three-point differences of the earlier trials. It is best read beside them, not instead of them.
-- **Nothing is scored yet.** The shipped reader has read the songs, but no table is made until Apple has too. The
-  crate's stored keys come from an earlier Deckie reader and are not used.
-- **What the songs are like.** Of the 229 full-key songs, 12.2 percent are sorted club, 59.0 other and 28.8 unclear,
-  so candidate B's lean changes few of them; without the songs labelled only by Hooktheory (65 full-key songs), 16.9,
-  50.8 and 32.3. Of the 27 home-note songs, 3.7 percent are sorted club.
+- **On these songs Apple reads keys better than Deckie.** On all 228 full-key songs Apple gave a key, Apple has the key
+  right on 79.8 percent, the shipped file on 68.9 and candidate B on 69.7. Most of the gap is the home note (80.7
+  against 71.5), not the mode: once the home note is right, all three nearly always have the mode right.
+- **On the keys Deckie shows, it is behind, but the set is too small to say by how much.** The shipped file shows a
+  key on 85.5 percent of the songs and has 75.4 percent of those right, against Apple's 80.5 on the same songs: 5.1
+  points behind, with an interval from 10.3 behind to level, so by X29's rule it is level. Candidate B is the same
+  (5.2 behind, 10.4 behind to level).
+- **Candidate B changes almost nothing here.** Only 12.3 percent of the full-key songs are sorted club, so its lean
+  touches few songs: it gains two songs (+0.9 points, interval 0.0 to +2.2) and loses none, and is not shown better
+  by X29's rule.
+- **Without the Hooktheory-only songs** (64 full-key songs with an Apple key), the picture is level and small: on the
+  keys shown the shipped file is 2.0 points ahead of Apple (interval 4.1 behind to 10.2 ahead), and on every song it
+  is 68.8 against Apple's 73.4. The two halves are too small to say whether they differ.
+- **The home-note songs** (27) are 81.5 percent right for all three readers.
+- **This is one look at a fresh set,** of the music DJs play at parties, and it disagrees with the earlier trials'
+  near-level result on club music: on pop, hip-hop and R&B, Deckie's weakness is finding the home note. It is the
+  first such reading and has now been seen; a second fresh set would be needed to test anything chosen because of it.
 
 ## What I could not verify
 
@@ -217,6 +280,7 @@ Not made yet: Apple has not read the songs.
 - **Whether any earlier key work read these songs.** No key trial from X2 to X29 scored a reader on the owner's
   library as far as their pages say, but earlier key-reader work in October 2026 did look at the library with older
   readers.
-- **Why the simulator cannot open the external drive.** It stalls in the system's file-open call; no permission
-  request showed in the privacy log, and none was approved. Copies to the Mac's own disk worked on made-up tones.
+- **Why the simulator first could not open the external drive.** It stalled in the system's file-open call, and no
+  permission request showed in the privacy log; after the owner allowed the simulator to use the drive, it read in
+  place. Nothing was approved by this run.
 - **The sorting** uses the published YAMNet in Python, as X25 did, not the engine's own copy of it.
