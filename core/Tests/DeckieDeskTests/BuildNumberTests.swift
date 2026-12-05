@@ -5,7 +5,9 @@ import Testing
 /// The build number a tester reads out (D50): one whole number in the repository's BUILD file, read by every build,
 /// shown as "Build 12" in each product's words; a Desk with none says "Development build", never nothing and never 0.
 @Suite struct BuildNumberTests {
-    static func read(_ path: String) -> String { BuildMarkTests.read(path) }
+    /// The file's text with Windows' line ends taken out: a checkout on Windows may give CRLF, and these tests look for
+    /// text that runs over a line end.
+    static func read(_ path: String) -> String { BuildMarkTests.read(path).replacingOccurrences(of: "\r\n", with: "\n") }
     static var file: Int? { DeskBuildNumber.parse(read(DeskBuildNumber.sourceFile)) }
 
     @Test func theBuildFileHoldsOneWholeNumber() throws {
