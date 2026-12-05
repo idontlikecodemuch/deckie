@@ -252,6 +252,7 @@ venv/bin/python kt_x12.py tables                         # -> x12_overtones_resu
 | `kt_x8_made.py`, `kt_x8.py` | research X8: the generator of twin pieces, and the trial (training, reading as shipped, the tables) |
 | `kt_x18.py` | key trial X18: Apple's reader and Deckie's together, seven rules on letter X9's pooled set, from the sheets alone (`x18_both_readers_results.md`) |
 | `kt_x20.py`, `x20_test.tsv`, `x20_train.tsv` | key trial X20: open songs for people to label (the sealed test batch and the training batch: id, source, licence, style), a sample fetched for the labelling page, training songs picked by the readers' doubt, and two labellers compared (`docs/research/x20-labelling-plan.md`, `tools/key-labelling/`) |
+| `kt_x25.py`, `x25_clips.tsv`, `x25_style_lean_results.md` | key trial X25: a lean toward minor that follows the style of the music, from YAMNet's style classes, with shares counted from FMAK; the kind and lean given to each clip |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -335,4 +336,17 @@ behind); the number right and the harmful error are unchanged beyond one trainin
 python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x16.py feats --jobs 4
 python kt_x16.py train number 400 --threads 1            # the candidate (also: number 1|2, shipped 400|1|2)
 python kt_x16.py read --jobs 4 && python kt_x16.py tables
+```
+
+## Key trial X25: a lean that follows the style (Dec 5, 2026)
+
+Evaluation only; reads the committed probability sheets, and the test audio only for YAMNet's style classes.
+Needs the test audio (`x9_fetch.sh`, and MTG's `audio.zip` as above), FMAK's labels and `fma_metadata.zip`
+(`kt_fetch.py lists`), and YAMNet's published weights and source files (`core/Tools/fetch-vocal-models.sh` names
+them) in a Python with TensorFlow.
+
+```
+python kt_x25.py shares <fma_metadata.zip> <fma_keys_metadata.csv>     # the share of minor for each kind, from FMAK
+YAMNET_DIR=<folder> python kt_x25.py style mtg|gs|gtzan <audio folder>  # YAMNet's mean class scores per clip
+python kt_x25.py score <GiantSteps Key repo>/annotations/genre           # -> x25_clips.tsv, x25_style_lean_results.md
 ```
