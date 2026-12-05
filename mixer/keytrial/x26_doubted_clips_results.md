@@ -26,11 +26,11 @@ wavers. On GTZAN the notes are less steady too.
 
 **3. The right answer is often there in part of the clip.** On doubted clips where the whole-clip home note is wrong,
 the label's home note is the model's likeliest in at least one quarter for about half (50, 46 and 50 percent), and in
-two quarters or more for 16 to 26 percent. Any one other note turns up that way about 10 percent of the time, so this
-is five times chance.
+two quarters or more for 16 to 26 percent. Any one other note turns up that way 9 to 16 percent of the time, so this
+is three to five times chance.
 
 **4. Deckie is torn between keys a fifth apart, not between major and minor.** On doubted clips its likeliest two keys
-are neighbouring scales 52 to 53 percent of the time, further apart 17 to 22, relatives 15 to 22, and parallel (same
+are neighbouring scales 52 to 54 percent of the time, further apart 17 to 22, relatives 15 to 22, and parallel (same
 home note, other mode) only 9 to 10. On the clips it shows a key for, the usual pair is parallel. The label's key is
 its first or second choice on about half the doubted clips (59, 46, 56 percent) and third or lower on the rest.
 
@@ -40,7 +40,7 @@ Deckie in every group, the doubted clips included.
 
 **6. The half Apple gets are the ones where a cue exists.** Among doubted clips, where Apple has the home note the
 strongest low note is the home note on 31 to 33 percent (13 to 16 where Apple has not), and the right home note is the
-model's likeliest in some quarter on 78 to 83 percent (46 to 57 where Apple has not). So about half the doubted clips
+model's likeliest in some quarter on 78 to 83 percent (46 to 61 where Apple has not). So about half the doubted clips
 hold the answer in a form a reader can find, and Deckie finds it in pieces without settling on it.
 
 ## The tables
