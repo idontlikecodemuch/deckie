@@ -4,6 +4,9 @@
   python kt_x14.py made                    the separation on a made-up mix of held notes and drums (no recording), and
                                            the check that this file reads a one-layer model exactly as kt_x4.py does
   python kt_x14.py feats [--jobs 4]        spectrograms of the three test sets -> $CACHE/feat/<id>.npz
+  python kt_x14.py sustain [--jobs 2]      the sustained part of every training and validation recording at each of the
+                                           twelve pitch shifts -> $CACHE/x14_sus/<id>.npy (16 bits, about 2.4 GB), so
+                                           that the trainings share one copy on disk instead of each holding its own
   python kt_x14.py train <recipe> <seed> [--threads 1]    recipe "shipped" (kt_x4.py cnn mix, unchanged) or "sustained"
                                            (below); seed 400, 1 or 2 -> $CACHE/x14_<recipe>_<seed>.pt and .json
   python kt_x14.py read [--jobs 4]         every trained model and the published file, read as shipped, on the
@@ -223,6 +226,30 @@ def main_feats(n):
     print(f"test clips {len(todo)}, not read {len(bad)} {bad[:3]}; clips of the three sets without a spectrogram: {len(need)} {need[:5]}")
 
 # ------------------------------------------------------------------------------------------------ training
+def training_rows():
+    """id -> path of the spectrogram, for the shipped recipe's human-labelled recordings (training and validation)
+    and its 2,000 pseudo-labelled clips (kt_x4's draw)."""
+    import kt_ship as KS, kt_x4 as X4
+    out = {r["id"]: os.path.join(CACHE, "fsl", r["id"] + ".npz") for r in KS.load_real()}
+    pse = [r for r in X4.load_open() if r["key"] >= 0]; rng = np.random.default_rng(0)
+    out.update({pse[i]["id"]: pse[i]["path"] for i in rng.permutation(len(pse))[:X4.PSEUDO_CAP]}); return out
+
+def _sustain_one(item):
+    import kt_cnn as C
+    rid, path = item; out = os.path.join(CACHE, "x14_sus", rid + ".npy")
+    if not os.path.exists(out):
+        L = np.load(path)["L"]; S = np.stack([sustained(C.crop(L, s)).astype(np.float16) for s in range(C.SHIFT_LO, C.SHIFT_HI + 1)])
+        np.save(out + ".tmp.npy", S); os.replace(out + ".tmp.npy", out)
+    return rid
+
+def main_sustain(n):
+    from multiprocessing import Pool
+    os.makedirs(os.path.join(CACHE, "x14_sus"), exist_ok=True); todo = sorted(training_rows().items())
+    with Pool(n) as pool:
+        for k, _ in enumerate(pool.imap_unordered(_sustain_one, todo, chunksize=8), 1):
+            if k % 500 == 0: print(f"  {k}/{len(todo)}", flush=True)
+    print(f"sustained parts written for {len(todo)} recordings")
+
 def main_train(recipe, seed, threads):
     """kt_x4.main_cnn("mix") for both recipes; the sustained recipe differs only in the model's input."""
     import torch, torch.nn.functional as Fn, kt_cnn as C, kt_ship as KS, kt_x4 as X4
@@ -239,10 +266,13 @@ def main_train(recipe, seed, threads):
     per_pass = (len(tr) + C.BATCH - 1) // C.BATCH; steps = C.EPOCHS * per_pass
     print(f"[{recipe} {seed}] human-labelled {H}, pseudo-labelled {len(pse)}, validation {len(va)}; training mix {100 * tm:.1f} % minor; {steps} steps; numbers {sum(p.numel() for p in model.parameters())}", flush=True)
     def sus(r, s):
-        """the sustained part of a recording at a pitch shift, computed once (kept at 16 bits, as the spectrogram is)."""
-        d = r.setdefault("S", {})
-        if s not in d: d[s] = sustained(C.crop(r["L"], s)).astype(np.float16)
-        return d[s]
+        """the sustained part of a recording at a pitch shift (16 bits, as the spectrogram is): read from `sustain`'s
+        file when there is one, else computed here once and kept."""
+        if "Smap" not in r:
+            p = os.path.join(CACHE, "x14_sus", r["id"] + ".npy"); r["Smap"] = np.load(p, mmap_mode="r") if os.path.exists(p) else {}
+        if not isinstance(r["Smap"], dict): return r["Smap"][s - C.SHIFT_LO]
+        if s not in r["Smap"]: r["Smap"][s] = sustained(C.crop(r["L"], s)).astype(np.float16)
+        return r["Smap"][s]
     def make(rows):
         X = np.zeros((len(rows), 2 if two else 1, C.SNIP, C.NB_MODEL), np.float32); Y = np.zeros((len(rows), 24), np.float32)
         for i, r in enumerate(rows):
@@ -451,6 +481,7 @@ if __name__ == "__main__":
     if len(a) < 2: sys.exit(__doc__)
     if a[1] == "made": main_made()
     elif a[1] == "feats": main_feats(n)
+    elif a[1] == "sustain": main_sustain(int(a[a.index("--jobs") + 1]) if "--jobs" in a else 2)
     elif a[1] == "train": main_train(a[2], a[3], int(a[a.index("--threads") + 1]) if "--threads" in a else 1)
     elif a[1] == "read": main_read(n)
     elif a[1] == "tables": main_tables()
