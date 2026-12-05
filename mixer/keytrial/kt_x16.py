@@ -278,7 +278,7 @@ def main_tables():
     out = []; models = json.load(open(os.path.join(CACHE, "x16_models.json"))) if os.path.exists(os.path.join(CACHE, "x16_models.json")) else {}
     Ds = {name: sheet(name) for name, _ in SETS}; tags = ["S"] + [t for t, _, _ in RUNS if all(t in D["top"] for D in Ds.values())]
     names = {"S": "Published file (S)", CAND: f"Candidate ({CAND})"}
-    PAIR = "| {what} | Clips | {a} right, percent | {b} right, percent | {a} minus {b}, points | 95 percent interval | Only {a} right | Only {b} right | Sign test, p |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|"
+    PAIR = "| {what} | Clips | The first, percent | The second, percent | First minus second, points | 95 percent interval | Only the first | Only the second | Sign test, p |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|"
     def pooled(t, ok_of, sel=None, only=None):
         """the reader's and Apple's right-or-wrong on the clips with an Apple key where reader t shows a key."""
         d, a = [], []
@@ -330,7 +330,7 @@ def main_tables():
             "| Reader | Exact key right | The number right | Harmful errors per 100 clips |", "|---|---:|---:|---:|"]
     for nm, k in three: out.append(f"| {nm} | {f1(pct((k == y).sum(), len(y)))} | {f1(pct(num_ok(k, y).sum(), len(y)))} | {f1(pct(harmful(k, y).sum(), len(y)))} |")
     for what, okf in (("The number right", num_ok), ("Exact key right", exact), ("A harmful error made (lower is better)", harmful)):
-        out += ["", PAIR.format(what=what, a="First", b="second")]
+        out += ["", PAIR.format(what=what)]
         for (na, ka), (nb, kb) in ((three[0], three[2]), (three[1], three[2]), (three[0], three[1])):
             out.append(X5.row(f"{na} against {nb}", X5.compare(okf(ka, y), okf(kb, y))))
     out.append("")
