@@ -1,0 +1,9 @@
+{
+ "arm": "made20",
+ "share_percent": 20,
+ "validation_exact_as_shipped": {
+  "made20": 0.6914893617021277,
+  "made40": 0.6595744680851063
+ },
+ "rule": "higher exact key on the validation artists, read as shipped; a tie goes to 20"
+}
