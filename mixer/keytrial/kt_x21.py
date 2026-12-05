@@ -207,17 +207,23 @@ def drawn_open():
     rng = np.random.default_rng(0); pse = [r for r in X4.load_open() if r["key"] >= 0]
     return [pse[i] for i in rng.permutation(len(pse))[:X4.PSEUDO_CAP]]
 
-def main_grids(n):
+def main_grids(n, parts=("real", "gtzan", "tests", "open")):
+    """parts: which recordings (all by default); a grid already made is not made again."""
     from multiprocessing import Pool
     import kt_ship as KS, kt_x4 as X4, kt_x9
     import kt_x16 as X16
     os.makedirs(os.path.join(CACHE, "x21grid"), exist_ok=True); todo = {}
-    paths = {c["id"]: c["path"] for s in ("mtg", "gs") for c in kt.load(s)}; paths.update(kt_x9.gtzan_recordings(DATA))
-    for name, _ in SETS:
-        for cid in X16.outside(name)[0]: todo[cid] = (paths.get(cid, ""), "test")          # the test clips the sheets hold
-    for s in KS.fsl_usable(): todo[s] = (os.path.join(KS.FSL, "audio", s + ".wav"), "loop")
-    for s, v in {**KS.fmak_usable(), **KS.wtc_usable()}.items(): todo[s] = (v["path"], "plain")
-    for r in drawn_open(): todo[r["id"]] = (os.path.join(X4.FMA, "audio", r["id"][4:] + ".mp3"), "plain")
+    if "tests" in parts or "gtzan" in parts:
+        paths = dict(kt_x9.gtzan_recordings(DATA))
+        if "tests" in parts: paths.update({c["id"]: c["path"] for s in ("mtg", "gs") for c in kt.load(s)})
+        for name, _ in SETS:
+            if name != "gtzan" and "tests" not in parts: continue
+            for cid in X16.outside(name)[0]: todo[cid] = (paths.get(cid, ""), "test")          # the test clips the sheets hold
+    if "real" in parts:
+        for s in KS.fsl_usable(): todo[s] = (os.path.join(KS.FSL, "audio", s + ".wav"), "loop")
+        for s, v in {**KS.fmak_usable(), **KS.wtc_usable()}.items(): todo[s] = (v["path"], "plain")
+    if "open" in parts:
+        for r in drawn_open(): todo[r["id"]] = (os.path.join(X4.FMA, "audio", r["id"][4:] + ".mp3"), "plain")
     items = sorted((rid, p, h) for rid, (p, h) in todo.items() if os.path.exists(p)); bad = []; t0 = time.time()
     print(f"recordings {len(todo)}, with audio {len(items)}", flush=True)
     with Pool(n) as pool:
@@ -559,7 +565,7 @@ def main_tables():
 if __name__ == "__main__":
     a = sys.argv; n = int(a[a.index("--jobs") + 1]) if "--jobs" in a else 4
     if len(a) < 2: sys.exit(__doc__)
-    if a[1] == "grids": main_grids(n)
+    if a[1] == "grids": main_grids(n, *([a[a.index("--parts") + 1].split(",")] if "--parts" in a else []))
     elif a[1] == "train": main_train(a[2], a[3], int(a[a.index("--threads") + 1]) if "--threads" in a else 1)
     elif a[1] == "read": main_read(n)
     elif a[1] == "tables": main_tables()
