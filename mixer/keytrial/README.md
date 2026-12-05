@@ -282,6 +282,7 @@ bash x9_fetch.sh $DECKIE_KT_DATA gtzan                               # GTZAN, un
 bash ../../core/Tools/fetch-key-model.sh --into $DECKIE_KT_CACHE     # the published model, for reference
 python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x14.py feats --jobs 4
 python kt_x14.py made                                                # the separation on a made-up mix
+python kt_x14.py sustain --jobs 4                                      # the sustained layers of the training audio, made once
 python kt_x14.py train shipped 400 --threads 1                       # also shipped 1|2 and sustained 400|1|2
 python kt_x14.py read --jobs 4 && python kt_x14.py tables
 python kt_x14.py cost                                                # what the separation adds in reading time

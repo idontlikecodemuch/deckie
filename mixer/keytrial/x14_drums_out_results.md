@@ -75,6 +75,19 @@ training audio is the shipped model's and nothing else (711 Freesound loops unde
 8,352 Free Music Archive clips under CC BY, CC0 or public domain, 48 public-domain Clavier recordings; 8,332 of the
 8,352 clips could be read, the same count as letter X4). The test sets were used for scoring only.
 
+**What happened on the way, and what was added.** Three things changed after the plan was committed, all before any
+trained model had read a test clip, and none of them touches the design, the candidate or the measures:
+
+- *The first attempt was lost.* The cloud machine was paused while the six trainings were at passes 64 to 72 of 120.
+  No model had been saved and no test clip had been read. All six were started again from nothing with the same
+  seeds. Each training now saves its state at every validation pass and picks up from it; `x14_runs.tsv` records
+  for each run whether it was picked up and after which pass.
+- *The sustained layers are made once and shared.* Each sustained training first held its own copy (2.4 GB each,
+  too much for the machine); they now read one copy on disk (`python kt_x14.py sustain`), stored at 16 bits.
+- *Two figures were added on request*: the home note right on every clip given a key, and the same on the clips the
+  shipped reader is not sure of. They were added to the script (commit 246fcff) before any candidate had been
+  scored.
+
 <!-- tables: written by kt_x14.py tables; begin -->
 <!-- tables: end -->
 
