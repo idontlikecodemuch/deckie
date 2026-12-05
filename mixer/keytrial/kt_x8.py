@@ -382,7 +382,7 @@ def main_report():
             p = cache(f"x8_{a_}_{sd}.json")
             if not os.path.exists(p): continue
             i = json.load(open(p)); z = loaded(a_, sd)
-            out.append(f"| {a_} | {sd} | {i['train']} ({i['human']}, {i['pseudo']}, {i['made']}) | {i['stop_pass']} | {100 * i['val_exact_as_trained']:.1f} | {100 * float(z['val_exact_shipped']) if z is not None else float('nan'):.1f} | {float(z['T']) if z is not None else float('nan'):.3f} | `{i['sha256']}` |")
+            out.append(f"| {a_} | {sd} | {i['train']} ({i['human']}, {i['pseudo']}, {i['made']}) | {i['stop_pass']} | {100 * i['val_exact_as_trained']:.1f} | {f"{100 * float(z['val_exact_shipped']):.1f}" if z is not None else f"{100 * share['validation_exact_as_shipped'][a_]:.1f} (not chosen; no test set read)"} | {f"{float(z['T']):.3f}" if z is not None else ""} | `{i['sha256']}` |")
     out += ["", END]
     text = open(RESULTS).read()
     a, b = text.index(BEGIN), text.index(END) + len(END)

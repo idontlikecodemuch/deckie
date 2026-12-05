@@ -181,7 +181,9 @@ python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: 
 Short club-style pieces in chosen keys, made by `kt_x8_made.py` from our own synthesis only, in twin pairs that
 differ only in the notes that carry the mode; added to the shipped recipe's training and compared with three
 retrains without them. Rules fixed at the top of `kt_x8.py` before any test score was looked at; results in
-`x8_made_music_results.md`. No audio, made piece or trained number is committed.
+`x8_made_music_results.md`. No audio, made piece or trained number is committed. Result (Dec 5, 2026): the mode did not
+improve on real recordings (MTG +0.9 points, less than the 3.7-point spread between trainings), and the trial reader is
+level with Apple, not ahead: over MTG, GiantSteps Key and GTZAN pooled it is -0.3 points (interval -2.1 to +1.5).
 
 ```bash
 venv/bin/python kt_x8_made.py make --pairs 1200 --held 200 --jobs 4   # the twin pool, spectrograms only
