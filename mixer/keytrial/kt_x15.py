@@ -111,6 +111,18 @@ NOT DONE IN THIS CYCLE. The Swift reader (LearnedKey.swift) is not changed and n
   here is the Python reference of that reader's arithmetic with the weight added. What the port needs is written in
   the results.
 =====================================================================================================================
+ADDED ON DEC 5, 2026, AT 15:00 UTC, BEFORE THE CANDIDATE WAS NAMED AND BEFORE ANY TEST CLIP WAS READ. The machine was
+paused during the first trainings and all six were lost unfinished (passes 64 to 72 of 120); they were started again
+from nothing with the same seeds, with a save point every fourth pass. While they ran, key trial X19 arrived on main
+(x19_three_parts_results.md): over every clip given a key, Apple's lead is mostly the home note, not the mode, and it
+sits in the clips the shipped reader is not sure of. The session that wrote this trial's brief asked for one more
+measure. It changes no reader, rule, candidate or verdict above.
+  4. THE HOME NOTE (X19's measure). Every clip that has an Apple key (2,709: MTG 1,270, GiantSteps Key 603, GTZAN 836)
+     given its likeliest key, shown or not: the home note right, pooled and on each set, for every training, both
+     averaged readers, the shipped reader and Apple; and the same on the clips where the shipped reader's answer is
+     "not sure" (the answer column of x5_same_songs.tsv, x9_gs_key.tsv and x9_gtzan.tsv is "none"). The spread over
+     the three seeds of each arm is read by measure 3's rule.
+=====================================================================================================================
 """
 import os, sys, json, csv, time, hashlib, warnings
 warnings.filterwarnings("ignore")
@@ -436,6 +448,14 @@ def labels_and_apple():
     apple = {n: np.array([-1 if c[2] is None else c[2] for c in test_clips(n)]) for n, _ in SETS}
     return y, apple
 
+def shipped_answers():
+    """{set: (the shipped reader is not sure, its likeliest key)} per clip of test_clips, from the Swift reader's sheets."""
+    out = {}
+    for n, f in (("mtg", "x5_same_songs.tsv"), ("gs", "x9_gs_key.tsv"), ("gtzan", "x9_gtzan.tsv")):
+        rows = {r["id"]: r for r in csv.DictReader(open(os.path.join(kt.HERE, f)), delimiter="\t")}
+        out[n] = (np.array([rows[c[0]]["answer"] == "none" for c in test_clips(n)]), np.array([kt.key_of(rows[c[0]]["top_key"]) for c in test_clips(n)]))
+    return out
+
 def write_sheets(P):
     names = [kt.key_name(k) for k in range(24)]
     for name, _ in SETS:
@@ -545,6 +565,24 @@ def main_report():
         out += [f"**{title}**", ""] + SPREAD_HEAD
         for k, t in FIG: out.append(spread_rows(t, lambda R, k=k: figures(R[n][m], y[n][m])[k])[0])
         out.append("")
+    # 4. the home note (added; see the top)
+    unsure = shipped_answers(); hm = lambda k, yy: k % 12 == yy % 12
+    cols = [("every clip given a key: all " + f"{sum(int((apple[n] >= 0).sum()) for n in POOLED):,}", POOLED, False)] + [(f"{t.split(',')[0]}, {int((apple[n] >= 0).sum()):,}", (n,), False) for n, t in SETS] + \
+           [("the shipped reader not sure: all " + f"{sum(int(((apple[n] >= 0) & unsure[n][0]).sum()) for n in POOLED):,}", POOLED, True)] + [(f"not sure: {t.split(',')[0]}, {int(((apple[n] >= 0) & unsure[n][0]).sum()):,}", (n,), True) for n, t in SETS]
+    def home_right(key_of_set, sets, only_unsure):
+        ok = []
+        for n in sets:
+            m = (apple[n] >= 0) & (unsure[n][0] if only_unsure else True); ok += list(hm(key_of_set(n), y[n])[m])
+        return pct(sum(ok), len(ok))
+    out += ["### 4. The home note right (key trial X19's measure, added before the candidate was named and before any test clip was read)", "",
+            "Every clip that has an Apple key, given its likeliest key, shown or not. \"Not sure\": the clips where the shipped reader (the Swift reader's sheets of letters X5 and X9) answers neither a key nor a home note.", "",
+            "| Reader | " + " | ".join(c[0][0].upper() + c[0][1:] for c in cols) + " |", "|---|" + "---:|" * len(cols),
+            "| Apple | " + " | ".join(f1(home_right(lambda n: apple[n], st, u)) for _, st, u in cols) + " |",
+            "| the shipped reader (the Swift reader's sheets) | " + " | ".join(f1(home_right(lambda n: unsure[n][1], st, u)) for _, st, u in cols) + " |"]
+    for nm, R in readers: out.append(f"| {nm} | " + " | ".join(f1(home_right(lambda n: R[n].argmax(1), st, u)) for _, st, u in cols) + " |")
+    out += ["", "The spread:", ""] + SPREAD_HEAD
+    for title, st, u in cols: out.append(spread_rows("home note right, " + title, lambda R, st=st, u=u: home_right(lambda n: R[n].argmax(1), st, u))[0])
+    out.append("")
     # the look
     p = cache("x15_look.json")
     if os.path.exists(p):
