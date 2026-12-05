@@ -194,8 +194,14 @@ def train(arm, seed, threads):
     print(f"[{arm} {seed}] training clips {len(tr)}: human-labelled {len(tr_real)}, pseudo-labelled {len(pse)}; validation {len(va)}; numbers {sum(p.numel() for p in model.parameters())}", flush=True)
     opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD)
     steps = C.EPOCHS * ((len(tr) + C.BATCH - 1) // C.BATCH); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=steps)
-    best = (-1, None, 0); t0 = time.time()
-    for ep in range(1, C.EPOCHS + 1):
+    best = (-1, None, 0); t0 = time.time(); first = 1; keep = cache(f"x15_{arm}_{seed}.keep")
+    if os.path.exists(keep):
+        # a save point (added Dec 5, 2026, after the machine was paused mid-training): everything the training's next
+        # pass depends on, so a training picked up again gives the numbers an unbroken one would
+        k = torch.load(keep, weights_only=False); model.load_state_dict(k["model"]); opt.load_state_dict(k["opt"]); sched.load_state_dict(k["sched"])
+        rng.bit_generator.state = k["numpy"]; torch.set_rng_state(k["torch"]); best = k["best"]; first = k["pass"] + 1; t0 = time.time() - k["seconds"]
+        print(f"[{arm} {seed}] picked up again after pass {k['pass']}", flush=True)
+    for ep in range(first, C.EPOCHS + 1):
         model.train(); order = rng.permutation(len(tr))
         for b in range(0, len(tr), C.BATCH):
             X, Y = batch([tr[i] for i in order[b:b + C.BATCH]], rng)
@@ -204,6 +210,8 @@ def train(arm, seed, threads):
             acc = float((C.predict(model, va).argmax(1) == yv).mean())
             if acc >= best[0] and ep >= C.EPOCHS // 3: best = (acc, {k: v.clone() for k, v in model.state_dict().items()}, ep)
             print(f"[{arm} {seed}] pass {ep} real validation {100 * acc:.1f} (best {100 * best[0]:.1f} at {best[2]}) {time.time() - t0:.0f}s", flush=True)
+            torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "numpy": rng.bit_generator.state, "torch": torch.get_rng_state(),
+                        "best": best, "pass": ep, "seconds": time.time() - t0}, keep + ".tmp"); os.replace(keep + ".tmp", keep)
     model.load_state_dict(best[1]); model.eval()
     torch.save(model.state_dict(), cache(f"x15_{arm}_{seed}.pt"))
     flat = flat_of(model, arm)
@@ -213,6 +221,7 @@ def train(arm, seed, threads):
             "torch": torch.__version__, "numpy": np.__version__, "threads": threads}
     json.dump(info, open(cache(f"x15_{arm}_{seed}.json"), "w"))
     print(f"[{arm} {seed}] stopped at pass {best[2]}; {len(flat)} numbers, SHA-256 {info['sha256']}", flush=True)
+    os.remove(keep)
 
 # ------------------------------------------------------------------------------------------ reading as shipped
 def gate_scores(L126, flat, stretch_frames=None, want_weights=False):
