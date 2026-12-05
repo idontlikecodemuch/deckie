@@ -506,7 +506,7 @@ def main_report():
                 f" | {np.mean(g):.1f} | {max(g) - min(g):.1f} | {X5.signed(gain)} | {'yes' if abs(gain) > rng_ else 'no'} |"), gain, rng_
     SPREAD_HEAD = ["| Measure | Shipped recipe: seed 1 | seed 2 | seed 3 | mean | range | Weighing: seed 1 | seed 2 | seed 3 | mean | range | Weighing minus shipped recipe | More than one training's luck |",
                    "|---|" + "---:|" * 11 + "---|"]
-    out += ["### 3. The spread: three trainings of each recipe, on the main measure", "", "Reader minus Apple, points, on the clips each reader shows.", ""] + SPREAD_HEAD
+    sp = ["### 3. The spread: three trainings of each recipe", "", "**The main measure** (reader minus Apple, points, on the clips each reader shows)", ""] + SPREAD_HEAD
     def pd(R, part=None, sets=POOLED):
         d, a, lab, sh = pooled(R, y, apple, sets)
         if part == "shown": return sh
@@ -515,9 +515,9 @@ def main_report():
     for title, fn in (("pooled", lambda R: pd(R)), ("pooled, major-labelled", lambda R: pd(R, "major")), ("pooled, minor-labelled", lambda R: pd(R, "minor")),
                       ("MTG", lambda R: pd(R, None, ("mtg",))), ("GiantSteps Key", lambda R: pd(R, None, ("gs",))), ("GTZAN", lambda R: pd(R, None, ("gtzan",))),
                       ("pooled: clips shown, percent of those with an Apple key", lambda R: pd(R, "shown"))):
-        row, gain, rng_ = spread_rows(title, fn); out.append(row)
+        row, gain, rng_ = spread_rows(title, fn); sp.append(row)
         if title == "pooled": main_gain = (gain, rng_)
-    out += ["", "\"More than one training's luck\": the difference of the means is larger in size than the larger of the two ranges (the rule fixed before scoring).", ""]
+    sp += ["", "\"More than one training's luck\": the difference of the means is larger in size than the larger of the two ranges (the rule fixed before scoring).", ""]
     # 2. each set
     hip = np.array([c[0].startswith(HIPHOP) for c in test_clips("gtzan")])
     parts = [(title, n, np.ones(len(y[n]), bool)) for n, title in SETS] + [(f"GTZAN, hip-hop alone, {int(hip.sum())}", "gtzan", hip)]
@@ -531,7 +531,7 @@ def main_report():
         for nm, R in readers:
             f = figures(R[n][m], y[n][m]); out.append(f"| {nm} | " + " | ".join(f1(f[k]) for k, _ in FIG) + " |")
         out.append("")
-    out += ["### 3, continued. The spread on each set", ""]
+    out += sp
     for title, n, m in parts:
         out += [f"**{title}**", ""] + SPREAD_HEAD
         for k, t in FIG: out.append(spread_rows(t, lambda R, k=k: figures(R[n][m], y[n][m])[k])[0])
