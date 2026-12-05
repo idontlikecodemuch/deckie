@@ -433,7 +433,7 @@ def main_cost():
     torch.set_num_threads(1); flat, _, _ = X10.published(); m = load_run("K0")
     nb = sum(p.numel() for p in m.parameters()); bn = sum(b.num_features for b in m.modules() if isinstance(b, torch.nn.BatchNorm2d))
     folded = nb - (bn - 1)                                       # each batch normalisation after a layer folds into it (2 numbers a map -> 1); the first stays
-    L = np.random.default_rng(0).standard_normal((1500, C.NB_ALL)).astype(np.float32); best = lambda f: min((lambda t0: (f(), time.perf_counter() - t0)[1])(time.perf_counter()) for _ in range(15))
+    L = np.random.default_rng(0).standard_normal((1500, __import__("kt_extract").NB_ALL)).astype(np.float32); best = lambda f: min((lambda t0: (f(), time.perf_counter() - t0)[1])(time.perf_counter()) for _ in range(15))
     tp = best(lambda: X4.shipped_scores(C.crop(L), flat)); tk = best(lambda: pick_numbers(m, L, [0, 13, 7]))
     c = {"proposer_numbers": int(len(flat)), "proposer_bytes": int(2 * len(flat)), "proposer_s": tp, "picker_numbers": int(folded), "picker_bytes": int(2 * folded), "picker_s": tk, "picker_numbers_unfolded": int(nb)}
     json.dump(c, open(os.path.join(CACHE, "x28_cost.json"), "w"), indent=1); print(c)
