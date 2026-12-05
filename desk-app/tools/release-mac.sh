@@ -157,9 +157,19 @@ mark_app() {  # app
     case "$word" in *"{mark}"*) ;; *) die "cannot read the word buildMark from core/Sources/DeckieDesk/DeskWords.swift" ;; esac
     inside "$1/Contents/Info.plist"
     plutil -replace DeckieBuild -string "$m" "$1/Contents/Info.plist" || die "could not write the build mark into Info.plist"
-    printf '<p style="font: 11px -apple-system, sans-serif; text-align: center">%s</p>\n' "${word//\{mark\}/$m}" \
-        > "$1/Contents/Resources/Credits.html"
-    say "build mark: $m (Info.plist DeckieBuild, and the About box)"
+    # The build number a tester reads out (D50): the repository's BUILD file, which the build's own step also wrote
+    # into Info.plist (desk-app/project.yml); written again here and checked, then shown first in the About box,
+    # "Build 12", with the mark after it in smaller text.
+    local n; n="$(tr -d ' \r' < "$repo/BUILD" | head -1)"
+    case "$n" in ''|*[!0-9]*|0*) die "BUILD at the top of the repository must hold one whole number (it holds \"$n\")" ;; esac
+    local built_n; built_n="$(plutil -extract DeckieBuildNumber raw "$1/Contents/Info.plist" 2>/dev/null || true)"
+    [ -z "$built_n" ] || [ "$built_n" = "$n" ] || die "the app was built as Build $built_n, but BUILD says $n: build again"
+    plutil -replace DeckieBuildNumber -string "$n" "$1/Contents/Info.plist" || die "could not write the build number into Info.plist"
+    local bword; bword="$(tr -d '\r' < "$repo/core/Sources/DeckieDesk/DeskWords.swift" | sed -n 's/^ *"build.number": "\(.*\)",$/\1/p')"
+    case "$bword" in *"{n}"*) ;; *) die "cannot read the word build.number from core/Sources/DeckieDesk/DeskWords.swift" ;; esac
+    printf '<p style="font: 13px -apple-system, sans-serif; text-align: center">%s</p>\n<p style="font: 11px -apple-system, sans-serif; text-align: center; color: gray">%s</p>\n' \
+        "${bword//\{n\}/$n}" "${word//\{mark\}/$m}" > "$1/Contents/Resources/Credits.html"
+    say "build: Build $n, mark $m (Info.plist DeckieBuildNumber and DeckieBuild, and the About box)"
 }
 
 stage_build() {

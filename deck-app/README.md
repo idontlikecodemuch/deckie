@@ -297,6 +297,8 @@ built app's embedded.mobileprovision), so the app keeps working until then witho
   listening). The Debug details sheet's switch is the same setting. Get the files with the Files app (On My iPad >
   Deck > Sets) or Finder (iPad > Files > Deck). The app declares background audio, so capture should continue
   if the screen locks (the screen is kept on while the app is open anyway); not yet verified on the iPad.
+  The log's entry, note and summary, the counts (`RecordingTally`), the name and the tracklist's lines are shared with
+  Desk's Booth, which records sets too (D49; DeckieBooth's `SetLog.swift`), so a reader of one log reads the other.
 * **Crate** (the tab's name is provisional and is one constant, `CrateTabView.title`): first each source (the CD, stick
   or card the songs were read from) by its own name, by folder, numbered as the player numbers them; then a section
   "Folders" with the songs that have no source, by their folder, unnumbered. A dense list ("Details" switches to the
@@ -396,6 +398,14 @@ through it in real time, as the microphone would hear it; waits for Deckie's ind
 `CFBundleVersion` for every later upload; builds 1 and 2 were never uploaded; build 3 was uploaded to TestFlight on Nov
 24, 2026, the first upload; build 4 was uploaded on Nov 25, 2026, and differs from it only by the icon; the next upload is build 5). The fields to fill in App
 Store Connect are in `docs/product/testflight/app-store-connect-fields.md`.
+
+**The build number (D50, Dec 5, 2026).** Since D50 the app's `CFBundleVersion` is the repository's `BUILD` file, the one
+build number shared with the three Desks: the build's step "The build number from BUILD" writes it into the app, and
+`project.yml` and `Deck/Info.plist` carry the same number (a core test checks they agree). **The first step of every
+hand-out is to raise `BUILD` by one** (and the two copies with it, then `xcodegen generate`), before anything is built;
+it only ever goes up, as App Store Connect wants. The app shows it as "Build 5" at the foot of the first screen and
+beside the Crate tab's Credits button (`BuildLine`, FirstRun.swift), where a tester sees it without looking; a tap
+copies "Deckie for iPad, Build 5".
 
 **Build 3, archived Nov 24, 2026** (`pc/testflight-3`, main at d6c3091), signed with what was already on the Mac (the
 development certificate and the team's wildcard development profile) and without `-allowProvisioningUpdates`, so

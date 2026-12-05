@@ -61,7 +61,7 @@ targets:
         LSApplicationCategoryType: public.app-category.music
         # The listening mode (Booth.swift) asks for the microphone with these words: DeskWords' booth.micPermission,
         # word for word (BoothTests checks).
-        NSMicrophoneUsageDescription: "Deckie Desk listens through the microphone to name the song playing from your crate. Nothing it hears is kept or sent anywhere."
+        NSMicrophoneUsageDescription: "Deckie Desk listens through the microphone to name the song playing from your crate, and records each set on this computer unless you switch that off. Nothing it hears is sent anywhere."
         # The crate file, declared as the booth declares it (deck-app/project.yml), so the Mac shows a crate file as
         # one file of the kind "Deckie crate file", not a plain folder: one extension, .deckie, and the earlier
         # .deckiecrate; a type id for the package form and one for the single-file form; the earlier type ids kept
@@ -115,3 +115,13 @@ targets:
             printf '%s\n' "$K-credits.tsv lists every recording Deckie's key reader learned from, with its title, its page and its licence: the credit those recordings' licences ask for." > "$L/$K-credits-README.txt"
           fi
           codesign --force --sign - "$F/libonnxruntime.1.31.1.dylib"
+      # The build number a tester reads out (D50): the repository's BUILD file, one whole number raised by hand for each
+      # hand-out, written into the app's Info.plist as DeckieBuildNumber (DeskBuildNumber.infoKey). The window's title
+      # and the About box show it as "Build 12"; with no number the app says "Development build".
+      - name: Write the build number
+        shell: /bin/sh
+        script: |
+          set -e
+          N="$(tr -d ' \r' < "$SRCROOT/../BUILD" | head -1)"
+          case "$N" in ''|*[!0-9]*|0*) echo "error: BUILD at the top of the repository must hold one whole number (it holds \"$N\")" >&2; exit 1 ;; esac
+          /usr/bin/plutil -replace DeckieBuildNumber -string "$N" "$TARGET_BUILD_DIR/$INFOPLIST_PATH"

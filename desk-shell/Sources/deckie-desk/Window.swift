@@ -181,6 +181,9 @@ final class Window: @unchecked Sendable {
         #endif
     }
 
+    /// The window's title (D50: "Deckie Desk · Build 12").
+    func setTitle(_ title: String) { deskshell_set_title(handle, title) }
+
     /// Opens a folder in the system's file manager.
     static func openFolder(_ path: String) {
         #if os(macOS)

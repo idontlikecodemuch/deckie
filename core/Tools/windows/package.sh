@@ -18,7 +18,7 @@
 #
 # What it makes, in <output folder>:
 #   Deckie Desk for Windows/
-#     READ ME FIRST.txt            with the build mark in its blank {build}
+#     READ ME FIRST.txt            with the build mark in its blank {build}, and the build number in {number}
 #     Deckie Desk.exe             the starter for the window (core/Tools/windows/launcher.c, built with DECKIE_DESK)
 #     Make Crate File.exe          the starter for the program a music folder is dropped on (the same file)
 #     app/deckie-desk.exe          Desk's window (desk-shell), marked as a program that opens no console window
@@ -28,6 +28,8 @@
 #                                  start's film and poster (desk-web/quick-start/, D46)
 #     app/build-mark.txt           the build mark, "Nov 28, 2026 (d9ccff9)": the day and the commit (tools/build-mark.sh;
 #                                  DECKIE_BUILD_MARK passes one in), which the engine sends the window (DeskBuildMark)
+#     app/build-number.txt         the build number a tester reads out, "12" (D50): the repository's BUILD file, which
+#                                  the engine sends the window (DeskBuildNumber): "Build 12" in its title
 #     app/deckie-make.exe          the program without a window (core/Sources/deckie-make), a console program
 #     app/deckie-listen.exe        the command-line listening tool (core/Sources/deckie-listen), a console program, for
 #                                  troubleshooting a tester's microphone: its inputs (--inputs), and a crate heard live
@@ -197,11 +199,18 @@ commit="${mark##*(}"; commit="${commit%)}"
 [[ "$commit" =~ ^[0-9a-f]{7}$ ]] || die "the build mark \"$mark\" does not end with a commit in brackets"
 printf '%s\r\n' "$mark" > "$app/build-mark.txt"
 
+# The build number (D50): the repository's BUILD file, one whole number, raised by hand for each hand-out. It goes
+# beside the engine, which shows it in the window's title and its More menu, and into the READ ME's blank {number}.
+number="$(tr -d '\r' < "$repo/BUILD" | head -1 | tr -d ' ')"
+[[ "$number" =~ ^[1-9][0-9]{0,5}$ ]] || die "BUILD at the top of the repository must hold one whole number (it holds \"$number\")"
+printf '%s\r\n' "$number" > "$app/build-number.txt"
+
 # The words, with Windows line endings so every Notepad shows them as written, and the build mark in its blank.
 grep -c -F '{build}' "$here/READ ME FIRST.txt" | grep -qx 1 || die "READ ME FIRST.txt must hold the blank {build} exactly once"
-sed 's/\r$//; s/{build}/'"$mark"'/; s/$/\r/' "$here/READ ME FIRST.txt" > "$root/READ ME FIRST.txt"
-! grep -q -F '{build}' "$root/READ ME FIRST.txt" || die "the READ ME's {build} was not filled"
-echo "package.sh: build mark $mark"
+grep -c -F '{number}' "$here/READ ME FIRST.txt" | grep -qx 1 || die "READ ME FIRST.txt must hold the blank {number} exactly once"
+sed 's/\r$//; s/{build}/'"$mark"'/; s/{number}/'"$number"'/; s/$/\r/' "$here/READ ME FIRST.txt" > "$root/READ ME FIRST.txt"
+! grep -q -F -e '{build}' -e '{number}' "$root/READ ME FIRST.txt" || die "the READ ME's {build} or {number} was not filled"
+echo "package.sh: build mark $mark, Build $number"
 
 # Licences and acknowledgements (DEPENDENCIES.md, section 3 and the table at its top).
 lic="$app/licences"
@@ -296,6 +305,7 @@ PY
     echo "|---|---|"
     echo "| The zip | \`$(basename "$zip")\`, $(wc -c < "$zip") bytes, SHA-256 \`$(sha256sum "$zip" | cut -d' ' -f1)\` |"
     echo "| The build mark | $mark (\`app/build-mark.txt\`, the READ ME, and the window's More menu) |"
+    echo "| The build number | Build $number (\`app/build-number.txt\`, from \`BUILD\`; the READ ME, the window's title and its More menu) |"
     echo "| Unzipped | $(cd "$root" && find . -type f | wc -l) files, $(du -sb "$root" | cut -f1) bytes |"
     echo "| The window | \`app/deckie-desk.exe\`, $(wc -c < "$app/deckie-desk.exe") bytes |"
     echo "| The engine | \`app/deckie-desk-engine.exe\`, $(wc -c < "$app/deckie-desk-engine.exe") bytes |"

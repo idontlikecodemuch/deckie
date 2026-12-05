@@ -181,6 +181,7 @@
 				10C3C3BFA2C41D56C5FAE656 /* Resources */,
 				D1F93072562E51D291A702FC /* Frameworks */,
 				82678841CC470D55B026CFD9 /* Debug only, the deck:// scheme for the test hooks */,
+				BBB96BEACF7B644E4E61BD38 /* The build number from BUILD */,
 			);
 			buildRules = (
 			);
@@ -290,6 +291,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -e\n[ \"$CONFIGURATION\" = \"Debug\" ] || exit 0\nP=\"$TARGET_BUILD_DIR/$INFOPLIST_PATH\"\nB=/usr/libexec/PlistBuddy\n$B -c \"Delete :CFBundleURLTypes\" \"$P\" 2>/dev/null || true\n$B -c \"Add :CFBundleURLTypes array\" \"$P\"\n$B -c \"Add :CFBundleURLTypes:0 dict\" \"$P\"\n$B -c \"Add :CFBundleURLTypes:0:CFBundleURLName string io.deckie.booth\" \"$P\"\n$B -c \"Add :CFBundleURLTypes:0:CFBundleURLSchemes array\" \"$P\"\n$B -c \"Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string deck\" \"$P\"\n";
+		};
+		BBB96BEACF7B644E4E61BD38 /* The build number from BUILD */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "The build number from BUILD";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nN=\"$(tr -d ' \\r' < \"$SRCROOT/../BUILD\" | head -1)\"\ncase \"$N\" in ''|*[!0-9]*|0*) echo \"error: BUILD at the top of the repository must hold one whole number (it holds \\\"$N\\\")\" >&2; exit 1 ;; esac\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $N\" \"$TARGET_BUILD_DIR/$INFOPLIST_PATH\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

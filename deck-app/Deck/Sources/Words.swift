@@ -472,6 +472,17 @@ enum Words {
     /// The privacy line at the foot.
     static let firstRunPrivacy = phrases("Your music stays on your devices.", "No account. No upload.")
 
+    // MARK: new (Dec 5, 2026, D50): the build number a tester reads out
+
+    /// "Build 12": the app's CFBundleVersion, which the build writes from the repository's BUILD file
+    /// (deck-app/project.yml). A build whose version is not a whole number says "Development build". The same words
+    /// as Desk's (DeskWords' build.number, build.development).
+    static func build(_ n: Int?) -> String { n.map { "Build \($0)" } ?? "Development build" }
+    /// What a tap on the build line copies, for a tester's message.
+    static func buildCopy(_ n: Int?) -> String { "Deckie for iPad, " + build(n) }
+    static let buildCopyHint = "Copies which build this is, for a message to the person who gave you Deckie"
+    static let buildCopied = "Copied"
+
     // MARK: new: Credits (CreditsView.swift; the first-run screen's foot and the Crate tab's info button)
 
     static let credits = "Credits"

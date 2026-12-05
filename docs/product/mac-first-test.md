@@ -29,8 +29,10 @@ To remove it, drag Deckie Desk from Applications to the Trash.
 
 Deckie Desk can listen to the song playing and name it from your crate. The first time you switch on Booth, the
 Mac asks whether Deckie Desk may use the microphone. Say yes if you want to try listening; everything else works
-without it. What it hears is not kept or sent anywhere. You can change your answer in System Settings > Privacy &
-Security > Microphone.
+without it. What it hears is never sent anywhere. While Booth listens, Desk records the set on this Mac: the sound,
+and a list of the songs it named, in Music > Deckie > Sets. The recording stays on this Mac. To stop it, switch off
+Record each set in the REC menu at the foot of Booth. Your music files are still never copied. You can change your
+answer to the microphone question in System Settings > Privacy & Security > Microphone.
 
 The Mac may also ask before Deckie Desk reads a folder such as Desktop or Documents, or a USB stick. That is the
 Mac checking with you; say yes for the music you add.

@@ -12,6 +12,16 @@ extension DeskWords {
     /// meeting. The mode's name, "Booth", is decided (D43, Nov 21, 2026); the rest is provisional until the owner decides
     /// (the input's label, the nothing-heard line and the microphone sentence especially). Sentence case, "songs" not
     /// "tracks", no "AI".
+    /// The REC chip's words for a recording state (D49; `DeskBooth.Recording.state`): "REC 0:12:34", "REC paused",
+    /// "REC waiting", "cannot record", "not recording", "REC off". The pages' booth.js says the same from the same keys.
+    public static func recordingChip(_ state: String, seconds: Double) -> String {
+        switch state {
+        case "recording": return text("booth.rec.recording", ["time": SetLog.clock(seconds)])
+        case "paused", "waiting", "cannot", "notRecording", "off": return text("booth.rec." + state)
+        default: return text("booth.rec.waiting")
+        }
+    }
+
     static let boothTable: [String: String] = [
         // The switch in the top bar into the mode and out of it. The name is decided: "Booth" (D43).
         "booth.mode": "Booth",
@@ -92,6 +102,29 @@ extension DeskWords {
         "booth.join": " · ",
         // The microphone permission sentence (provisional): the Mac shows it when it asks (NSMicrophoneUsageDescription
         // in desk-app/project.yml and desk-shell's Info.plist carry these words; BoothTests checks they agree).
-        "booth.micPermission": "Deckie Desk listens through the microphone to name the song playing from your crate. Nothing it hears is kept or sent anywhere.",
+        // Changed Dec 5, 2026 (D49): Booth records each set on this computer unless the DJ switches that off.
+        "booth.micPermission": "Deckie Desk listens through the microphone to name the song playing from your crate, and records each set on this computer unless you switch that off. Nothing it hears is sent anywhere.",
+        // new (Dec 5, 2026, D49): the set recording. The REC chip beside the listening controls says what the recording
+        // is doing now (the iPad's words), and is read out as "Set recording".
+        "booth.rec.label": "Set recording",
+        "booth.rec.recording": "REC {time}",
+        "booth.rec.paused": "REC paused",
+        "booth.rec.waiting": "REC waiting",
+        "booth.rec.cannot": "cannot record",
+        "booth.rec.notRecording": "not recording",
+        "booth.rec.off": "REC off",
+        // Its menu.
+        "booth.rec.pause": "Pause recording, keep listening",
+        "booth.rec.resume": "Resume recording",
+        "booth.rec.each": "Record each set",
+        "booth.rec.open": "Open the Sets folder",
+        "booth.rec.where": "Each set is saved on this computer only, in {folder}.",
+        // Why the set is not being recorded, said under the controls while it lasts. Listening goes on.
+        "booth.rec.why.diskFull": "The set is not being recorded: the disk is nearly full. Listening goes on.",
+        "booth.rec.why.writeFailed": "The set is not being recorded: Desk could not write to the file. Listening goes on.",
+        "booth.rec.why.cannotBegin": "The set is not being recorded: Desk could not make its file in the Sets folder. Listening goes on.",
+        // The line the first time Booth is switched on, and its button.
+        "booth.rec.notice": "Desk records the set while it listens: the sound, and a list of the songs it named. The recording stays on this computer, in {folder}. To stop recording, switch off Record each set in the REC menu.",
+        "booth.rec.noticeOk": "OK",
     ]
 }

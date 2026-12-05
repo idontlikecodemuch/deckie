@@ -55,6 +55,11 @@ the upload goes through the team's account signed in at Xcode > Settings > Accou
 (decided Nov 25, 2026: no app-specific password, no API key, no notarytool profile). Collecting the notarised app
 afterwards needs no sign-in: it staples Apple's ticket to the app Xcode sent.
 
+**First, raise the build number** (D50): add one to the repository's `BUILD` file (the iPad's copies with it,
+`deck-app/README.md`, TestFlight) and commit, so the hand-out says "Build 12" in its title bar, its app menu and its
+About box. Every build reads `BUILD` (the build step "Write the build number" puts it in Info.plist as
+`DeckieBuildNumber`; the release script writes and checks it again); a build with none says "Development build".
+
 **Then, from the main checkout**, with `Vendor/` filled as for the everyday build:
 
     bash desk-app/tools/release-mac.sh                  # build, sign, verify, package (nothing sent to Apple)
@@ -522,6 +527,14 @@ level, a state line and the song heard, the same bare mode as the pages' (`desk-
 Back to songs, another crate, a run (listening waits; it starts again when the run ends) or the window closing.
 macOS asks for the microphone once, with `NSMicrophoneUsageDescription` (DeskWords' `booth.micPermission`). The song
 shown is the listener's current named song, not yet the iPad's switching rule.
+
+Booth records each set while it listens (D49, Dec 5, 2026), as Deckie on the iPad does: the sound of the one input, as
+AAC at 128 kbps in an ADTS stream (`.aac`, which keeps everything written if Desk quits), with the set's log and
+tracklist beside it, in `~/Music/Deckie/Sets` (made on first use; `DECKIE_SETS_FOLDER` names another, and a stand-in
+input or `DECKIE_DESK_HOME` records into `Sets` in Desk's storage). The recorder is the core's (`DeskSetRecorder`,
+DeckieBooth's `SetLog`, shared with the iPad); the REC chip at the foot says what it is doing, and its menu pauses it,
+switches Record each set off or on (kept in Desk's storage, `booth-sets.json`) and opens the folder. The recording stays
+on the Mac; the music files are still never copied.
 
 ## Naming a song (research AA, route A: nothing leaves the Mac)
 

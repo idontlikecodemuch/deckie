@@ -254,6 +254,15 @@ public enum DeskWords {
         // the last line of the ⋯ menu. Mac: the About box, written there by desk-app/tools/release-mac.sh, which
         // reads this line, so keep it on one line of its own.
         "buildMark": "Test build of {mark}",
+        // new (Dec 5, 2026, D50): the build number a tester reads out (`DeskBuildNumber`): in the window's title, and
+        // first in the places above, with the build mark after it in smaller text. Clicking it copies `build.copy`.
+        // A Desk with no number (run from a checkout) says `build.development`, never nothing and never 0.
+        "build.number": "Build {n}",
+        "build.development": "Development build",
+        "build.title": "{app} · {build}",
+        "build.copy": "Deckie Desk for {platform}, {build}",
+        "build.copyHelp": "Click to copy which build this is, for a message to the person who gave you Desk",
+        "build.copied": "Copied: {text}",
         "quickStartTitle": "Quick start",
         "quickStartClose": "Close",
         "quickStartHide": "Hide",

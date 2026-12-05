@@ -4,6 +4,8 @@ import DeckieBuild
 import DeckieEngine
 import DeckieCrate
 import DeckieCore
+import DeckieDesk
+import AppKit
 
 /// Deckie Desk: the crate is built and looked after here. Folder in, crate out; names fixed; recognition
 /// signatures made on this Mac; the crate then moves to the iPad by AirDrop, iCloud Drive or Files.
@@ -59,6 +61,11 @@ struct DeskApp: App {
                 Button(Words.sendToIPad) { model.sendToIPad() }.disabled(model.crate == nil || model.running)
             }
             CommandGroup(replacing: .saveItem) {}
+            // Which build this is (D50), under About: "Build 12"; choosing it copies "Deckie Desk for Mac, Build 12"
+            // for a tester's message.
+            CommandGroup(after: .appInfo) {
+                Button(MacBuild.shown) { MacBuild.copy() }.help(Words.t("build.copyHelp"))
+            }
             // The quick start, any time (D46): the film, or its steps where it cannot play.
             CommandGroup(replacing: .help) {
                 Button(Words.t("quickStartMenu")) { model.showFilm = true }
@@ -68,6 +75,19 @@ struct DeskApp: App {
                     .keyboardShortcut("d", modifiers: [.command, .shift]).disabled(model.crate == nil)
             }
         }
+    }
+}
+
+/// The build number a tester reads out (D50): DeckieBuildNumber in the app's Info.plist, written from the repository's
+/// BUILD file by the build (desk-app/project.yml) and by tools/release-mac.sh. None: "Development build".
+enum MacBuild {
+    static var number: Int? { DeskBuildNumber.parse(Bundle.main.object(forInfoDictionaryKey: DeskBuildNumber.infoKey) as? String) }
+    /// "Build 12", or "Development build".
+    static var shown: String { DeskBuildNumber.shown(number) }
+    /// Copies "Deckie Desk for Mac, Build 12".
+    static func copy() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(DeskBuildNumber.copyText(number, platform: "Mac"), forType: .string)
     }
 }
 

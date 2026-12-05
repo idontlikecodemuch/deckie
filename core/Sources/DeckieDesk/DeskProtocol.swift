@@ -52,6 +52,8 @@ public final class DeskProtocol: @unchecked Sendable {
     public var soundWait: Double = SoundInputs.answerWithin
     /// Which hand-out file this engine came from (`DeskBuildMark`), sent in `hello` as `build`; nil from a checkout.
     public var buildMark: String?
+    /// The build number a tester reads out (`DeskBuildNumber`, D50), sent in `hello` as `buildNumber`; nil from a checkout.
+    public var buildNumber: Int?
 
     public init(home: DeskHome, output: @escaping Output, makeRun: @escaping RunMaker,
                 analysisCheck: () throws -> Void = { try Builder.checkEngine() },
@@ -158,7 +160,11 @@ public final class DeskProtocol: @unchecked Sendable {
               "quickStart": DeskQuickStart.hello(session.home),
               // Which hand-out file this is (an addition to protocol 2, Nov 29, 2026): the page shows it at the foot
               // of the crate menu, so a tester can say which build they have; null from a checkout.
-              "build": buildMark ?? NSNull()])
+              "build": buildMark ?? NSNull(),
+              // The build number (an addition to protocol 2, Dec 5, 2026, D50): "Build 12" in the window's title and
+              // first at the foot of the More menu; null from a checkout ("Development build").
+              "buildNumber": buildNumber.map { $0 as Any } ?? NSNull(),
+              "buildPlatform": DeskBuildNumber.here])
         lock.lock(); defer { lock.unlock() }
         sendState(); sendSongs()
     }
@@ -230,7 +236,8 @@ public final class DeskProtocol: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         let readOnly: Set<String> = ["state", "drives.list", "crate.songs", "source.removeCount", "run.nameDisc", "name.split",
                                      "song.audio", "song.cover", "lookup.sent", "run.stop", "crate.rename", "add.countStop",
-                                     "booth.inputs", "booth.stop", "booth.shuffle", "quickStart.dismiss", "quickStart.played"]
+                                     "booth.inputs", "booth.stop", "booth.shuffle", "booth.recordSettings", "booth.recordPause", "booth.openSets",
+                                     "quickStart.dismiss", "quickStart.played"]
         if running && !readOnly.contains(type) { fail(id, "busy", "a run is going"); return true }
         if lookingUp && !readOnly.contains(type) && type != "lookup.stop" { fail(id, "busy", "a lookup is going"); return true }
         do {
@@ -273,7 +280,7 @@ public final class DeskProtocol: @unchecked Sendable {
         switch type {
         case "state":
             reply(id); sendState(); sendSongs()
-        case "booth.inputs", "booth.listen", "booth.stop", "booth.shuffle":
+        case "booth.inputs", "booth.listen", "booth.stop", "booth.shuffle", "booth.recordSettings", "booth.recordPause", "booth.openSets":
             try boothRequest(type, obj, id)
         case "crate.show":
             stopBooth()

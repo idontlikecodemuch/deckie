@@ -73,8 +73,10 @@ extension DeskProtocol {
             let crateId = info.id
             // The Shuffle dial for the picks (added Nov 21, 2026; 0 to 1, the iPad's default 0.5 when not given).
             let shuffle = (obj["shuffle"] as? Double) ?? (obj["shuffle"] as? Int).map(Double.init) ?? 0.5
+            // Each set is recorded unless the DJ switched it off (D49, Dec 5, 2026; the setting is kept in Desk's storage).
+            let record = DeskSets.settings(session.home).recordEachSet ? setsFolder : nil
             let b = DeskBooth(crate: crate, indexAt: session.shelf.file(DeskBooth.indexFile, of: crateId), source: source,
-                              shuffle: shuffle) { [weak self] e in
+                              shuffle: shuffle, recordInto: record, recordAs: DeskSets.audio(environment: environment)) { [weak self] e in
                 self?.sendBooth(e, crate: crateId)
             }
             booth = b
@@ -95,9 +97,51 @@ extension DeskProtocol {
         case "booth.stop":
             stopBooth()
             reply(id)
+        case "booth.recordSettings":
+            // Added Dec 5, 2026 (D49): the set recording's two settings, read, or changed when given: `on` (record each
+            // set; off closes the recording going, on starts one at once while listening) and `noticeSeen` (the
+            // first-use line about recording was seen). The reply has both, the folder sets go to, and the recording now.
+            var s = DeskSets.settings(session.home)
+            let on = obj["on"] as? Bool, seen = obj["noticeSeen"] as? Bool
+            if let on { s.recordEachSet = on }
+            if let seen { s.noticeSeen = seen }
+            if on != nil || seen != nil { DeskSets.save(s, session.home) }
+            if let on { booth?.setRecording(into: on ? setsFolder : nil) }
+            reply(id, ["on": s.recordEachSet, "noticeSeen": s.noticeSeen, "folder": setsFolder.path,
+                       "recording": Self.recording(booth?.recording ?? DeskBooth.Recording(state: s.recordEachSet ? "notRecording" : "off",
+                                                                                         folder: setsFolder.path))])
+        case "booth.recordPause":
+            // Added Dec 5, 2026 (D49): pause the set's recording (listening goes on), or resume it.
+            guard let paused = obj["paused"] as? Bool else { throw RequestError(code: "bad_request", detail: "paused") }
+            booth?.setRecordingPaused(paused)
+            reply(id, ["paused": paused, "listening": booth != nil])
+        case "booth.openSets":
+            // Added Dec 5, 2026 (D49): the folder sets go to, made if it is not there yet, for the page to open with
+            // `shell.openFolder`.
+            do { try DeckieFiles.createDirectory(setsFolder) } catch { throw RequestError(code: "no_folder", detail: "\(error)") }
+            reply(id, ["path": setsFolder.path])
         default:
             throw RequestError(code: "unknown_type", detail: type)
         }
+    }
+
+    /// Where Booth's sets are recorded (`DECKIE_SETS_FOLDER` in the engine's environment, else Music/Deckie/Sets).
+    /// A stand-in input (`DECKIE_BOOTH_SOUND`, or a test's source) records into "Sets" in Desk's own storage unless
+    /// `DECKIE_SETS_FOLDER` names a folder: a check never writes to the user's Music folder.
+    var setsFolder: URL {
+        if environment[DeskSets.folderVariable] == nil, environment[Self.soundStandIn] != nil || makeSoundSource != nil {
+            return session.home.root.appendingPathComponent("Sets", isDirectory: true)
+        }
+        return DeskSets.folder(environment: environment)
+    }
+
+    /// The recording's state as `booth.recording` and the settings' reply say it.
+    static func recording(_ r: DeskBooth.Recording) -> [String: Any] {
+        var m: [String: Any] = ["state": r.state, "seconds": (r.seconds * 10).rounded() / 10]
+        if let f = r.file { m["file"] = f }
+        if let f = r.folder { m["folder"] = f }
+        if let w = r.reason { m["reason"] = w }
+        return m
     }
 
     /// Stops listening, if it is going (leaving the mode, another crate, a run, the engine quitting). Called with the
@@ -172,6 +216,11 @@ extension DeskProtocol {
             }
             send(["event": "booth.picks", "crate": crate, "for": p.forId, "shortlist": p.shortlist, "more": p.more,
                   "shuffle": p.shuffle, "picks": p.picks.map(pick), "morePicks": p.morePicks.map(pick)])
+        case let .recording(r):
+            // Added Dec 5, 2026 (D49): what the set's recording is doing.
+            var m = Self.recording(r)
+            m["event"] = "booth.recording"; m["crate"] = crate
+            send(m)
         case let .times(line):
             // Not a message: the engine's log (standard error), where the window passes it on, as before.
             FileHandle.standardError.write(Data("deckie-desk-engine: \(line)\n".utf8))
