@@ -895,10 +895,15 @@ Mac, Windows or Linux, came away with no recording and no list of what was playe
   the shared core (DeckieBooth's `SetLog`); the iPad's recorder and Desk's both use them, so a reader of one log reads
   the other. Fields are only added, never renamed.
 - **The audio.** On the Mac, AAC at 128 kbps in an ADTS stream, as on the iPad: it plays in ordinary players and keeps
-  everything up to the last buffer if Desk quits or the power goes. On Windows and Linux, 16-bit WAV with its sizes
-  written after every block, so a sudden stop leaves a file that opens: no encoder is added (Windows' own AAC encoder
-  would need new, untested code in the engine and is missing from some editions of Windows; Linux has none that every
-  computer has; GPL and LGPL encoders are out). A WAV hour is about 635 MB at 44.1 kHz stereo and 691 MB at 48 kHz.
+  everything up to the last buffer if Desk quits or the power goes. On Linux, 16-bit WAV with its sizes written after
+  every block, so a sudden stop leaves a file that opens (Linux has no AAC encoder that every computer has; GPL and
+  LGPL encoders are out). A WAV hour is about 635 MB at 44.1 kHz stereo and 691 MB at 48 kHz.
+- **Windows records AAC too (decided later the same day, Dec 5).** Before the next hand-out, Desk on Windows records
+  AAC at 128 kbps in an ADTS stream through Windows' own AAC encoder (Media Foundation, opened at run time beside the
+  reader that already reads AAC; nothing added), so an hour is about 58 MB as on the Mac and the iPad, not 635 MB of
+  WAV. The encoder is chosen at the start of each recording; where it is missing (Windows "N" editions, a server
+  without the media features) or will not take the input (it takes 44.1 and 48 kHz), the set is WAV and the log says
+  why, once. The DJ's words do not change.
 - **Where it goes.** `Music/Deckie/Sets` in the user's own Music folder, made on first use, on all three: a place a DJ
   finds without help. On Windows, a Music folder that OneDrive keeps is passed over for the one in the user's profile,
   because a recording never leaves the computer. Never inside the crate file.

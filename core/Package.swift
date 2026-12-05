@@ -111,7 +111,8 @@ let package = Package(
         // only; only DeckieDesk depends on it (NetworkIsolationTests checks no other source names a networking API).
         .target(name: "DeckieLookup"),
         .target(name: "DeckieDesk", dependencies: ["DeckieBuild", "DeckieEngine", "DeckieCrate", "DeckieCore", "DeckieDecode",
-                                                   "DeckieDisc", "DeckieLookup", "DeckieCapture", "DeckieRecognition", "DeckieBooth"]),
+                                                   "DeckieDisc", "DeckieLookup", "DeckieCapture", "DeckieRecognition", "DeckieBooth",
+                                                   "CMediaFoundation"]),
         // deckie-lookup-trial: the lookup measured on a folder of music with its tags hidden from it (a development tool,
         // run only with the owner's say-so on his own music).
         .executableTarget(name: "deckie-lookup-trial", dependencies: ["DeckieDesk", "DeckieLookup", "DeckieBuild", "DeckieDecode",

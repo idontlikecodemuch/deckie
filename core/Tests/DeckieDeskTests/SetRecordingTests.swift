@@ -11,6 +11,24 @@ import DeckieTestSupport
 @Suite(.serialized, .timeLimit(.minutes(2))) struct SetRecordingTests {
     static func folder(_ name: String) throws -> URL { try scratch(name).appendingPathComponent("Sets", isDirectory: true) }
 
+    /// Where AAC is recorded: the Mac (AVFoundation) and Windows (Media Foundation); Linux records WAV.
+    static var aacHere: Bool {
+        #if canImport(AVFoundation) || os(Windows)
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    /// An AAC recording that fell back to WAV here is said loudly and fails: on Windows it means the encoder is missing
+    /// on this machine, and AAC there is unverified.
+    static func requireAAC(_ log: SetLog.Log, _ what: String) {
+        guard !log.audioFile.hasSuffix(".aac") else { return }
+        let why = (log.notes ?? []).map(\.text).first { $0.hasPrefix("AAC could not be used") } ?? "no reason noted"
+        print("SET RECORDING AAC NOT MADE ON THIS MACHINE (\(what)): \(why). AAC recording is unverified here.")
+        Issue.record("AAC was asked for and \(log.audioFile) was written instead: \(why)")
+    }
+
     static func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted() }
 
     static func log(_ folder: URL) throws -> SetLog.Log {
@@ -26,9 +44,7 @@ import DeckieTestSupport
     /// Two songs and a blend between them, then a third: the audio is as long as the sound given and opens; the log
     /// has one entry per song shown, in order, at times inside the recording; the tracklist a line for each.
     @Test(arguments: [DeskSets.Audio.wav, .aac]) func aSetOfSongsWithABlendIsRecordedWithItsLog(_ audio: DeskSets.Audio) throws {
-        #if !canImport(AVFoundation)
-        if audio == .aac { return }
-        #endif
+        if audio == .aac && !Self.aacHere { return }
         let (home, id, crate) = try BoothTests.home("rec-set-\(audio.rawValue)", songs: 5, scored: true)
         let sets = try Self.folder("rec-set-files-\(audio.rawValue)")
         let a = BoothTests.sound(song: 2, from: 5, seconds: 12), b = BoothTests.sound(song: 4, from: 3, seconds: 14)
@@ -59,11 +75,19 @@ import DeckieTestSupport
         #expect(log.recordedBy == "Deckie Desk" && log.hearing == "deckie")
         let summary = try #require(log.summary)
         #expect(abs(summary.seconds - seconds) < 0.11 && summary.buffersFailed == 0 && !summary.nothingRecorded, "\(summary)")
+        if audio == .aac { Self.requireAAC(log, "the set with a blend") }
         #expect(log.audioFile.hasSuffix("." + audio.rawValue) && log.audioFile.hasPrefix("Deckie set "))
 
-        let decoded = try AudioDecoder.decode(try Self.audio(sets))
+        // Read back with Desk's own reader (Core Audio on the Mac, Media Foundation on Windows).
+        let file = try Self.audio(sets)
+        let decoded = try AudioDecoder.decode(file)
         #expect(decoded.channelCount == 2 && decoded.sampleRate == 48000)
-        #expect(abs(decoded.duration - seconds) < (audio == .wav ? 0.001 : 0.1), "\(decoded.duration) against \(seconds)")
+        let off = decoded.frames - mixed.count / 2
+        let bytes = ((try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? NSNumber)?.doubleValue ?? 0
+        print("SET RECORDING \(audio.rawValue.uppercased()) read back: \(decoded.frames) frames for \(mixed.count / 2) recorded "
+              + "(\(off) frames off), \(Int(bytes)) bytes for \(seconds) s = \(String(format: "%.1f", bytes / seconds * 3600 / 1e6)) MB per hour")
+        // WAV exactly; AAC within a frame or two of 1,024 samples (the encoder's lead-in and the last frame's padding).
+        #expect(abs(off) <= (audio == .wav ? 0 : 2 * 1024 + 64), "\(decoded.frames) frames against \(mixed.count / 2)")
         let list = try String(contentsOf: sets.appendingPathComponent(log.audioFile.replacingOccurrences(of: "." + audio.rawValue, with: " tracklist.txt")),
                               encoding: .utf8)
         #expect(list.hasPrefix("Deckie set recorded ") && list.contains("audio: \(log.audioFile)"))
@@ -115,9 +139,7 @@ import DeckieTestSupport
     /// A sudden stop (Desk quits, the power goes): nothing is closed, yet the audio opens with everything written and
     /// the log is valid JSON with the song in it.
     @Test(arguments: [DeskSets.Audio.wav, .aac]) func aSuddenStopLeavesAFileThatOpensAndAValidLog(_ audio: DeskSets.Audio) throws {
-        #if !canImport(AVFoundation)
-        if audio == .aac { return }
-        #endif
+        if audio == .aac && !Self.aacHere { return }
         let sets = try Self.folder("rec-sudden-\(audio.rawValue)")
         let r = DeskSetRecorder(folder: sets, audio: audio)
         let f = SoundFormat(rate: 48000, channels: 2)
@@ -130,10 +152,60 @@ import DeckieTestSupport
         let copy = try Self.folder("rec-sudden-copy-\(audio.rawValue)")
         try FileManager.default.copyItem(at: sets, to: copy)
         let log = try Self.log(copy)
+        if audio == .aac { Self.requireAAC(log, "the sudden stop") }
         #expect(log.entries.map(\.id) == ["song1"] && log.summary == nil)
         let decoded = try AudioDecoder.decode(try Self.audio(copy))
         #expect(decoded.duration > (audio == .wav ? 2.999 : 2.5), "\(decoded.duration)")
         r.finish()
+    }
+
+    /// The AAC encoder missing (switched off for the test, as on a Windows "N" edition): the set is recorded as WAV and
+    /// the log says why, once; listening and the log are as before.
+    @Test func noEncoderFallsBackToWAVAndSaysWhy() throws {
+        let sets = try Self.folder("rec-no-encoder")
+        DeskSets.encoderSwitchedOff = true
+        defer { DeskSets.encoderSwitchedOff = false }
+        let r = DeskSetRecorder(folder: sets, audio: .aac)
+        let f = SoundFormat(rate: 48000, channels: 2)
+        for _ in 0..<10 { r.append([Float](repeating: 0.1, count: 9600), f) }
+        r.settle()
+        #expect(r.current.state == "recording")
+        r.finish()
+        let log = try Self.log(sets)
+        #expect(log.audioFile.hasSuffix(".wav"), "\(log.audioFile)")
+        let notes = (log.notes ?? []).map(\.text).filter { $0.hasPrefix("AAC could not be used") }
+        #expect(notes == ["AAC could not be used (the AAC encoder is switched off for a test (DECKIE_SETS_NO_ENCODER)); recorded as WAV"], "\(notes)")
+        #expect(try AudioDecoder.decode(try Self.audio(sets)).frames == 48000)
+    }
+
+    /// Windows' encoder takes 44.1 and 48 kHz; another rate is WAV, said why. Off Windows the writer says Media
+    /// Foundation is not there.
+    @Test func windowsWriterSaysWhatItWillNotTake() throws {
+        let folder = try Self.folder("rec-mf")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        #expect(throws: DeskError.self) { try MFAACSetFile(folder.appendingPathComponent("a.aac"), rate: 22050, channels: 2) }
+        #if os(Windows)
+        for (rate, ch) in [(44100, 1), (44100, 2), (48000, 1), (48000, 2)] {
+            let url = folder.appendingPathComponent("tone \(rate) \(ch).aac")
+            let w: MFAACSetFile
+            do { w = try MFAACSetFile(url, rate: rate, channels: ch) } catch {
+                print("SET RECORDING AAC NOT MADE ON THIS MACHINE (\(rate) Hz, \(ch) ch): \(error). AAC recording is unverified here.")
+                Issue.record("Windows' AAC encoder would not open at \(rate) Hz, \(ch) channels: \(error)")
+                continue
+            }
+            let frames = rate * 2
+            let tone = (0..<frames * ch).map { i in Float(0.3 * sin(Double(i / ch) * 2 * .pi * 440 / Double(rate))) }
+            try w.write(tone, frames: frames)
+            w.close()
+            let back = try AudioDecoder.decode(url)
+            print("SET RECORDING AAC \(rate) Hz \(ch) ch: \(back.frames) frames read back for \(frames) written, "
+                  + "\(back.sampleRate) Hz, \(back.channelCount) ch")
+            #expect(back.sampleRate == rate && back.channelCount == ch)
+            #expect(abs(back.frames - frames) <= 2 * 1024 + 64, "\(back.frames) against \(frames)")
+        }
+        #else
+        #expect(throws: DeskError.self) { try MFAACSetFile(folder.appendingPathComponent("b.aac"), rate: 48000, channels: 2) }
+        #endif
     }
 
     /// A stretch with no sound is a gap in the log, with its length.
