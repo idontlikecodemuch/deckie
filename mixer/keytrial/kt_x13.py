@@ -128,6 +128,15 @@ WHAT COUNTS, fixed here.
     than each of R0, R1, R2.
   A missing key is better than a wrong one: the candidate's wrong keys shown per 100 songs, pooled, are set beside
     the published file's; more of them is reported as a cost whatever else is gained.
+=====================================================================================================================
+ADDED ON DEC 5, 2026, AFTER EVERY READER ABOVE HAD BEEN SCORED (not part of the plan, and nothing is chosen from it).
+  Asked for by the session keeping the key trials in step, after key trial X19 (on main) found that over every clip
+  Apple's lead is the home note. For each reader, on the clips with an Apple key (X19's clips): the home note of its
+  likeliest key right, on every clip, and on the clips where the published file's answer is "not sure" (neither a
+  key nor a home note reaches 0.5). One table, marked as added; no design, candidate, rule or other table changed.
+  Also after scoring: `cost` times each reading as the best of fifteen in place of the middle of seven (the first
+  timing, taken while other work ran, put design B at 1.4 and 2.2 times the shipped reader on two runs; it is two
+  models of the shipped size).
 ====================================================================================================================="""
 import os, sys, json, csv, time, hashlib, collections, subprocess, warnings
 warnings.filterwarnings("ignore")
@@ -528,6 +537,23 @@ def main_tables():
                 out.append(f"| Range of {ts[0]} to {ts[2]} | " + " | ".join(f1(float(np.ptp([fig[(n, t)][k] for t in ts]))) for k, _ in COLS) + " |")
         y, a = (pool["y"], pool["apple"]) if n == "pooled" else (Ds[n]["y"], Ds[n]["apple"]); has = a >= 0; fa = figures(y[has], a[has], np.ones(has.sum()))
         out.append(f"| Apple ({int(has.sum()):,} clips it gave a key) | 100.0 | {f1(fa['exact'])} | {f1(100 - fa['exact'])} | " + " | ".join(f1(fa[k]) for k, _ in COLS[3:]) + " |"); out.append("")
+    # ADDED AFTER SCORING (see the top): the home note, on X19's clips
+    out += ["### Added after every reader was scored: the home note (key trial X19's measure)", "",
+            "Asked for on Dec 5, 2026, after the tables above existed; nothing was chosen from it. On the clips with an Apple key, the home note of each reader's likeliest key right: on every clip, and on the clips where the published file is not sure (neither a key nor a home note reaches 0.5).", ""]
+    ns = {}
+    for n in POOLED: P = Ds[n]["P"]["S"]; ns[n] = (P.max(1) < 0.5) & ((P[:, :12] + P[:, 12:]).max(1) < 0.5) & (Ds[n]["apple"] >= 0)
+    cnt = lambda sel: sum(int(sel(n).sum()) for n in POOLED)
+    hd = ["Pooled", "MTG", "GiantSteps Key", "GTZAN"]
+    out += ["| Reader | " + " | ".join(f"{h}, every clip" for h in hd) + " | " + " | ".join(f"{h}, the file not sure" for h in hd) + " |", "|---|" + "---:|" * 8,
+            "| Clips | " + " | ".join(f"{x:,}" for x in [cnt(lambda n: Ds[n]["apple"] >= 0)] + [int((Ds[n]["apple"] >= 0).sum()) for n in POOLED] + [cnt(lambda n: ns[n])] + [int(ns[n].sum()) for n in POOLED]) + " |"]
+    def home_row(name, top):
+        cells = []
+        for sel in (lambda n: Ds[n]["apple"] >= 0, lambda n: ns[n]):
+            hit = {n: (top(n) % 12 == Ds[n]["y"] % 12)[sel(n)] for n in POOLED}
+            cells += [f1(pct(sum(int(h.sum()) for h in hit.values()), sum(len(h) for h in hit.values())))] + [f1(pct(int(hit[n].sum()), len(hit[n]))) for n in POOLED]
+        return f"| {name} | " + " | ".join(cells) + " |"
+    for t in tags: out.append(home_row(nm[t], lambda n, t=t: Ds[n]["top"][t]))
+    out.append(home_row("Apple", lambda n: Ds[n]["apple"])); out.append("")
     # the candidates' three answers
     out += ["### The candidates' three answers, pooled and on each set", "", "| Set | Reader | A key, percent of songs | Home note only | Those home notes right | Not sure |", "|---|---|---:|---:|---:|---:|"]
     for n, title in (("pooled", "Pooled, 2,711"),) + SETS:
@@ -586,7 +612,7 @@ def main_tables():
     out += [f"Design A's judge, chosen on the {ch['validation_recordings']} validation recordings (balanced mode accuracy at the true home note, read as shipped): J1 {100 * ch['validation_balanced_mode_accuracy_as_shipped']['J1']:.1f}, J2 {100 * ch['validation_balanced_mode_accuracy_as_shipped']['J2']:.1f}; chosen: {ch['judge']}.", ""]
     cp = os.path.join(CACHE, "x13_cost.json")
     if os.path.exists(cp):
-        c = json.load(open(cp)); out += ["### What each design costs", "", "| Reader | Files | Numbers | Bytes as 16-bit numbers | Model time for a two-minute song, this machine, one thread, the Python reference | Against the shipped reader |", "|---|---:|---:|---:|---:|---:|"]
+        c = json.load(open(cp)); out += ["### What each design costs", "", "| Reader | Files | Numbers | Bytes as 16-bit numbers | Model time for a two-minute song, this machine, one thread, the Python reference, best of fifteen | Against the shipped reader |", "|---|---:|---:|---:|---:|---:|"]
         for k in ("shipped", "A", "B"):
             v = c[k]; out.append(f"| {v['name']} | {v['files']} | {v['numbers']:,} | {v['bytes']:,} | {v['seconds']:.3f} s | {v['seconds'] / c['shipped']['seconds']:.2f} times |")
         out += ["", f"The spectrogram (shared by every design) takes {c['front_seconds']:.3f} s for the same song here. Design A's judge reads 126 of the 148 bands the trial caches, so the shipped front end's 126 bands would become 148 (the same transform, 22 more band sums a frame).", ""]
@@ -612,8 +638,8 @@ def main_cost():
     cut = lambda n: np.concatenate([flat[:len(flat) - 48 * 24 - 24], np.zeros(48 * n + n, np.float16)])   # the same shape with n answers (time and size only)
     def secs(f):
         f(); t = []
-        for _ in range(7): t0 = time.time(); f(); t.append(time.time() - t0)
-        return float(np.median(t))
+        for _ in range(15): t0 = time.time(); f(); t.append(time.time() - t0)
+        return float(min(t))
     one = secs(lambda: scores(L, flat, 24)); two = secs(lambda: scores(L, cut(2), 2)); twelve = secs(lambda: scores(L, cut(12), 12))
     y = rng.standard_normal(44100 * 120).astype(np.float32); KE.logspec(y[:44100]); front = secs(lambda: KE.logspec(y))
     c = {"shipped": {"name": "The shipped reader: one model", "files": 1, "numbers": int(len(flat)), "bytes": 2 * int(len(flat)), "seconds": one},
