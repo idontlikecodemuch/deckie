@@ -162,7 +162,7 @@ def sheets():
 
 # ------------------------------------------------------------------------------------------------ YAMNet's style classes
 def audio_of(code, adir, cid):
-    pats = {"mtg": f"{cid}.*", "gs": f"{cid}.LOFI.mp3", "gtzan": f"*/{cid}.wav"}[code]
+    pats = {"mtg": f"{cid} *.mp3", "gs": f"{cid}.LOFI.mp3", "gtzan": f"*/{cid}.wav"}[code]
     hits = sorted(glob.glob(os.path.join(adir, "**", pats), recursive=True))
     return hits[0] if hits else None
 
