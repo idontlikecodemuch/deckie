@@ -1,0 +1,8 @@
+run	recipe	seed	command	numbers	bytes	sha256	stopped_at_pass	validation_exact	validation_exact_as_shipped	lean	temperature	training_minutes	picked_up_after_passes
+S	published file		core/Tools/fetch-key-model.sh	235598	471196	2b4fe8fabf4fc5bd301e04af6c136afe76399f0077984a7f5df78b0ba0b07f7d				0.1097	1.3522	
+R0	shipped	400	python kt_x14.py train shipped 400 --threads 1	235598	471196	626631b6087b1827d9a507172cc2bc8beef39e4b2dc82559ad7f84a8d532e492	120	68.6	69.1	0.1097	1.3984	272	none
+R1	shipped	1	python kt_x14.py train shipped 1 --threads 1	235598	471196	4b103b7721048313a7b631fd1e0e3135654712fa9639b5acd8b54902df57fe5f	88	69.1	68.6	0.1097	1.3077	253	none
+R2	shipped	2	python kt_x14.py train shipped 2 --threads 1	235598	471196	6649c38d1d8c865538a0a85573840d8c7a56b235512f2c0597e6d40c5323e225	80	69.1	68.6	0.1097	1.3077	260	none
+D0	sustained	400	python kt_x14.py train sustained 400 --threads 1	235900	471800	7ff1d789be75c53a122f7f3a9c0e6212144917ca6c494c540fb191ec967c7586	100	69.1	68.6	0.1097	1.3522	261	none
+D1	sustained	1	python kt_x14.py train sustained 1 --threads 1	235900	471800	84961104d042aa7ee9ac60a95145d3c5907d93f9998c65259a74af52aebbd09e	72	68.1	68.1	0.1097	1.2645	262	none
+D2	sustained	2	python kt_x14.py train sustained 2 --threads 1	235900	471800	4d903e1b953d86a73b998a955fe58f03f92a28694a6a51fcd9ffb1f473dfb3df	76	67.0	66.0	0.1097	1.3077	261	none
