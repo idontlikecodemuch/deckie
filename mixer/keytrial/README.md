@@ -234,6 +234,7 @@ venv/bin/python kt_x8.py check && venv/bin/python kt_x8.py report     # -> x8_ma
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
 | `kt_x8_made.py`, `kt_x8.py` | research X8: the generator of twin pieces, and the trial (training, reading as shipped, the tables) |
 | `kt_x18.py` | key trial X18: Apple's reader and Deckie's together, seven rules on letter X9's pooled set, from the sheets alone (`x18_both_readers_results.md`) |
+| `kt_x20.py`, `x20_test.tsv`, `x20_train.tsv` | key trial X20: open songs for people to label (the sealed test batch and the training batch: id, source, licence, style), a sample fetched for the labelling page, training songs picked by the readers' doubt, and two labellers compared (`docs/research/x20-labelling-plan.md`, `tools/key-labelling/`) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -265,4 +266,16 @@ python kt_x10.py train student 400 --threads 2           # the candidate (also: 
 python kt_x10.py read --jobs 3 && python kt_x10.py tables
 python kt_x10.py export student 400                      # the file, outside the repository
 python kt_x10.py parity <file> ../../core/.build/release/deckie-keyparity
+```
+
+## Key trial X20: songs for people to label (Dec 5, 2026)
+
+`kt_x20.py` (standard library only). The plan, the sources and the method are in `docs/research/x20-labelling-plan.md`;
+the page is `tools/key-labelling/`. Nothing fetched is committed; use a folder outside the repository.
+
+```bash
+python3 kt_x20.py survey <data>                         # catalogues and counts by style and licence
+python3 kt_x20.py lists <data>                          # -> x20_test.tsv, x20_train.tsv; <data>/x20_pool.tsv, x20_check.tsv
+python3 kt_x20.py fetch <data> x20_train.tsv --n 100 --with-checks 5 --seed 1   # songs and the page's list
+python3 kt_x20.py compare labels-A.csv labels-B.csv --checks <data>/x20_check.tsv --out agreed.csv
 ```
