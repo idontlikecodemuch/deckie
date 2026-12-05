@@ -227,3 +227,22 @@ python kt_x9.py manifest giantsteps <folder> <out.json>           # on the Mac: 
 - **Scores.** Exact key; home note (exact or the parallel key); mode given the right home note; within one step on
   the Camelot wheel (exact, relative, or a fifth either way); and, when a reader may decline, the share of clips shown
   a key and how often a shown key is right.
+
+## Key trial X10: the model taught again by the shipped model
+
+`kt_x10.py` (Dec 4, 2026; the plan fixed at its top before any test score). The published model, read at twelve
+pitch shifts, labels the open recordings (the Free Music Archive's CC BY, CC0 and public-domain clips, and the
+Freesound Loop Dataset's CC0 and CC BY loops with no human key); a fresh model of the shipped shape learns from those
+soft labels and the human labels. Results: `x10_core_model_results.md`; per-clip sheets `x10_clips_*.tsv`. The
+loops and FMAK songs go under `$DECKIE_KT_DATA` as for X3 and X4; GTZAN, for the measure added after scoring, is
+linked in as `$DECKIE_KT_DATA/gtzan` from `x9_fetch.sh`'s folder.
+
+```bash
+python kt_x10.py fetch --jobs 6                          # label tables and the training audio; the published model
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 3 && python kt_x10.py feats --jobs 4
+python kt_x10.py teacher --jobs 2                        # the published model reads the open recordings
+python kt_x10.py train student 400 --threads 2           # the candidate (also: shipped 400|1|2, student 1|2)
+python kt_x10.py read --jobs 3 && python kt_x10.py tables
+python kt_x10.py export student 400                      # the file, outside the repository
+python kt_x10.py parity <file> ../../core/.build/release/deckie-keyparity
+```
