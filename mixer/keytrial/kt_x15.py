@@ -111,7 +111,7 @@ NOT DONE IN THIS CYCLE. The Swift reader (LearnedKey.swift) is not changed and n
   here is the Python reference of that reader's arithmetic with the weight added. What the port needs is written in
   the results.
 =====================================================================================================================
-ADDED ON DEC 5, 2026, AT 15:00 UTC, BEFORE THE CANDIDATE WAS NAMED AND BEFORE ANY TEST CLIP WAS READ. The machine was
+ADDED ON DEC 5, 2026, AT 14:55 UTC, BEFORE THE CANDIDATE WAS NAMED AND BEFORE ANY TEST CLIP WAS READ. The machine was
 paused during the first trainings and all six were lost unfinished (passes 64 to 72 of 120); they were started again
 from nothing with the same seeds, with a save point every fourth pass. While they ran, key trial X19 arrived on main
 (x19_three_parts_results.md): over every clip given a key, Apple's lead is mostly the home note, not the mode, and it
