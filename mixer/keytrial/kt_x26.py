@@ -303,11 +303,13 @@ def main_tables():
             out.append(f"| {n} | Deckie {label} | {int(s.sum())} | {pct(D['dh'][s]):.1f} | {pct(D['ah'][s]):.1f} | {pct(D['bass_right'][s]):.1f} | {pct(two[s]):.1f} | {f1(pct(D['bass_right'][s & ~D['dh']]))} | {gain:+.1f} |")
     # question 4: quarters
     out += ["", "### Question 4: the doubted clips whose home note Deckie has wrong, read a quarter at a time", "",
-            "| Set | Not-sure clips with the home note wrong | The label's home note is the likeliest in some quarter, percent | in two quarters or more | The four quarters give one home note |", "|---|---:|---:|---:|---:|"]
+            "For comparison (added after the first tables were seen): how often any one other note, neither the label's home note nor the whole clip's answer, is the likeliest in some quarter.", "",
+            "| Set | Not-sure clips with the home note wrong | The label's home note is the likeliest in some quarter, percent | in two quarters or more | Any one other note, in some quarter | The four quarters give one home note |", "|---|---:|---:|---:|---:|---:|"]
     some = {}
     for n in SETS:
         D = S[n]; s = g(D, "none") & ~D["dh"]; cnt = np.array([(home(q[q >= 0]) == home(y)).sum() for q, y in zip(D["Q"], D["y"])])
-        some[n] = pct(cnt[s] >= 1); out.append(f"| {n} | {int(s.sum())} | {some[n]:.1f} | {pct(cnt[s] >= 2):.1f} | {pct(D['q_agree'][s]):.1f} |")
+        other = [np.mean([(home(q[q >= 0]) == h).any() for h in range(12) if h != home(y) and h != home(d)]) for q, y, d in zip(D["Q"][s], D["y"][s], D["deckie"][s])]
+        some[n] = pct(cnt[s] >= 1); out.append(f"| {n} | {int(s.sum())} | {some[n]:.1f} | {pct(cnt[s] >= 2):.1f} | {pct(other):.1f} | {pct(D['q_agree'][s]):.1f} |")
     # question 5: how close
     out += ["", "### Question 5: how close Deckie is, from its 24 probabilities", "",
             "| Set | Group | Clips | The label's key is the likeliest | second | third | lower | likeliest or second | The likeliest two keys are: parallel | relatives | neighbouring scales | further |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
