@@ -88,7 +88,21 @@ THE QUESTIONS, AND WHAT EACH ANSWER WOULD MEAN FOR THE TRIALS NOW RUNNING.
   Not addressed by any measurement here: weights shared across the twelve keys (X17), and the lean that follows the
   style (X25), which is about the mode.
 
+ADDED ON DEC 5, 2026, AFTER THE FIRST TABLES WERE SEEN, AND BEFORE THIS MEASUREMENT WAS MADE. The first tables showed
+  that on the doubted clips the model's home note changes from one quarter of the clip to the next (the four quarters
+  give one home note on about 3 percent of them, against 70 to 74 percent of the clips shown a key). That can mean
+  two things, and the model's own readings cannot tell them apart.
+  8. Does the music change, or does the model waver?
+       notes steady       for each quarter of the clip, the 12 shares of the pitched sound by pitch class (as in
+                          "notes in use"); the mean of the six correlations between quarters. No model is involved.
+       The doubted clips' notes are less steady (by the same rule: the chance that a doubted clip scores higher than
+         a shown one is 0.40 or less on both club sets): the music itself moves, so part of the doubt is honest, and
+         what helps is reading the moments in order (X23) or weighing them (X15).
+       As steady as in shown clips: the music holds still and the model wavers on it. Its hearing is not robust
+         there; that favours learning from more audio or more labels (X24, X20) over another way of pooling moments.
+
   python kt_x26.py measure <folder x9_fetch.sh filled> [--jobs 4]   # needs the audio and letter X11's cache; writes x26_clips.tsv
+  python kt_x26.py steady                                           # question 8: adds a column to x26_clips.tsv; needs the cache
   python kt_x26.py tables                                           # from x26_clips.tsv and the committed sheets alone"""
 import os, sys, csv
 import numpy as np
@@ -204,6 +218,29 @@ def main_measure(x9, jobs):
             f.write(f"{name}\t{cid}\t{c[cut]:.4f}\t" + "\t".join(str(a[k]) if isinstance(a[k], int) else f"{a[k]:.4f}" for k in FIELDS) + "\n")
     print(f"{len(res)} clips measured -> {SHEET}")
 
+def notes_steady(L):
+    """Question 8: the mean correlation between the four quarters' 12 shares of pitched sound."""
+    from scipy.ndimage import median_filter
+    m = np.expm1(L.astype(np.float32)); r = np.maximum(m - median_filter(m, size=(1, 25), mode="nearest"), 0)[:, 14:140]; n = len(r); ch = np.zeros((4, 12))
+    for i in range(4):
+        band = r[i * n // 4:(i + 1) * n // 4].sum(0)
+        for b, v in enumerate(band):
+            g = b + 14; k = (2 + g // 2) % 12
+            if g % 2 == 0: ch[i, k] += v
+            else: ch[i, k] += v / 2; ch[i, (k + 1) % 12] += v / 2
+    if (ch.sum(1) <= 0).any(): return float("nan")
+    c = np.corrcoef(ch); return float(c[np.triu_indices(4, 1)].mean())
+
+def main_steady():
+    import kt_x11 as X11
+    rows = list(csv.DictReader(open(SHEET), delimiter="\t")); cols = [c for c in rows[0] if c != "notes_steady"] + ["notes_steady"]
+    for r in rows:
+        fp = X11.cache(f"x11_gtzan/{r['id']}.npz") if r["set"] == "GTZAN" else os.path.join(kt.CACHE, "feat", r["id"] + ".npz"); r["notes_steady"] = f"{notes_steady(np.load(fp)['L']):.4f}"
+    with open(SHEET, "w") as f:
+        f.write("\t".join(cols) + "\n")
+        for r in rows: f.write("\t".join(r[c] for c in cols) + "\n")
+    print(f"notes steady added for {len(rows)} clips")
+
 # ------------------------------------------------------------------------------------------------ the tables
 def chance_higher(a, b):
     """The chance that a value drawn from a is higher than one from b (ties count half)."""
@@ -220,7 +257,7 @@ def main_tables():
     for r in csv.DictReader(open(SHEET), delimiter="\t"): M[r["set"], r["id"]] = r
     for n in SETS:
         D = S[n]
-        for k in ("drums_only",) + FIELDS: D[k] = np.array([float(M[n, i][k]) for i in D["ids"]])
+        for k in ("drums_only", "notes_steady") + FIELDS: D[k] = np.array([float(M[n, i][k]) for i in D["ids"]])
         D["dh"] = home(D["deckie"]) == home(D["y"]); D["ah"] = home(D["apple"]) == home(D["y"])
         D["scale_fits"] = D["best_scale"] == scale(D["y"]); D["bass_right"] = D["bass_note"] == home(D["y"])
         Q = np.stack([D[f"q{i}"] for i in (1, 2, 3, 4)], 1).astype(int); D["Q"] = Q
@@ -232,7 +269,8 @@ def main_tables():
     verdicts = {}
     # measurements with a scale
     scaled = (("pitched", "Pitched share, percent", 100), ("drums_only", "Drums-only moments, percent of the clip", 100), ("notes", "Notes in use", 1), ("above_bass", "Pitched sound above 220 Hz, percent", 100),
-              ("below55", "Bass energy under 55 Hz, percent of the bass", 100), ("beat", "Beat strength, 0 to 100", 100), ("tempo", "Tempo found, beats a minute", 1))
+              ("below55", "Bass energy under 55 Hz, percent of the bass", 100), ("beat", "Beat strength, 0 to 100", 100), ("tempo", "Tempo found, beats a minute", 1),
+              ("notes_steady", "Notes steady between quarters, 0 to 100 (question 8, added later)", 100))
     out += ["", "### Measurements with a scale: the middle clip of each group", "",
             "\"Chance higher\" is the chance that a not-sure clip scores higher than a clip shown a key; 0.50 is no difference.", "",
             "| Measurement | Set | Deckie shows a key | home note only | not sure | chance higher | not sure, Apple has the home note | not sure, Apple has not | differs by the rule |", "|---|---|---:|---:|---:|---:|---:|---:|---|"]
@@ -304,6 +342,8 @@ def main_tables():
             + ("half or more on both club sets: a cue that breaks the tie would be enough." if all(top2[n] >= 50 for n in CLUB) else "under half on both club sets: Deckie does not hear the key there." if all(top2[n] < 50 for n in CLUB) else "half or more on one club set only.")
             + " The likeliest two keys there (parallel, relatives, neighbouring scales, further), percent: " + "; ".join(f"{n} " + ", ".join(f"{x:.0f}" for x in pair[n]) for n in SETS) + ".",
             f"6. **Is the beat as strong and steady?** Beat strength differs: {yn(v['beat'][0])} ({cl(v['beat'][1])}). Tempo steady differs: {yn(v['steady'][0])} ({pl(v['steady'][1])}).",
+            f"8. **Does the music change, or does the model waver?** (added after the first tables) Notes steady differs: {yn(v['notes_steady'][0])} ({cl(v['notes_steady'][1])}): "
+            + ("the doubted clips' notes are less steady: the music itself moves." if v['notes_steady'][0] and all(v['notes_steady'][1][n] <= 0.40 for n in CLUB) else "the notes are as steady as in shown clips: the music holds still and the model wavers on it." if not v['notes_steady'][0] else "the doubted clips' notes are steadier."),
             f"7. **A few genres?** Genres with twice the overall share of not-sure clips hold {100 * heavy / ns.sum():.1f} percent of them: " + ("half or more: the weakness is by style." if heavy >= ns.sum() / 2 else "under half: it is spread."), ""]
     body = "\n".join(out) + "\n"; print(body)
     s = open(RESULTS).read() if os.path.exists(RESULTS) else ""
@@ -313,4 +353,5 @@ def main_tables():
 if __name__ == "__main__":
     a = sys.argv
     if a[1] == "measure": main_measure(a[2], int(a[a.index("--jobs") + 1]) if "--jobs" in a else 4)
+    elif a[1] == "steady": main_steady()
     elif a[1] == "tables": main_tables()
