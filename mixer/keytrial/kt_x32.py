@@ -351,7 +351,7 @@ def main_tables():
     # the verdict
     if len(G["R"]) == 3 and len(G["C"]) == 3:
         rs = lambda v: f"{X5.signed(min(v))} to {X5.signed(max(v))}"
-        A = {t: V["Key right, pooled (measure a)"][t] for t in tags}; B = {t: P[t]["diff"] for t in tags}
+        A = V["Key right, pooled (measure a)"]; B = {t: P[t]["diff"] for t in tags}
         def place(vals, g="C"):
             c, r = [vals[t] for t in G[g]], [vals[t] for t in G["R"]]
             return "above every R run" if min(c) > max(r) else "in the R range or below" if max(c) <= max(r) else "partly above"
