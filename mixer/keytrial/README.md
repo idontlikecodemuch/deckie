@@ -275,6 +275,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x29.py`, `x29_candidates.md` | key trial X29: two candidates written down before any fresh song exists (the teacher recipe and the shipped file, each with a lean toward minor for club songs only), the measures they will be scored by, and the look back that led to them, remade from the sheets in this folder |
 | `kt_x14.py` | key trial X14: the sustained part of the spectrogram as a second layer for the model, six trainings, the tables |
 | `kt_x31.py`, `x31_clips_*.tsv`, `x31_as_published_results.md` | key trial X31: STONE and S-KEY rebuilt from the papers (a semitone-turning model taught with no labels on open audio), alone, then trained by the shipped recipe, beside the shipped recipe; the candidate's 24 probabilities per test clip |
+| `kt_x32.py`, `x32_clips_*.tsv`, `x32_eighty_results.md` | key trial X32: can Deckie find a song's key more than 80 percent of the time; three measures fixed beforehand; the open recordings labelled a second time by four students together, and four second-round students read together |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -508,3 +509,46 @@ python kt_x31.py check 0                                 # and 1, 2: the check, 
 python kt_x31.py train UL 0 --threads 1                  # and 1, 2; also train R 0|1|2
 python kt_x31.py read --jobs 4 && python kt_x31.py cost && python kt_x31.py tables
 ```
+
+## Key trial X32: more than 80 percent (Dec 6, 2026)
+
+`kt_x32.py` (the question, what was known beforehand, the three measures and the candidate fixed at its top and
+committed before any training). Evaluation only; no model file was made public and none is committed. The candidate:
+key trial X10's student recipe trained four times; those four together, at twelve shifts, label the open recordings a
+second time; four second-round students are read together, each once (E2). Results: `x32_eighty_results.md`; per-clip
+sheets `x32_clips_*.tsv` (E2's probabilities).
+
+```bash
+python kt_x10.py fetch --jobs 8 && python kt_fetch.py tests && bash x9_fetch.sh $DECKIE_KT_DATA gtzan
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x10.py feats --jobs 4
+python kt_extract.py --sets mtg --jobs 4 && python kt_x7.py gtzan
+python kt_x10.py teacher --jobs 4                        # the published model reads the open recordings
+python kt_x32.py train 1 400 --threads 1                 # and 1, 2, 3 (about 2.5 hours each, one core)
+python kt_x32.py teacher 2 --jobs 4                      # the four together read the open recordings
+python kt_x32.py train 2 400 --threads 1                 # and 1, 2, 3
+python kt_x32.py read --jobs 4 && python kt_x32.py tables
+```
+
+**The verdict, by the measures fixed beforehand.**
+
+| measure | the bar | published file | E2 | Apple | verdict |
+|---|---|---:|---:|---:|---|
+| M1: every clip, exact, pooled MTG, GiantSteps Key and GTZAN, original labels | above 80.0 | 63.3 | 65.2 | 67.8 | **not met** |
+| M2: every clip, exact, GiantSteps+ (468 single-key clips, checked labels) | above 80.0; "clearly" if the interval's low end is above 80.0 | 79.9 | 80.6 (76.7 to 83.9) | 86.5 | **met by the number, not clearly** |
+| M3: keys shown (top probability at least 0.5) that are right, pooled | above 80.0 | 72.8 on 74.4 % | 73.3 on 77.6 % | | **not met** |
+
+- E2 is better than the published file on every clip, pooled: +1.9 points (95 % interval +0.8 to +3.0). It is still
+  behind Apple: -2.6 (-4.4 to -0.9). One second-round student alone (D0, the one-file form) is at 64.2.
+- E2 can show a key on 56.8 percent of the pooled clips with 80 percent of them right (the published file: 48.9).
+- With the set's own share of minor estimated from E2's answers (designed after a look, so a lead, not a result): 66.2
+  pooled, 82.9 on GiantSteps+ (79.2 to 86.0).
+- Where the labels are surest (the 390 GiantSteps clips on which both labellings agree), E2 is right on 82.1 percent,
+  Apple on 89.2.
+- The pooled column counts 2,711 clips, two more than the plan's 2,709: the two clips Apple did not read are kept for
+  Deckie's own score and left out of the comparison with Apple. The path to GTZAN's features was fixed after the plan.
+
+**What it means.** M1 was expected not to pass and did not: no reader measured here or published reaches 80 percent
+on these labels, the two labellings of the GiantSteps recordings agree with each other on only 83.5 percent, and
+Apple and Deckie name the same key against the label on 14.5 percent of clips. The best reader of the earlier trials is at 65.4 pooled, all 71 of
+their trained readers voting together at 64.7, and E2 at 65.2. What is left is labelled songs of the kinds people play (key trial X20), not another
+model.
