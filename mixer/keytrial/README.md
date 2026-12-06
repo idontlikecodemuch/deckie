@@ -516,14 +516,21 @@ python kt_x31.py read --jobs 4 && python kt_x31.py cost && python kt_x31.py tabl
 X31's small model (`ChromaNet`, 61,550 numbers) trained by the shipped recipe from random numbers, with no no-label
 stage (C0, C1, C2; the seeds of X31's UL and R runs), to tell whether X31's gain came from the model or from its
 no-label start. The shipped recipe's R0 is trained again here first and matched against X31's by hash and per-clip
-answers; when it matches, R and UL are read from X31's sheets. Results: `x32_control_results.md`; per-clip sheets
-`x32_clips_*.tsv`. Data as for X4, X9 and X16 (no Free Music Archive pool and no no-label stage are needed); GTZAN in
+answers; when it matches, R and UL are read from X31's sheets. It did not match (the published file reads
+identically, the training arithmetic differs), so all nine runs were trained here, with the no-label pool rebuilt
+from today's catalogues (11,152 recordings against X31's 11,407). Result: mixed by the rule, no gain in substance.
+On the exact key over every clip, C is 61.8 to 63.3 percent, R 62.0 to 64.1 and UL 62.3 to 63.7 (Apple 67.8). Against
+Apple, C is 3.4 to 0.8 points behind and R 3.0 to 0.9 behind. X31's UL gain does not hold when remade in one place.
+The small model should not replace the shipped one. Results: `x32_control_results.md`; per-clip sheets
+`x32_clips_*.tsv`. Data as for X4, X9, X16 and X31 (X20's pool, for the no-label stage); GTZAN in
 `$DECKIE_KT_DATA/gtzan` from `x9_fetch.sh`; the published file in `$DECKIE_KT_CACHE`.
 
 ```bash
 python kt_fetch.py tests && python kt_fetch.py lists && python kt_fetch.py fsl && python kt_fetch.py fmak && python kt_fetch.py wtc && python kt_fetch.py fma
 bash x9_fetch.sh $DECKIE_KT_DATA gtzan && bash ../../core/Tools/fetch-key-model.sh --into $DECKIE_KT_CACHE
 python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x16.py feats --jobs 4
-python kt_x32.py train R 0 --threads 1                   # and C 0, C 1, C 2 (about 3.5 hours each, four at a time; resumes)
+python kt_x20.py survey $DECKIE_KT_DATA/x20 && python kt_x20.py lists $DECKIE_KT_DATA/x20 && git checkout x20_test.tsv x20_train.tsv
+python kt_x31.py pool --jobs 4 && python kt_x31.py pretrain 0 --threads 1   # and 1, 2; then check 0, 1, 2 (only because R0 did not match)
+python kt_x32.py train R 0 --threads 1                   # and R 1|2, C 0|1|2, UL 0|1|2 (2.3 to 3.2 hours each on one thread; resumes)
 python kt_x32.py read --jobs 4 && python kt_x32.py match && python kt_x32.py tables
 ```
