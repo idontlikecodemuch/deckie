@@ -28,6 +28,14 @@ Decided the same day (D47):
 - **The invitation asks** which computer and which Desk build a tester has.
 - **The build mark is the build's name** during the test period; version numbers stay as they are.
 
+Since Dec 5, 2026 (D50), every hand-out also carries a **build number** a tester reads out: one small whole number in
+the repository's `BUILD` file, the same in the three Desks and the iPad app built from one commit, shown as "Build 5".
+**The first step of every hand-out is to raise `BUILD` by one** and commit it, before anything is built. Desk shows it
+in its window's title (on the Mac, in the title bar under the crate's name) and first in the places the build mark is
+shown, with the mark after it in smaller text; the iPad app at the foot of its first screen and beside the Crate tab's
+Credits button. Clicking or tapping it copies "Deckie Desk for Windows, Build 5" (or Mac, Linux; "Deckie for iPad,
+Build 5") for a tester's message. The mark stays, as what ties a file to its commit.
+
 Since Nov 29, 2026, every Desk file built carries a **build mark**: the day it was built and the commit, such as
 "Nov 28, 2026 (d9ccff9)", made by `tools/build-mark.sh`, which refuses a checkout with changes not committed. It is
 set when the file is built, never by hand:

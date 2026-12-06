@@ -229,6 +229,22 @@ venv/bin/python kt_x12.py read --jobs 4                  # the shipped file and 
 venv/bin/python kt_x12.py tables                         # -> x12_overtones_results.md, x12_clips.tsv
 ```
 
+## Key trial X23: the song's moments read in order (Dec 5, 2026)
+
+A two-way recurrent layer (24 numbers of memory each way) between the model's per-moment features and its answer, so
+the order of the 1.6-second moments can count; three trainings against three of the shipped recipe. The design, the
+candidate (O1), the measures and the rules are at the top of `kt_x23.py`; the results are in
+`x23_in_order_results.md` and the per-clip sheets `x23_clips_*.tsv`. Result: the home note does not move (74.0
+percent, Apple 77.4) and the candidate is level with Apple on the keys it shows (-1.4 points, interval -3.2 to +0.4).
+
+```bash
+venv/bin/python kt_x23.py reach                          # how far one unit of the shipped model sees (14 s)
+venv/bin/python kt_x23.py feats --jobs 4                 # the three test sets' spectrograms
+venv/bin/python kt_x23.py train order 1 --threads 1      # and order 2, 3, shipped 1, 2, 3 (about 2.7 hours each)
+venv/bin/python kt_x23.py read --jobs 4                  # every run read as shipped -> x23_clips_*.tsv
+venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in_order_results.md
+```
+
 ## Files
 
 | File | What |
@@ -246,12 +262,18 @@ venv/bin/python kt_x12.py tables                         # -> x12_overtones_resu
 | `kt_fetch.py` | every data set of X2 to X4 fetched again, each file's checksum checked |
 | `kt_x7.py` | research X7: five trainings averaged and read at twelve pitch shifts, against Apple |
 | `kt_x12.py` | key trial X12: the first layer shown each pitch beside its overtones (harmonic stacking), four trainings against four of the shipped recipe |
+| `kt_x23.py` | key trial X23: the song's moments read in order by a recurrent layer, three trainings against three of the shipped recipe |
 | `kt_x5.py` | research X5: the learned reader against Apple on the same MTG clips |
 | `kt_x6.py` | key trial X6: rules that show a key only when the mode is clear, and a stronger lean, on the shipped reader's 24 probabilities (`x6_probs_*.tsv`, `x6_mode_clear_results.md`); also the GiantSteps clip list for Apple's bench on a Mac and its results as `x6_apple_gs.tsv` |
 | `kt_x9.py`, `x9_fetch.sh` | research X9: the clips needed, the reader on the new sets, the Mac step's list and join |
 | `kt_x8_made.py`, `kt_x8.py` | research X8: the generator of twin pieces, and the trial (training, reading as shipped, the tables) |
+| `kt_x22.py` | key trial X22: a second, finer spectrogram of the bass (27.5 to 214 Hz) with its own branch of the model, three trainings against three of the shipped recipe |
 | `kt_x18.py` | key trial X18: Apple's reader and Deckie's together, seven rules on letter X9's pooled set, from the sheets alone (`x18_both_readers_results.md`) |
+| `kt_x28.py`, `x28_clips_*.tsv` | key trial X28: the shipped model proposes three keys, a second model lined up on each candidate picks; a control taught on random wrong keys (`x28_propose_pick_results.md`) |
 | `kt_x20.py`, `x20_test.tsv`, `x20_train.tsv` | key trial X20: open songs for people to label (the sealed test batch and the training batch: id, source, licence, style), a sample fetched for the labelling page, training songs picked by the readers' doubt, and two labellers compared (`docs/research/x20-labelling-plan.md`, `tools/key-labelling/`) |
+| `kt_x25.py`, `x25_clips.tsv`, `x25_style_lean_results.md` | key trial X25: a lean toward minor that follows the style of the music, from YAMNet's style classes, with shares counted from FMAK; the kind and lean given to each clip |
+| `kt_x29.py`, `x29_candidates.md` | key trial X29: two candidates written down before any fresh song exists (the teacher recipe and the shipped file, each with a lean toward minor for club songs only), the measures they will be scored by, and the look back that led to them, remade from the sheets in this folder |
+| `kt_x14.py` | key trial X14: the sustained part of the spectrogram as a second layer for the model, six trainings, the tables |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -336,6 +358,95 @@ python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_
 python kt_x16.py train number 400 --threads 1            # the candidate (also: number 1|2, shipped 400|1|2)
 python kt_x16.py read --jobs 4 && python kt_x16.py tables
 ```
+
+## Key trial X25: a lean that follows the style (Dec 5, 2026)
+
+Evaluation only; reads the committed probability sheets, and the test audio only for YAMNet's style classes.
+Needs the test audio (`x9_fetch.sh`, and MTG's `audio.zip` as above), FMAK's labels and `fma_metadata.zip`
+(`kt_fetch.py lists`), and YAMNet's published weights and source files (`core/Tools/fetch-vocal-models.sh` names
+them) in a Python with TensorFlow.
+
+```
+python kt_x25.py shares <fma_metadata.zip> <fma_keys_metadata.csv>     # the share of minor for each kind, from FMAK
+YAMNET_DIR=<folder> python kt_x25.py style mtg|gs|gtzan <audio folder>  # YAMNet's mean class scores per clip
+python kt_x25.py score <GiantSteps Key repo>/annotations/genre           # -> x25_clips.tsv, x25_style_lean_results.md
+```
+
+## Key trial X28: propose, then pick
+
+`kt_x28.py` (Dec 5, 2026; the design, the candidate, the control and the measures fixed at its top and committed
+before any training ran). The shipped model proposes its three likeliest keys; a second model (the picker, 106,492
+numbers), shown the recording moved so one candidate's home note sits at a fixed place and judging the whole
+recording at once, scores each candidate; its score and the shipped probability are multiplied. The picker is taught
+on the human-labelled training recordings against the wrong keys the shipped model itself ranks highest for each; a
+control is taught against random wrong keys. Results: `x28_propose_pick_results.md`; per-clip sheets
+`x28_clips_*.tsv`. Data as for X4 and X9 (no Free Music Archive clips are needed); GTZAN is linked in as
+`$DECKIE_KT_DATA/gtzan` from `x9_fetch.sh`'s folder; the published file in `$DECKIE_KT_CACHE`.
+
+```bash
+python kt_fetch.py tests && python kt_fetch.py lists && python kt_fetch.py fsl && python kt_fetch.py fmak && python kt_fetch.py wtc
+bash x9_fetch.sh <folder> gtzan && ln -s <folder>/gtzan $DECKIE_KT_DATA/gtzan
+bash ../../core/Tools/fetch-key-model.sh --into $DECKIE_KT_CACHE
+python kt_x28.py feats --jobs 4 && python kt_x28.py propose --jobs 4
+python kt_x28.py train K 0 --threads 1                  # and K 1, K 2, U 0, U 1, U 2 (about 2 hours each; resumable)
+python kt_x28.py read --jobs 4 && python kt_x28.py cost && python kt_x28.py tables
+```
+
+## Key trial X14: the drums taken out before the model listens
+
+`kt_x14.py` (Dec 5, 2026; the plan fixed at its top before any test score). The model's spectrogram is split by
+median filters into a sustained part (what holds across time) and the rest; the model is shown the sustained part as
+a second layer beside the full sound. Three trainings of that and three of the unchanged shipped recipe, side by
+side; the candidate is scored against Apple pooled over MTG, GiantSteps Key and GTZAN. Results:
+`x14_drums_out_results.md`; per-clip sheets `x14_clips_*.tsv`; the trained files' hashes and commands
+`x14_runs.tsv`. No audio, data set or trained number is committed.
+
+```bash
+python kt_fetch.py tests && python kt_fetch.py lists                 # the data, as for X7; then fsl, fmak, fma, wtc
+bash x9_fetch.sh $DECKIE_KT_DATA gtzan                               # GTZAN, under $DECKIE_KT_DATA/gtzan
+bash ../../core/Tools/fetch-key-model.sh --into $DECKIE_KT_CACHE     # the published model, for reference
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x14.py feats --jobs 4
+python kt_x14.py made                                                # the separation on a made-up mix
+python kt_x14.py sustain --jobs 4                                      # the sustained layers of the training audio, made once
+python kt_x14.py train shipped 400 --threads 1                       # also shipped 1|2 and sustained 400|1|2
+python kt_x14.py read --jobs 4 && python kt_x14.py tables
+python kt_x14.py cost                                                # what the separation adds in reading time
+```
+
+## Key trial X17: one set of weights for all twelve keys
+
+`kt_x17.py` (Dec 5, 2026; the plan fixed at its top before any test score). The key model rebuilt so that a
+recording moved up a semitone gives exactly the answer moved up a semitone: the pitch axis laid on a ring of six
+octaves, every layer wrapping round it, pitch halved once to semitones, the octaves averaged onto a circle of
+twelve, and one pattern read at each of the twelve places with a major and a minor answer. Three trainings of that
+beside three of the shipped recipe, on the shipped recipe's data. Flat: the candidate is 1.9 points behind Apple on
+the keys it shows (interval 3.9 behind to 0.1 ahead), the shared trainings are no better than the shipped recipe's,
+and the home note does not move. Results: `x17_shared_weights_results.md`; per-clip sheets `x17_clips_*.tsv` and
+`x17_runs.tsv`. Data as for X4 and X10.
+
+```bash
+python kt_x17.py selftest                                # a shifted input gives exactly the shifted answer
+python kt_x17.py feats --jobs 4
+python kt_x17.py train shared 400 --threads 1            # the candidate (also shared 1|2 and shipped 400|1|2)
+python kt_x17.py read --jobs 4 && python kt_x17.py tables
+```
+
+## Key trial X22: a dedicated ear for the bass
+
+`kt_x22.py` (Dec 5, 2026; result: flat, B0 1.5 points behind Apple on the keys shown, interval 3.4 behind to 0.2 ahead; the home note
+73.2 to 74.1 percent over three trainings against 74.0 to 74.3 for the shipped recipe; the design, the candidate B0, the measures and what counts fixed at its top and committed
+before any training). Beside the shipped input, the model is given a second spectrogram of the low register alone: a
+65,536-sample window (1.5 s), so that neighbouring semitones are told apart down to 27.5 Hz, 24 bands to the octave
+from 27.5 Hz to 214 Hz, read by its own small branch (time pooled, frequency never) that joins the main path at the
+last layer. 37,170 numbers more (+15.8 percent) and one 65,536-point FFT a frame. Three trainings of it and three of
+the unchanged shipped recipe. Results: `x22_bass_results.md`; per-clip sheets `x22_clips_*.tsv`. Data as for X10 and
+X16; GTZAN in `$DECKIE_KT_DATA/gtzan` from `x9_fetch.sh`.
+
+```bash
+python kt_x10.py fetch --jobs 12 && python kt_fetch.py tests && bash x9_fetch.sh $DECKIE_KT_DATA gtzan
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x22.py feats --jobs 4
+python kt_x22.py train bass 400 --threads 1               # the candidate (also: bass 1|2, shipped 400|1|2); resumes if stopped
+python kt_x22.py read --jobs 4 && python kt_x22.py cost && python kt_x22.py tables
 
 ## Key trial X21: telling the key model where the bars are
 

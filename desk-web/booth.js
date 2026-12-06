@@ -16,6 +16,12 @@
 // Motion is small and says something: a new song comes up with a short rise and the card's glow, new picks fade in
 // one after another, and while listening a soft glow follows the level. None of it under reduced motion.
 //
+// The set's recording (D49, Dec 5, 2026): the engine records each set while it listens (the sound, and the log and list
+// of the songs shown) into the Sets folder on this computer. Beside the listening controls, the REC chip says what the
+// recording is doing (`booth.recording`), and its menu pauses or resumes it, switches Record each set off or on (kept
+// by the engine) and opens the folder; the first time the mode opens, a line says all this. An engine from before
+// D49 answers `booth.recordSettings` with unknown_type: the chip and the line stay hidden.
+//
 // While Desk reads music, listening waits: the mode says so and starts listening when the run ends; a run started from
 // the mode leaves it, so the run screen shows.
 (function () {
@@ -51,6 +57,8 @@
     let shownId = null;      // the song on the card, for its arrival
     let picksKey = "";       // the picks on screen, for their arrival
     let ticker = 0;
+    let rec = null;          // booth.recordSettings' reply: { on, noticeSeen, folder } (null: an engine that does not record)
+    let recording = null;    // the last booth.recording
 
     // ---- the switch in the top bar, before the space that pushes the rest right: a dot that is lit while Booth
     // shows, and the mode's name
@@ -120,9 +128,24 @@
     const stopButton = el("button", { id: "booth-stop", class: "small", hidden: true, on: { click: () => stopListening() } });
     const inputNote = el("p", { id: "booth-silent", class: "booth-input-note", hidden: true });
     const privacy = el("p", { id: "booth-privacy", class: "booth-privacy" });
+    // The REC chip and its menu (D49): a summary that opens the menu, the dot lit while sound goes into the file.
+    const recDot = el("span", { class: "booth-rec-dot", "aria-hidden": "true" });
+    const recText = el("span", { id: "booth-rec-text" });
+    const recSummary = el("summary", { id: "booth-rec-chip", class: "booth-rec-chip" }, recDot, recText);
+    const recPause = el("button", { id: "booth-rec-pause", class: "small", on: { click: () => pauseRecording() } });
+    const recEach = el("input", { id: "booth-rec-each", type: "checkbox", on: { change: () => setRecord(recEach.checked) } });
+    const recEachLabel = el("span");
+    const recOpen = el("button", { id: "booth-rec-open", class: "link", on: { click: () => openSets() } });
+    const recWhere = el("p", { id: "booth-rec-where", class: "booth-rec-where" });
+    const recMenu = el("div", { class: "booth-rec-menu" }, recPause, el("label", { class: "booth-rec-each" }, recEach, recEachLabel), recOpen, recWhere);
+    const recBox = el("details", { id: "booth-rec", class: "booth-rec", hidden: true }, recSummary, recMenu);
+    const recTrouble = el("p", { id: "booth-rec-trouble", class: "booth-input-note", hidden: true });
+    const noticeText = el("span", { id: "booth-rec-notice-text" });
+    const noticeOk = el("button", { id: "booth-rec-notice-ok", class: "small", on: { click: () => noticeSeen() } });
+    const notice = el("p", { id: "booth-rec-notice", class: "booth-rec-notice", hidden: true }, noticeText, noticeOk);
     const foot = el("div", { class: "booth-foot" },
-      el("div", { class: "booth-controls" }, el("label", { class: "booth-input-row" }, inputLabel, select), meter, stopButton),
-      inputNote, privacy);
+      el("div", { class: "booth-controls" }, el("label", { class: "booth-input-row" }, inputLabel, select), meter, stopButton, recBox),
+      inputNote, recTrouble, notice, privacy);
     const announce = el("div", { class: "sr", "aria-live": "polite", "aria-atomic": "true" });
 
     const section = el("section", { id: "booth", class: "screen booth", hidden: true, "aria-labelledby": "booth-heading" },
@@ -146,7 +169,79 @@
       start.textContent = t("booth.startListening");
       stopButton.textContent = t("booth.stopListening");
       privacy.textContent = t("booth.micPermission");
+      recSummary.setAttribute("aria-label", t("booth.rec.label"));
+      recEachLabel.textContent = t("booth.rec.each");
+      recOpen.textContent = t("booth.rec.open");
+      noticeOk.textContent = t("booth.rec.noticeOk");
       showDial();
+    }
+
+    // ---- the set's recording (D49)
+
+    /// The settings and where sets go, from the engine (none from an engine before D49: the chip stays hidden).
+    function readRecording() {
+      request("booth.recordSettings", null, { quiet: true }).then((r) => {
+        rec = r.ok && typeof r.on === "boolean" ? { on: r.on, noticeSeen: !!r.noticeSeen, folder: r.folder || "" } : null;
+        if (r.ok && r.recording && !recording) recording = r.recording;
+        drawRecording();
+      });
+    }
+
+    function setRecord(on) {
+      if (!rec) return;
+      rec.on = on;
+      request("booth.recordSettings", { on }, { quiet: true }).then((r) => { if (r.ok && r.recording) { recording = r.recording; drawRecording(); } });
+      drawRecording();
+    }
+
+    function pauseRecording() {
+      const paused = !(recording && recording.state === "paused");
+      request("booth.recordPause", { paused }, { quiet: true });
+    }
+
+    function openSets() {
+      recBox.open = false;
+      request("booth.openSets", null, { quiet: true }).then((r) => { if (r.ok && r.path) request("shell.openFolder", { path: r.path }, { quiet: true }); });
+    }
+
+    function noticeSeen() {
+      if (rec) rec.noticeSeen = true;
+      request("booth.recordSettings", { noticeSeen: true }, { quiet: true });
+      drawRecording();
+    }
+
+    /// "1:02:03"
+    function hms(sec) {
+      const x = Math.max(0, Math.floor(sec || 0));
+      return `${Math.floor(x / 3600)}:${String(Math.floor(x / 60) % 60).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+    }
+
+    /// The chip's state now: off when switched off; what the recording does while listening; "not recording" when not
+    /// listening (or "cannot record" after it stopped by itself). The words are the iPad's (DeskWords' booth.rec.*).
+    function recState() {
+      if (!rec || !rec.on) return "off";
+      const r = recording && recording.state;
+      if (r === "cannot") return "cannot";
+      if (!inputOn()) return "notRecording";
+      return ["recording", "paused", "waiting"].includes(r) ? r : "waiting";
+    }
+
+    function drawRecording() {
+      recBox.hidden = !rec || !view.songsHere;
+      if (!rec) { recTrouble.hidden = true; notice.hidden = true; return; }
+      const state = recState();
+      recText.textContent = state === "recording" ? t("booth.rec.recording", { time: hms(recording && recording.seconds) }) : t(`booth.rec.${state}`);
+      recSummary.setAttribute("aria-valuetext", recText.textContent);
+      recBox.classList.toggle("live", state === "recording");
+      recPause.hidden = !["recording", "paused", "waiting"].includes(state);
+      recPause.textContent = t(state === "paused" ? "booth.rec.resume" : "booth.rec.pause");
+      recEach.checked = rec.on;
+      recWhere.textContent = t("booth.rec.where", { folder: rec.folder });
+      const why = state === "cannot" ? `booth.rec.why.${(recording && recording.reason) || "writeFailed"}` : "";
+      recTrouble.textContent = why ? t(d.has(why) ? why : "booth.rec.why.writeFailed") : "";
+      recTrouble.hidden = !why;
+      noticeText.textContent = t("booth.rec.notice", { folder: rec.folder }) + " ";
+      notice.hidden = rec.noticeSeen || !view.songsHere;
     }
 
     function show(yes) {
@@ -163,8 +258,10 @@
       if (!c) return;
       crate = c.id; status = null; heard = null; playing = undefined; picks = null; silent = false; stopped = false;
       songs = null; shownId = null; picksKey = "";
+      recording = null;
       show(true); words(); draw();
       if (!view.songsHere) return;   // nothing to listen for: the card says so
+      readRecording();
       const r = await request("booth.inputs", null, { quiet: true });
       inputs = r.ok ? r.inputs || [] : [];
       fillInputs();
@@ -241,6 +338,9 @@
       } else if (m.event === "booth.picks") {
         picks = m;
         drawPicks();
+      } else if (m.event === "booth.recording") {
+        recording = m;
+        drawRecording();
       }
     }
 
@@ -459,7 +559,7 @@
       // The level shows only while the input is on.
       if (!hearing) { meterFill.style.width = "0%"; meter.setAttribute("aria-valuenow", "0"); meter.classList.remove("clipping"); setLevel(0); }
       section.classList.toggle("hearing", hearing);
-      drawNow(); drawPicks();
+      drawNow(); drawPicks(); drawRecording();
     }
 
     /// From desk.js's render: the switch shows for any crate; another crate, or none, leaves the mode; a run started

@@ -15,7 +15,11 @@ Plain HTML, CSS and JavaScript, no framework, no build step, nothing fetched fro
 - `booth.js` and `booth.css`: the listening mode (research booth-in-desk, step 1): the Booth switch in the top bar
   for a crate with songs, an input chooser, a level, a state line and the song heard, from the engine's `booth.*`
   messages. Leaving the mode or closing the window stops the microphone; while music is read, listening waits. Its
-  values are the `--booth-*` variables at the top of desk.css's `:root`.
+  values are the `--booth-*` variables at the top of desk.css's `:root`. The engine records each set while it listens
+  (D49): the REC chip beside the listening controls says what the recording is doing (`booth.recording`), and its menu
+  pauses it, switches Record each set off or on, and opens the Sets folder (`Music/Deckie/Sets` on this computer, made
+  on first use); the recording never leaves the computer, and the music files are still never copied. On Windows the
+  sound is AAC (`.aac`, about 58 MB an hour) through Windows' own encoder, WAV where it is missing; on Linux, WAV.
 - `quickstart.js` and `quick-start/`: the quick start (D46): the film (`deckie-desk-quick-start.mp4`, 720p, silent, about
   a minute) and its poster, shown from beside the pages (nothing fetched; the CSP allows `media-src 'self'`). A card at
   the top of the first screen offers it until the DJ hides it (the engine remembers that, `quickStart.dismiss`); the

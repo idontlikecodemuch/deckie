@@ -27,7 +27,7 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>App Hold Media LLC</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Deckie Desk listens through the microphone to name the song playing from your crate. Nothing it hears is kept or sent anywhere.</string>
+	<string>Deckie Desk listens through the microphone to name the song playing from your crate, and records each set on this computer unless you switch that off. Nothing it hears is sent anywhere.</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

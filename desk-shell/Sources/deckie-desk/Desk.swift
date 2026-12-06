@@ -152,6 +152,10 @@ final class Desk: @unchecked Sendable {
             let path = preset ?? window.chooseFile(message: m["message"] as? String ?? "", accept: m["accept"] as? String ?? "",
                                                    cancel: m["cancel"] as? String ?? "")
             reply(id, path.map { ["path": $0] } ?? ["cancelled": true])
+        case "shell.setTitle":
+            // Added Dec 5, 2026 (D50): the page names the build in the window's title once the engine has said it.
+            if let t = m["title"] as? String, !t.isEmpty, t.count <= 120 { window.setTitle(t) }
+            reply(id, [:])
         case "shell.openFolder":
             if let p = m["path"] as? String { Window.openFolder(p) }
             reply(id, [:])

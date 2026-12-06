@@ -159,6 +159,35 @@ struct FirstRunView: View {
                     .frame(minHeight: Look.FirstRun.creditsMinHeight)
             }
             .buttonStyle(.plain)
+            // Which build this is (D50), quiet at the foot of the first screen, where a tester starts.
+            BuildLine(font: Look.FirstRun.footFont, color: Look.FirstRun.footColor)
         }
+    }
+}
+
+/// "Build 12" (D50): the app's build number, quiet; a tap copies "Deckie for iPad, Build 12" for a tester's message.
+/// Shown at the foot of the first screen and beside the Crate tab's Credits button, the two places a tester sees
+/// without looking for it.
+struct BuildLine: View {
+    let font: Font
+    let color: Color
+    @State private var copied = false
+
+    static var number: Int? {
+        guard let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String, v.allSatisfy(\.isNumber), let n = Int(v), n > 0 else { return nil }
+        return n
+    }
+
+    var body: some View {
+        Button {
+            UIPasteboard.general.string = Words.buildCopy(Self.number)
+            copied = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + Look.FirstRun.copiedFor) { copied = false }
+        } label: {
+            Text(copied ? Words.buildCopied : Words.build(Self.number)).font(font).foregroundStyle(color).monospacedDigit()
+                .frame(minHeight: Look.FirstRun.creditsMinHeight)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Words.buildCopyHint)
     }
 }

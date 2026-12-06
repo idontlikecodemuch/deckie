@@ -27,6 +27,7 @@ on:
       - desk-web/**
       - deck-app/tools/icon-base1024.png
       - tools/build-mark.sh
+      - BUILD
       - .github/workflows/pc-package.yml
   workflow_dispatch:
 
@@ -276,6 +277,12 @@ jobs:
           if (-not $mark.EndsWith("($env:DECKIE_BUILD_COMMIT)")) { Write-Error "the zip is named DeckieDesk_Windows_$env:DECKIE_BUILD_COMMIT, but the mark inside says '$mark'"; exit 1 }
           $readMe = Get-Content (Join-Path $root "READ ME FIRST.txt") -Raw -Encoding UTF8
           if (-not $readMe.Contains($mark) -or $readMe.Contains("{build}")) { Write-Error "the READ ME does not carry the build mark"; exit 1 }
+          # The build number (D50): beside the engine and in the READ ME, the repository's BUILD file's.
+          $want = (Get-Content BUILD -TotalCount 1).Trim()
+          $number = (Get-Content (Join-Path $root "app\build-number.txt") -TotalCount 1).Trim()
+          "build number in the zip: $number"
+          if ($number -ne $want -or -not ($number -match '^[1-9][0-9]*$')) { Write-Error "app\build-number.txt says '$number', not BUILD's '$want'"; exit 1 }
+          if (-not $readMe.Contains("Build $number,") -or $readMe.Contains("{number}")) { Write-Error "the READ ME does not carry the build number"; exit 1 }
           # The learned key reader: its file and its credit list, both or neither; both when KEY_MODEL is required.
           $keyName = (Select-String -Path core\Sources\DeckieCore\Key\LearnedKey.swift -Pattern 'public static let pinnedName = "([a-z0-9-]+)"').Matches[0].Groups[1].Value
           $keyFile = Test-Path (Join-Path $root "app\models\$keyName.f16") -PathType Leaf

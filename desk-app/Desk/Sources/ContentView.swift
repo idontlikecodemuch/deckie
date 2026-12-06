@@ -20,6 +20,8 @@ struct ContentView: View {
         }
         .safeAreaInset(edge: .top) { EngineMissingBanner() }
         .navigationTitle(model.shownName)
+        // The build a tester reads out (D50), in the title bar under the crate's name: "Build 12".
+        .navigationSubtitle(MacBuild.shown)
         .toolbar {
             // The crate's icon and name, always; a click renames it (research AE). The menu beside it switches crates.
             ToolbarItem(placement: .navigation) { HStack { CrateName(); CrateMenu() }.controlSize(Look.Toolbar.controlSize) }

@@ -76,6 +76,8 @@ struct CrateTabView: View {
                                 Text(Words.leaveTheDemo).font(Look.Crate.buttonFont).foregroundStyle(Theme.mut).frame(minHeight: Look.Crate.buttonMinHeight)
                             }
                         }
+                        // Which build this is (D50), beside Credits: "Build 12"; a tap copies it.
+                        BuildLine(font: Look.Crate.buttonFont, color: Theme.dim)
                         Button { showCredits = true } label: {
                             Image(systemName: "info.circle").font(Look.Credits.crateButtonFont).foregroundStyle(Theme.mut).frame(minWidth: Look.Crate.buttonMinHeight, minHeight: Look.Crate.buttonMinHeight)
                         }

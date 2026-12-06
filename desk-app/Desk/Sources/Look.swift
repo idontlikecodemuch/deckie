@@ -495,6 +495,8 @@ enum BoothLook {
     static let liveFill = Color.white.opacity(0.08)
     static let meterTrack = Color.white.opacity(0.1)
     static let meterClip = Color.orange
+    /// The REC chip's dot while sound goes into the set's file (D49), as the iPad's.
+    static let recLive = Color.red.opacity(0.85)
     static let field = Color.white.opacity(0.08)
 
     // the layout

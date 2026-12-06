@@ -103,6 +103,20 @@ body.booth-on [id="add-button"], body.booth-on #export-button { display: none; }
 .booth-meter.clipping .booth-meter-fill { background: var(--booth-meter-clip); }
 .booth-input-note { flex-basis: 100%; order: -1; color: var(--booth-note-warn); }
 .booth-privacy { flex: 1; min-width: 0; font-size: var(--fs-booth-privacy); color: var(--dim); }
+/* the REC chip (D49): what the set's recording is doing; its menu opens above it */
+.booth-rec { position: relative; }
+.booth-rec-chip { display: inline-flex; align-items: center; gap: var(--booth-live-gap); padding: var(--booth-live-pad);
+  border-radius: var(--r-pill); background: var(--booth-live-bg); color: var(--mut); cursor: pointer; list-style: none;
+  font-variant-numeric: tabular-nums; }
+.booth-rec-chip::-webkit-details-marker { display: none; }
+.booth-rec-dot { width: var(--booth-live-dot); height: var(--booth-live-dot); border-radius: var(--r-dot); background: var(--dim); }
+.booth-rec.live .booth-rec-dot { background: var(--booth-rec-live); }
+.booth-rec-menu { position: absolute; bottom: 100%; left: 0; margin-bottom: var(--booth-rec-menu-gap); width: var(--booth-rec-menu-w);
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--booth-rec-menu-gap); padding: var(--booth-pick-pad);
+  border-radius: var(--booth-card-r); background: var(--booth-surface); box-shadow: var(--booth-rec-menu-shadow); }
+.booth-rec-each { display: flex; align-items: center; gap: var(--booth-input-gap); }
+.booth-rec-where { font-size: var(--fs-booth-privacy); color: var(--dim); }
+.booth-rec-notice { flex-basis: 100%; order: -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--booth-input-gap); }
 
 /* ---- motion: small, and none under reduced motion */
 @media (prefers-reduced-motion: no-preference) {

@@ -23,6 +23,9 @@ typedef void (*deskshell_work_fn)(void *context);
 /// not installed, WebKitGTK not found) or the window could not be made. `debug` non-zero lets the web inspector open.
 deskshell_t deskshell_create(int debug, const char *title, int width, int height);
 
+/// Sets the window's title (the page's `shell.setTitle`: "Deckie Desk · Build 12", D50). Window's thread.
+void deskshell_set_title(deskshell_t s, const char *title);
+
 /// Where the page's messages go. Set before deskshell_load.
 void deskshell_on_message(deskshell_t s, deskshell_message_fn fn, void *context);
 

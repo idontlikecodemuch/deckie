@@ -883,6 +883,58 @@ Decided by the owner on Nov 30, 2026. The Desk hand-out files had three unrelate
   renamed by hand to the new one; their contents and checksums do not change, and the folder inside the Windows one
   still says "(first test)" (`docs/product/tester-builds.md`).
 
+### D49. Booth in Desk records each set, as Deckie on the iPad does (Dec 5)
+Decided on Dec 5, 2026. Until then only the iPad app recorded the sets it listened to; a DJ using Booth in Desk, on a
+Mac, Windows or Linux, came away with no recording and no list of what was played.
+
+- **What is recorded.** While Booth listens, the sound of the one input that feeds recognition goes to an audio file,
+  handed to a writer of its own so recording never holds recognition up, with the set's log (`<name> log.json`,
+  rewritten whole after every change) and tracklist (`<name> tracklist.txt`). The log follows the song Booth shows,
+  so a blend is logged once. `<name>` is `Deckie set <date time>`, as on the iPad.
+- **One log for both.** The log's entry, note and summary, the counts, the name and the tracklist's lines moved into
+  the shared core (DeckieBooth's `SetLog`); the iPad's recorder and Desk's both use them, so a reader of one log reads
+  the other. Fields are only added, never renamed.
+- **The audio.** On the Mac, AAC at 128 kbps in an ADTS stream, as on the iPad: it plays in ordinary players and keeps
+  everything up to the last buffer if Desk quits or the power goes. On Linux, 16-bit WAV with its sizes written after
+  every block, so a sudden stop leaves a file that opens (Linux has no AAC encoder that every computer has; GPL and
+  LGPL encoders are out). A WAV hour is about 635 MB at 44.1 kHz stereo and 691 MB at 48 kHz.
+- **Windows records AAC too (decided later the same day, Dec 5).** Before the next hand-out, Desk on Windows records
+  AAC at 128 kbps in an ADTS stream through Windows' own AAC encoder (Media Foundation, opened at run time beside the
+  reader that already reads AAC; nothing added), so an hour is about 58 MB as on the Mac and the iPad, not 635 MB of
+  WAV. The encoder is chosen at the start of each recording; where it is missing (Windows "N" editions, a server
+  without the media features) or will not take the input (it takes 44.1 and 48 kHz), the set is WAV and the log says
+  why, once. The DJ's words do not change.
+- **Where it goes.** `Music/Deckie/Sets` in the user's own Music folder, made on first use, on all three: a place a DJ
+  finds without help. On Windows, a Music folder that OneDrive keeps is passed over for the one in the user's profile,
+  because a recording never leaves the computer. Never inside the crate file.
+- **On by default, and plain about it.** "Record each set" is on until the DJ switches it off, and remembered. The REC
+  chip beside Booth's listening controls says what recording is doing, as the iPad's does, and its menu pauses it,
+  switches it off and opens the Sets folder. The first time Booth is switched on, a line says that Desk records the
+  set, that it stays on this computer, and how to switch it off. The microphone sentence says so too.
+- **Guards.** A stretch with no sound is a gap noted in the log. With under half a gigabyte free, or a file that will
+  not take the sound, recording stops cleanly, the chip says why, and listening goes on. Stopping Booth, closing the
+  window and quitting close the file properly. The music files are still never copied.
+
+### D50. Each hand-out carries one build number, "Build 12" (Dec 5)
+Decided on Dec 5, 2026. Testers could name a Desk only by its build mark ("Nov 29, 2026 (b77ea45)", D47), which is
+long to read out, and the iPad app by a version and build number shown only in its Credits.
+
+- **One number, one file.** Each hand-out of Deckie carries one small whole number, the same across the three Desks and
+  the iPad app when they are built from the same commit, shown as "Build 12": a plain number, no letters, no commit,
+  no dots. It lives in one file, `BUILD` at the top of the repository, read by every build (the Mac's build step and
+  release script, the Windows package and its check, the iPad's build step, as its CFBundleVersion). It started at 5,
+  since the iPad's CFBundleVersion only goes up and the newest uploaded was 4. It is not taken from the count of
+  commits, which a shallow checkout does not know.
+- **Raised by hand.** The first step of each hand-out is to raise `BUILD` by one and commit it.
+- **Seen without a menu.** In both Desks, in the window's title ("Deckie Desk · Build 12"; on the Mac, the title bar
+  under the crate's name); and first in the places that already name the build (the Mac's About box and app menu, the
+  More menu's last line on Windows and Linux), with the build mark after it in smaller text, since the mark is what
+  ties a file to its commit (D47, D48). On the iPad, a quiet line at the foot of the first screen and beside the Crate
+  tab's Credits button. The download files keep their commit names.
+- **Copied with a click.** Clicking or tapping the build line copies "Deckie Desk for Mac, Build 12" (or Windows,
+  Linux; "Deckie for iPad, Build 12"), for a tester's message.
+- **A build with no number says so:** "Development build", never nothing and never 0.
+
 ### Note on D22 (Nov 21): the iPad app is now called Deckie
 D22 named the iPad app "Deckie Booth". Since D43 it is called just "Deckie"; Desk's listening mode is "Booth".
 

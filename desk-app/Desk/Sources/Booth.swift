@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import DeckieCrate
 import DeckieDesk
 import DeckieCapture
@@ -35,6 +36,9 @@ final class BoothModel: ObservableObject, @unchecked Sendable {
     @Published var shuffle = BoothLook.shuffleStart
     /// Songs the crate's index can name.
     @Published var songs: Int?
+    /// The set's recording (D49): what it is doing, and the DJ's settings (kept in Desk's storage, as the pages' are).
+    @Published var recording: DeskBooth.Recording?
+    @Published var sets = DeskSets.Settings()
     private var booth: DeskBooth?
 
     /// Counts each listing asked for and each stop, so a listing that answers after the mode was left starts nothing.
@@ -65,9 +69,11 @@ final class BoothModel: ObservableObject, @unchecked Sendable {
         stop()
         stopped = false
         heard = nil; playing = nil; picks = nil; silent = false; meter = 0; status = DeskBooth.Status(state: "starting")
+        sets = DeskSets.settings(home)
         let source: SoundSource = Self.standIn.flatMap { try? DeskProtocol.standInSource($0) }
             ?? Microphone(SoundInputs.named(chosen, in: inputs))
-        let b = DeskBooth(crate: crate, indexAt: home.shelf.file(DeskBooth.indexFile, of: crateId), source: source, shuffle: shuffle) { [weak self] e in
+        let b = DeskBooth(crate: crate, indexAt: home.shelf.file(DeskBooth.indexFile, of: crateId), source: source, shuffle: shuffle,
+                          recordInto: sets.recordEachSet ? setsFolder(home) : nil) { [weak self] e in
             DispatchQueue.main.async { self?.take(e) }
         }
         booth = b
@@ -84,6 +90,60 @@ final class BoothModel: ObservableObject, @unchecked Sendable {
         booth = nil
         b?.stop()
         meter = 0
+    }
+
+    /// Where sets go: Music/Deckie/Sets (DeskSets.folder); a stand-in input's into Desk's own storage, so pictures and
+    /// checks never write to the Music folder.
+    func setsFolder(_ home: DeskHome) -> URL {
+        Self.standIn != nil && ProcessInfo.processInfo.environment[DeskSets.folderVariable] == nil
+            ? home.root.appendingPathComponent("Sets", isDirectory: true) : DeskSets.folder()
+    }
+
+    /// Reads the settings (the mode opening, before listening starts).
+    func readSets(home: DeskHome) { sets = DeskSets.settings(home) }
+
+    /// The REC chip's menu: pause or resume (listening goes on).
+    func toggleRecordingPause() {
+        booth?.setRecordingPaused(recording?.state != "paused")
+    }
+
+    /// Record each set, on or off (remembered); off closes the recording going, on starts one at once while listening.
+    func setRecordEachSet(_ on: Bool, home: DeskHome) {
+        sets.recordEachSet = on
+        DeskSets.save(sets, home)
+        booth?.setRecording(into: on ? setsFolder(home) : nil)
+        if booth == nil { recording = DeskBooth.Recording(state: on ? "notRecording" : "off") }
+    }
+
+    /// The first-use line was read.
+    func noticeSeen(home: DeskHome) {
+        sets.noticeSeen = true
+        DeskSets.save(sets, home)
+    }
+
+    /// Opens the Sets folder in the Finder (made first if it is not there yet).
+    func openSets(home: DeskHome) {
+        let f = setsFolder(home)
+        try? FileManager.default.createDirectory(at: f, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(f)
+    }
+
+    /// The chip's words now: what the recording is doing while listening; "not recording" when not listening (or
+    /// "cannot record" after it stopped by itself); "REC off" when switched off.
+    var chip: String {
+        guard sets.recordEachSet else { return DeskWords.recordingChip("off", seconds: 0) }
+        let r = recording ?? DeskBooth.Recording(state: "notRecording")
+        return DeskWords.recordingChip(hearing || r.state == "cannot" ? r.state : "notRecording", seconds: r.seconds)
+    }
+
+    /// Why the set is not being recorded, while it cannot be.
+    var recordingTrouble: String? {
+        guard sets.recordEachSet, let r = recording, r.state == "cannot" else { return nil }
+        switch r.reason {
+        case "diskFull": return Words.t("booth.rec.why.diskFull")
+        case "cannotBegin": return Words.t("booth.rec.why.cannotBegin")
+        default: return Words.t("booth.rec.why.writeFailed")
+        }
     }
 
     /// Stop listening, staying in the mode.
@@ -115,6 +175,8 @@ final class BoothModel: ObservableObject, @unchecked Sendable {
         case let .picks(p):
             picks = p
             shuffle = p.shuffle
+        case let .recording(r):
+            recording = r
         case let .times(line):
             // The Mac's log: standard output (Console, or the terminal Desk was started from); the line is also kept
             // beside the crate's index (DeskBooth.timesFile).
@@ -176,7 +238,7 @@ struct BoothView: View {
         .foregroundStyle(BoothLook.text)
         .background(g.background.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .onAppear { if songsHere { booth.listInputs { changed in if !changed { start() } } } }
+        .onAppear { booth.readSets(home: model.home); if songsHere { booth.listInputs { changed in if !changed { start() } } } }
         .onDisappear { booth.stop() }
         .onChange(of: booth.chosen) { _, _ in if !booth.stopped { start() } }
     }
@@ -207,6 +269,15 @@ struct BoothView: View {
         VStack(alignment: .leading, spacing: BoothLook.headingGap) {
             Rectangle().fill(g.line).frame(height: BoothLook.cardLine)
             if let line = inputNote(crate) { Text(line).foregroundStyle(BoothLook.warn) }
+            if let line = booth.recordingTrouble { Text(line).foregroundStyle(BoothLook.warn) }
+            // The first time Booth is switched on: Desk records the set, where, and how to stop it (D49).
+            if songsHere && !booth.sets.noticeSeen {
+                HStack(alignment: .firstTextBaseline, spacing: BoothLook.footGap) {
+                    Text(Words.t("booth.rec.notice", ["folder": booth.setsFolder(model.home).path]))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(Words.t("booth.rec.noticeOk")) { booth.noticeSeen(home: model.home) }
+                }
+            }
             HStack(spacing: BoothLook.footGap) {
                 Picker(Words.t("booth.input"), selection: $booth.chosen) {
                     if booth.inputs.isEmpty { Text(Words.t("booth.noInputs")).tag("") }
@@ -222,11 +293,34 @@ struct BoothView: View {
                 if songsHere && !booth.stopped && !["error", "stopped"].contains(booth.status?.state ?? "") {
                     Button(Words.t("booth.stopListening")) { booth.stopListening() }
                 }
+                if songsHere { recChip }
                 Text(Words.t("booth.micPermission")).font(BoothLook.privacy).foregroundStyle(g.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, BoothLook.headingGap)
         }
+    }
+
+    /// The REC chip (D49), beside the listening controls: what the set's recording is doing, and its menu: pause or
+    /// resume, Record each set (remembered), and the Sets folder.
+    private var recChip: some View {
+        Menu {
+            if booth.hearing && ["recording", "paused", "waiting"].contains(booth.recording?.state ?? "") {
+                Button(Words.t(booth.recording?.state == "paused" ? "booth.rec.resume" : "booth.rec.pause")) { booth.toggleRecordingPause() }
+            }
+            Toggle(Words.t("booth.rec.each"), isOn: Binding(get: { booth.sets.recordEachSet }, set: { booth.setRecordEachSet($0, home: model.home) }))
+            Button(Words.t("booth.rec.open")) { booth.openSets(home: model.home) }
+            Section(Words.t("booth.rec.where", ["folder": booth.setsFolder(model.home).path])) {}
+        } label: {
+            HStack(spacing: BoothLook.liveGap) {
+                let live = booth.sets.recordEachSet && booth.hearing && booth.recording?.state == "recording"
+                Circle().fill(live ? BoothLook.recLive : g.dim).frame(width: BoothLook.liveDot, height: BoothLook.liveDot)
+                Text(booth.chip).monospacedDigit()
+            }
+        }
+        .menuStyle(.borderlessButton).fixedSize()
+        .accessibilityLabel(Words.t("booth.rec.label"))
+        .accessibilityValue(booth.chip)
     }
 
     /// The foot's line about the input, while a song is on the card (with no song the card says it).
