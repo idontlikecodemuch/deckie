@@ -274,6 +274,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x25.py`, `x25_clips.tsv`, `x25_style_lean_results.md` | key trial X25: a lean toward minor that follows the style of the music, from YAMNet's style classes, with shares counted from FMAK; the kind and lean given to each clip |
 | `kt_x29.py`, `x29_candidates.md` | key trial X29: two candidates written down before any fresh song exists (the teacher recipe and the shipped file, each with a lean toward minor for club songs only), the measures they will be scored by, and the look back that led to them, remade from the sheets in this folder |
 | `kt_x14.py` | key trial X14: the sustained part of the spectrogram as a second layer for the model, six trainings, the tables |
+| `kt_x31.py`, `x31_clips_*.tsv`, `x31_as_published_results.md` | key trial X31: STONE and S-KEY rebuilt from the papers (a semitone-turning model taught with no labels on open audio), alone, then trained by the shipped recipe, beside the shipped recipe; the candidate's 24 probabilities per test clip |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -486,4 +487,24 @@ python kt_x24.py check 0                                 # and 1, 2: did the pre
 python kt_x24.py train shipped 400 --threads 1           # and 1, 2: the shipped recipe (R0, R1, R2)
 python kt_x24.py train pre 400 --threads 1               # and 1, 2: the same from pretraining 0, 1, 2 (U0, U1, U2)
 python kt_x24.py read --jobs 4 && python kt_x24.py tables
+```
+
+## Key trial X31: learning the key without labels, as published (Dec 5, 2026)
+
+`kt_x31.py` (the plan, the one candidate and the measures fixed at its top before any training ran). STONE and S-KEY
+rebuilt from the papers: a model whose answer turns by exactly one place when its input turns by a semitone
+(`selftest`), taught with no labels on every open recording fetched (the Free Music Archive's open clips and key
+trial X20's pool), put in order by two made recordings (U), then trained by the shipped recipe (UL, the candidate),
+beside the shipped recipe trained here (R). Results: `x31_as_published_results.md`; per-clip sheets
+`x31_clips_*.tsv`. Data as for X4, X9 and X20 (`kt_x20.py survey` and `lists` into `$DECKIE_KT_DATA/x20`; GTZAN linked
+in as `$DECKIE_KT_DATA/gtzan`); `pip install mir_eval` for the published weighted score.
+
+```bash
+python kt_x31.py selftest
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x16.py feats --jobs 4
+python kt_x31.py pool --jobs 6                           # fetches X20's pool once, keeps spectrograms only (hours)
+python kt_x31.py pretrain 0 --threads 1                  # and 1, 2: the no-label stage (resumes)
+python kt_x31.py check 0                                 # and 1, 2: the check, then the calibration
+python kt_x31.py train UL 0 --threads 1                  # and 1, 2; also train R 0|1|2
+python kt_x31.py read --jobs 4 && python kt_x31.py cost && python kt_x31.py tables
 ```
