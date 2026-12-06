@@ -102,6 +102,23 @@ label, where build 3's picture had eight wider ones.
 
 Version 0.1.0, build 4; nothing else differs from build 3.
 
+## Build 5 (Dec 5, 2026, `a4187d6`)
+
+- **The set recorder shared with the core's (D49).** The set's log (its entries, notes and summary), the counts
+  (`RecordingTally`), the set's name and the tracklist's lines now come from the core's `SetLog` (DeckieBooth), which
+  Desk's Booth uses to record sets too, so a reader of one log reads the other. The files the iPad writes are the
+  same as before: "Deckie set <date>" with its `.aac`, tracklist and log.
+- **The build number (D50).** "Build 5" at the foot of the first screen and beside the Crate tab's Credits button; a
+  tap copies "Deckie for iPad, Build 5". The build step writes `CFBundleVersion` from the repository's `BUILD` file.
+- Version 0.1.0, build 5. Archived, never uploaded (`docs/product/tester-builds.md`).
+
+## Build 6 (Dec 6, 2026, `9b7f488`)
+
+Nothing changes in the iPad app beyond the number: "Build 6". The build raised `BUILD` for Desk's Booth small-window
+fix (`ddb5a02`); the archive's commit, `9b7f488`, differs from it only in files under `mixer/keytrial/`. `07c946e`
+then set `project.yml` and `Deck/Info.plist` to 6 to match `BUILD` (the built app already read 6). Version 0.1.0,
+build 6; archived Dec 6, 2026, used in the simulator (41 of 41 tests passed) and uploaded to TestFlight the same day.
+
 ## The sound input (Nov 21, 2026, `pc/ipad-recording-interruptions`)
 
 Not yet tried on a real iPad; everything below is tested in the simulator with made-up buffers and events
@@ -394,9 +411,10 @@ through it in real time, as the microphone would hear it; waits for Deckie's ind
 
 ## TestFlight (remote updates)
 
-`project.yml` sets `ITSAppUsesNonExemptEncryption = false` (no export-compliance prompt), version 0.1.0, build 4 (raise
+`project.yml` sets `ITSAppUsesNonExemptEncryption = false` (no export-compliance prompt), version 0.1.0, build 6 (raise
 `CFBundleVersion` for every later upload; builds 1 and 2 were never uploaded; build 3 was uploaded to TestFlight on Nov
-24, 2026, the first upload; build 4 was uploaded on Nov 25, 2026, and differs from it only by the icon; the next upload is build 5). The fields to fill in App
+24, 2026, the first upload; build 4 was uploaded on Nov 25, 2026, and differs from it only by the icon; build 5 was
+archived and never uploaded; build 6 was uploaded on Dec 6, 2026; the next upload is build 7). The fields to fill in App
 Store Connect are in `docs/product/testflight/app-store-connect-fields.md`.
 
 **The build number (D50, Dec 5, 2026).** Since D50 the app's `CFBundleVersion` is the repository's `BUILD` file, the one
