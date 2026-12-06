@@ -278,6 +278,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x32.py`, `x32_clips_*.tsv`, `x32_control_results.md` | key trial X32: X31's control, the same small model trained by the shipped recipe from random numbers; the shipped recipe trained again here and matched against X31's |
 | `kt_x33.py`, `x33_clips.tsv`, `x33_diagnosis.md` | key trial X33: why the home note stays flat, from the sheets alone: the clips every Deckie reader misses and what kind of mistake each is, Apple on them, the labels' own quality (MTG's confidence mark, GiantSteps+ against GiantSteps Key), the ceiling it allows, and the learning curve read at two, five and ten times the human labels |
 | `kt_x34.py`, `x34_clips_*.tsv`, `x34_eighty_results.md` | key trial X34: can Deckie find a song's key more than 80 percent of the time; three measures fixed beforehand; the open recordings labelled a second time by four students together, and four second-round students read together |
+| `kt_x35.py`, `x35_clips_fmak.tsv`, `x35_library_share_results.md` | key trial X35: a library's own share of minor, estimated with no labels (X34's lead), on 4,659 FMAK songs nothing here had read; the rule is harmful and is dropped |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -599,3 +600,39 @@ on these labels, the two labellings of the GiantSteps recordings agree with each
 Apple and Deckie name the same key against the label on 14.5 percent of clips. The best reader of the earlier trials is at 65.4 pooled, all 71 of
 their trained readers voting together at 64.7, and E2 at 65.2. What is left is labelled songs of the kinds people play (key trial X20), not another
 model.
+
+## Key trial X35: a library's own share of minor (Dec 6, 2026)
+
+`kt_x35.py` (the plan, the songs, the rule and the verdict's wording fixed at its top and committed before any song
+was read). Evaluation only; nothing trained, nothing that ships changed. X34 reported, marked as designed after a
+look, that estimating a set's share of minor from the reader's own answers lifted its scores on MTG, GiantSteps Key and GiantSteps+ (and lowered GTZAN's). This
+trial tests that on songs nothing here had read: FMAK's labelled songs that are not shippable and share no artist
+with anything a reader learned from (4,675 listed; 15 not decoded, one too short; 4,659 read, whole songs, 48.6
+percent labelled minor). Their recordings are non-commercial, share-alike or no-derivatives: read for this
+evaluation, the audio deleted once its spectrogram is made. Each style with at least 100 songs is one library.
+Results: `x35_library_share_results.md`; per-song sheet `x35_clips_fmak.tsv`. It needs X34's trained files and
+`x34_read.npz` in `$DECKIE_KT_CACHE`.
+
+```bash
+python kt_fetch.py lists                                 # the archive's table and FMAK's labels
+python kt_x35.py fetch --jobs 12                         # each song fetched, turned into a spectrogram, deleted (about 50 minutes)
+python kt_x35.py read --jobs 4 && python kt_x35.py tables
+```
+
+**The verdict, by the plan: harmful; the lead is dropped.**
+
+| reader | exact, no rule | exact, with the rule | with minus without (95 %) | verdict |
+|---|---:|---:|---|---|
+| S, the published file, on the eight style libraries (4,219 songs; the primary) | 62.5 | 61.6 | -0.9 (-1.6 to -0.3) | **harmful** |
+| E2, X34's four together, on the same | 63.5 | 62.9 | -0.5 (-1.1 to +0.0) | not shown |
+
+- The estimate overshoots. Pop is 37.0 percent minor by its labels and the rule estimates 21.7 (S) and 25.2 (E2);
+  pop loses 4.4 and 4.1 points. Electronic, the one style like the sets the lead was seen on, gains 0.3 (S).
+- Smaller libraries are no better: cut into libraries of 20, 50 and 200 songs, S loses 1.4, 0.8 and 1.0 points.
+- X34's gains on GiantSteps Key and GiantSteps+ were the rule fitting sets that are mostly minor; it was a lead
+  found after a look and it does not hold.
+
+**Also measured, for the first time on these styles** (rock, electronic, pop, folk and others, half major). The
+exact key on all 4,659 songs: S 63.0 percent (61.6 to 64.4), E2 64.0 (62.6 to 65.4); E2 minus S +1.0 (+0.3 to +1.7;
+this difference was computed after the plan). The home note is right on 66.2 (S) and 67.3 (E2), against 74 to 75 on
+MTG, GiantSteps Key and GTZAN pooled: on these styles the home note, not the mode, is where the reader fails.
