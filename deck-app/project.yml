@@ -43,7 +43,7 @@ targets:
       properties:
         CFBundleDisplayName: Deckie
         CFBundleShortVersionString: "0.1.0"
-        CFBundleVersion: "5"   # the repository's BUILD file (D50); the build step below writes it from there too
+        CFBundleVersion: "6"   # the repository's BUILD file (D50); the build step below writes it from there too
         UILaunchScreen:
           UIColorName: ""
         NSMicrophoneUsageDescription: "Deckie listens to the music to recognise which song is playing. Audio never leaves the iPad."
