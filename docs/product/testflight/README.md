@@ -17,8 +17,8 @@ testers; copy it in once approved.
 | `app-store-connect-fields.md` | Every field of the app record and TestFlight's test information, with the text to enter |
 
 The build testers have: Deckie 0.1.0 (6) since Dec 6, 2026 (build 4 before it), bundle id `io.deckie.booth`, iPad only, iPadOS 17 or later, publisher App Hold Media.
-Builds 1 and 2 were never uploaded; build 3 was uploaded and has had no testers, so build 4 is the first testers
-get. The app was called Deckie Booth until build 2; on the home screen, in Settings and in Files it is Deckie. No account, no sign-in, no network use in the app. Stop,
+Builds 1 and 2 were never uploaded; build 3 was uploaded and has had no testers; build 4 was the first put in the
+testers' group, and build 6 is the one in it when the invitation goes out. The app was called Deckie Booth until build 2; on the home screen, in Settings and in Files it is Deckie. No account, no sign-in, no network use in the app. Stop,
 in the corner of the Listen screen, turns the microphone off and ends and saves the set's recording; Start listening
 starts again. Set recording is on until the DJ turns it off: tap REC (the choice is remembered). The demo crate shows
 as "Demo crate" in the Crate tab. New in build 3 (`what-to-test-build-3.md`): listener A names the next song sooner
