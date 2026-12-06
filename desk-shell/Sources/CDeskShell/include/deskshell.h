@@ -26,6 +26,13 @@ deskshell_t deskshell_create(int debug, const char *title, int width, int height
 /// Sets the window's title (the page's `shell.setTitle`: "Deckie Desk · Build 12", D50). Window's thread.
 void deskshell_set_title(deskshell_t s, const char *title);
 
+/// Sizes the window: its page area in CSS pixels on Windows and Linux (the screen's scale applied), the whole window
+/// in points on the Mac. The checks use it (BoothLayout.swift). Window's thread.
+void deskshell_set_size(deskshell_t s, int width, int height);
+
+/// The smallest the DJ can make the window: its page area, in CSS pixels (points on the Mac). Window's thread.
+void deskshell_set_min_size(deskshell_t s, int width, int height);
+
 /// Where the page's messages go. Set before deskshell_load.
 void deskshell_on_message(deskshell_t s, deskshell_message_fn fn, void *context);
 

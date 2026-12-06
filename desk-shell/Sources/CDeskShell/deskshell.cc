@@ -452,6 +452,28 @@ void deskshell_set_title(deskshell_t s, const char *title) {
   if (s && title) webview_set_title(s->w, title);
 }
 
+void deskshell_set_size(deskshell_t s, int width, int height) {
+  if (s) webview_set_size(s->w, width, height, WEBVIEW_HINT_NONE);
+}
+
+void deskshell_set_min_size(deskshell_t s, int width, int height) {
+  if (!s) return;
+#if defined(_WIN32)
+  // The library hands a minimum to Windows as it is given: the whole window, frame and title bar included, in the
+  // screen's own pixels. A page area in CSS pixels is scaled to the window's screen and its frame added, as the
+  // library does for a size. (Moved to a screen of another scale, the window keeps this minimum in pixels.)
+  HWND window = static_cast<HWND>(webview_get_window(s->w));
+  if (window) {
+    int dpi = webview::detail::get_window_dpi(window);
+    SIZE scaled = webview::detail::scale_size(width, height, webview::detail::get_default_window_dpi(), dpi);
+    SIZE frame = webview::detail::make_window_frame_size(window, scaled.cx, scaled.cy, dpi);
+    width = frame.cx;
+    height = frame.cy;
+  }
+#endif
+  webview_set_size(s->w, width, height, WEBVIEW_HINT_MIN);
+}
+
 void deskshell_open_folder(const char *path) {
 #if defined(_WIN32)
   std::wstring p = windows_path(path);

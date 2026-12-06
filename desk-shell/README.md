@@ -33,6 +33,10 @@ priority and at most 4 jobs (`DECKIE_BUILD_JOBS` changes that):
 Run from the command line on the Mac, the window has a menu bar of its own (Quit with Cmd+Q, Close Window with Cmd+W,
 Hide, and Cut, Copy, Paste and Select All for its text fields); Quit closes the window as its close button does.
 
+The window cannot be made smaller than a page area of 640 by 400 CSS pixels (`Desk.smallest`, Dec 6, 2026): less
+than the room a small laptop screen gives a window at its usual scale (a 1280 by 800 screen at 150 percent leaves
+about 850 by 450), so the window never has to leave the screen, and enough for the bar and each page's head.
+
 ## Listening (the Booth switch)
 
 The listening mode (research booth-in-desk, step 1) opens the microphone in the engine, never in the page. On the
@@ -50,8 +54,14 @@ engine, which lets the microphone go.
   request goes through it and back. It says how long after the program started the page showed the engine's words.
   It also says what the quick start's card shows in this web view and whether the bundled film loads here, then makes
   the card fall back to the film's steps in words and fails if a play button is left or the card offered a film the
-  web view says it cannot play (D46).
-- `deckie-desk --check --music <folder> --export-to <folder>`: the same, then as a DJ would, through the page's own
+  web view says it cannot play (D46). Then Booth's layout (`BoothLayout.swift`, Dec 6, 2026): the window is set to
+  six sizes from the smallest it can be (640 by 400) to 1600 by 1000, and at each a stand-in for the engine puts
+  Booth through its states (nothing heard, a song with a long title and its picks, stopped, the REC menu open, Record
+  each set off and on, the first-time notice's OK); the check fails if two of Booth's parts overlap, a part is cut
+  off at the window's edge, a Booth too tall for the window does not scroll, the privacy line is squeezed, the REC
+  menu leaves the window or does not close on Escape or a click outside, or the notice cannot be dismissed or shows
+  with recording off. A size larger than the screen is checked at the size the system gives, which the check says.
+- `deckie-desk --check --music <folder> --export-to <folder>`: the same (without Booth's layout), then as a DJ would, through the page's own
   buttons: the new crate named after that folder in the first screen's field, Add music's Add folder with that
   folder (counted, then read), the run to its end, Export crate file. On the Mac a check sends no lookup over the
   internet (the engine answers from an empty set of recorded answers). `--check-log <file>` writes what a

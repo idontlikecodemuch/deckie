@@ -597,7 +597,9 @@ public final class DeskBooth: @unchecked Sendable {
         lock.lock()
         guard !stopped, recorder == nil, let folder = setsFolder else { lock.unlock(); return }
         let r = DeskSetRecorder(folder: folder, audio: setsAudio, stoppedItself: { [weak self] _ in self?.tellRecording() })
-        r.paused = recordingPaused
+        // Set only when the DJ paused before it began: setting it notes the change in the set's log, and a new
+        // recording's first note was "recording resumed" (Build 5 on Windows, Dec 6, 2026).
+        if recordingPaused { r.paused = true }
         recorder = r
         lock.unlock()
         tellRecording()
