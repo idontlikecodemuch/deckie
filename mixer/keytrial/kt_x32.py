@@ -229,7 +229,7 @@ def _read(job):
     va, _ = validation(); out = {"va": np.array([one(r["L"]) for r in va])}
     if model is not None: out["va12"] = np.array([read12(model, r["L"]) for r in va])
     for name, _ in SETS:
-        Ls = [np.load(os.path.join(CACHE, "feat", i + ".npz"))["L"] for i in outside(name)[0]]
+        Ls = [np.load(os.path.join(CACHE, "x7_gtzan" if name == "gtzan" else "feat", i + ".npz"))["L"] for i in outside(name)[0]]   # fixed after the plan: GTZAN's features are in their own folder
         out[name] = np.array([one(L) for L in Ls])
         if rnd == 2: out[name + "12"] = np.array([read12(model, L) for L in Ls])
     return rnd, seed, out, hashlib.sha256(flat.astype("<f2").tobytes()).hexdigest()
