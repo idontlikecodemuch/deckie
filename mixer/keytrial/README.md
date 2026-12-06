@@ -336,3 +336,22 @@ python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_
 python kt_x16.py train number 400 --threads 1            # the candidate (also: number 1|2, shipped 400|1|2)
 python kt_x16.py read --jobs 4 && python kt_x16.py tables
 ```
+
+## Key trial X21: telling the key model where the bars are
+
+`kt_x21.py` (Dec 5, 2026; the plan fixed at its top before any model was trained). The beat reader that ships (Beat
+This! final0 and `fit_grid`, which `GridFit.swift` ports) gives each clip a 4/4 bar grid where the engine would keep
+one (confidence at least 0.5); the place in the bar enters the shipped model as four more input planes beside the
+spectrogram (zero where there is no grid), in training and test alike; everything else is the shipped recipe. Three
+trainings of it and three of the unchanged shipped recipe. Result: flat. The candidate is 2.3 points behind Apple
+pooled over MTG, GiantSteps Key and GTZAN (interval 4.3 to 0.4 behind); the three bar trainings (1.2 to 2.3 behind)
+lie inside the range of the three shipped-recipe ones (1.4 to 3.0 behind); the home note right over every clip is
+73.9 to 74.9 percent against 74.0 to 74.2 (Apple 77.4), and the same small gain shows on clips without a grid.
+Results: `x21_bars_results.md`; per-clip sheets `x21_clips_*.tsv`. Needs the Beat This! model
+(`core/Tools/fetch-models.sh --beat-this`) and the `beat_this` package.
+
+```bash
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x16.py feats --jobs 4 && python kt_x21.py grids --jobs 4
+python kt_x21.py train bars 400 --threads 1              # the candidate (also: bars 1|2, shipped 400|1|2)
+python kt_x21.py read --jobs 4 && python kt_x21.py tables
+```
