@@ -275,6 +275,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x29.py`, `x29_candidates.md` | key trial X29: two candidates written down before any fresh song exists (the teacher recipe and the shipped file, each with a lean toward minor for club songs only), the measures they will be scored by, and the look back that led to them, remade from the sheets in this folder |
 | `kt_x14.py` | key trial X14: the sustained part of the spectrogram as a second layer for the model, six trainings, the tables |
 | `kt_x31.py`, `x31_clips_*.tsv`, `x31_as_published_results.md` | key trial X31: STONE and S-KEY rebuilt from the papers (a semitone-turning model taught with no labels on open audio), alone, then trained by the shipped recipe, beside the shipped recipe; the candidate's 24 probabilities per test clip |
+| `kt_x33.py`, `x33_clips.tsv`, `x33_diagnosis.md` | key trial X33: why the home note stays flat, from the sheets alone: the clips every Deckie reader misses and what kind of mistake each is, Apple on them, the labels' own quality (MTG's confidence mark, GiantSteps+ against GiantSteps Key), the ceiling it allows, and the learning curve read at two, five and ten times the human labels |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -507,4 +508,20 @@ python kt_x31.py pretrain 0 --threads 1                  # and 1, 2: the no-labe
 python kt_x31.py check 0                                 # and 1, 2: the check, then the calibration
 python kt_x31.py train UL 0 --threads 1                  # and 1, 2; also train R 0|1|2
 python kt_x31.py read --jobs 4 && python kt_x31.py cost && python kt_x31.py tables
+```
+
+## Key trial X33: why the home note stays flat (Dec 6, 2026)
+
+Diagnosis only: nothing trained. `kt_x33.py` reads the per-clip sheets of key trials X7 to X31 (87 trained readers),
+and, by path, the two label spreadsheets (MTG's `Beatport-EDM-Key-Dataset.xlsx`, Zenodo 1101082; `GiantSteps+.xlsx`,
+Zenodo 1095691). Results: `x33_diagnosis.md`. In short: the 87 readers share 88 percent of their home-note mistakes
+and all miss the same 340 clips, about half of which look like label problems. GiantSteps Key's labels agree with a
+second expert annotation on 77.8 percent of clips. The estimated ceiling for an honest reader is about 88 pooled (no
+lower than about 78). The learning curve gives about a point for ten times the human labels. No open club or pop key
+labels exist, so stage 2 trained nothing.
+
+```bash
+python3 kt_x33.py diagnose                                                   # -> tables, x33_clips.tsv
+python3 kt_x33.py labels <folder>/Beatport-EDM-Key-Dataset.xlsx <folder>/GiantSteps+.xlsx
+python3 kt_x33.py curve
 ```
