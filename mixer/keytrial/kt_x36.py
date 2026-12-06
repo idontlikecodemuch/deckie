@@ -112,6 +112,13 @@ EXPECTED, written beforehand, and why.
 
 THE CAP. To be set after the pilot from its timing alone: all of F if the projected wall time is about 12 hours or
 less; otherwise 12 hours, and the result is reported as a sample of the songs done.
+  Set Dec 6, 2026, after the pilot (the first 20 songs of the seeded order; only timings and the shape of each line
+  were looked at, no score, and no sort or Apple key was compared with a label). Per song: fetch 7.9 s, sort 1.3 s,
+  Apple 10.5 s (plus about 4 s to start the simulator app per batch of ten); fetch and sort run while Apple reads
+  the batch before, so the wall time is about 11 s a song (313 s for 20, with start-up). All of F would take about
+  14 to 15 hours, more than 12. THE CAP IS 12 HOURS of wall time from the start of the full run (`--hours 12`); no
+  new batch starts after it. Expected: about 3,800 to 4,000 songs, reported as a random sample of F with its count.
+  The 20 pilot songs are the start of the seeded order and stay in the results.
 
 WHAT THIS SCRIPT DOES NOT VERIFY. That the iOS simulator's Music Understanding gives the same keys as a device; how
 FMAK's people labelled the keys; that YAMNet's TensorFlow model in the working folder's Python matches the one X25
