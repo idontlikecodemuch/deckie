@@ -20,6 +20,11 @@ Plain HTML, CSS and JavaScript, no framework, no build step, nothing fetched fro
   pauses it, switches Record each set off or on, and opens the Sets folder (`Music/Deckie/Sets` on this computer, made
   on first use); the recording never leaves the computer, and the music files are still never copied. On Windows the
   sound is AAC (`.aac`, about 58 MB an hour) through Windows' own encoder, WAV where it is missing; on Linux, WAV.
+  In a small window nothing is drawn over anything else (Dec 6, 2026): the song's row is as tall as its card, the
+  picks scroll beside it, and a window too short for the head, that row and the foot scrolls the whole screen; the
+  first-time notice is a box at the top of the foot, shown only while Record each set is on; the REC menu stays in
+  the window and closes on Escape or a click outside. The window's `--check` measures this at six sizes
+  (`../desk-shell/Sources/deckie-desk/BoothLayout.swift`).
 - `quickstart.js` and `quick-start/`: the quick start (D46): the film (`deckie-desk-quick-start.mp4`, 720p, silent, about
   a minute) and its poster, shown from beside the pages (nothing fetched; the CSP allows `media-src 'self'`). A card at
   the top of the first screen offers it until the DJ hides it (the engine remembers that, `quickStart.dismiss`); the

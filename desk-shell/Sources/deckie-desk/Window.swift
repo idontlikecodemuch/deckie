@@ -184,6 +184,13 @@ final class Window: @unchecked Sendable {
     /// The window's title (D50: "Deckie Desk · Build 12").
     func setTitle(_ title: String) { deskshell_set_title(handle, title) }
 
+    /// Sizes the window: its page area in CSS pixels on Windows and Linux, the whole window in points on the Mac (the
+    /// checks use it; the page says the size it got).
+    func setSize(width: Int, height: Int) { deskshell_set_size(handle, Int32(width), Int32(height)) }
+
+    /// The smallest the window can be made: its page area in CSS pixels (points on the Mac).
+    func setMinSize(width: Int, height: Int) { deskshell_set_min_size(handle, Int32(width), Int32(height)) }
+
     /// Opens a folder in the system's file manager.
     static func openFolder(_ path: String) {
         #if os(macOS)

@@ -3,7 +3,8 @@
 //   deckie-desk                         the window: starts the engine beside it and shows the pages
 //   deckie-desk --self-test             proves the window alone: one message each way with a small page (SelfTest)
 //   deckie-desk --check                 the window, the engine and the pages together: the page draws the engine's
-//                                       first screen and asks it one thing through the page; exits 0 when it did
+//                                       first screen and asks it one thing through the page, then Booth's layout is
+//                                       checked at several window sizes (BoothLayout); exits 0 when all of it passed
 //   deckie-desk --tour <folder> --music <folder> --export-to <folder>
 //                                       the Mac only: walks every screen with the music given and writes a picture
 //                                       of each into <folder> (Tour.swift); `--naming` walks the naming screens
@@ -55,7 +56,7 @@ if Notice.quiet { _ = SetErrorMode(UINT(SEM_FAILCRITICALERRORS) | UINT(SEM_NOGPF
 
 // A check never waits for ever: its time limit starts now, before the window is made.
 if args.contains("--check") {
-    Check.limit(seconds: Double(env["DECKIE_CHECK_SECONDS"] ?? "") ?? (option("--music") == nil ? 90 : 900))
+    Check.limit(seconds: Double(env["DECKIE_CHECK_SECONDS"] ?? "") ?? (option("--music") == nil ? 150 : 900))
     Notice.say("[check] started; looking for the engine and the pages beside \(CommandLine.arguments[0])")
 }
 

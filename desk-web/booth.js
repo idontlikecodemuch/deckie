@@ -20,7 +20,9 @@
 // of the songs shown) into the Sets folder on this computer. Beside the listening controls, the REC chip says what the
 // recording is doing (`booth.recording`), and its menu pauses or resumes it, switches Record each set off or on (kept
 // by the engine) and opens the folder; the first time the mode opens, a line says all this. An engine from before
-// D49 answers `booth.recordSettings` with unknown_type: the chip and the line stay hidden.
+// D49 answers `booth.recordSettings` with unknown_type: the chip and the line stay hidden. The line is a box at the top of
+// the foot, shown only while Record each set is on; the menu stays inside the window and closes on Escape, on a click
+// outside it, and when the mode is left (Dec 6, 2026).
 //
 // While Desk reads music, listening waits: the mode says so and starts listening when the run ends; a run started from
 // the mode leaves it, so the run screen shows.
@@ -140,7 +142,7 @@
     const recMenu = el("div", { class: "booth-rec-menu" }, recPause, el("label", { class: "booth-rec-each" }, recEach, recEachLabel), recOpen, recWhere);
     const recBox = el("details", { id: "booth-rec", class: "booth-rec", hidden: true }, recSummary, recMenu);
     const recTrouble = el("p", { id: "booth-rec-trouble", class: "booth-input-note", hidden: true });
-    const noticeText = el("span", { id: "booth-rec-notice-text" });
+    const noticeText = el("span", { id: "booth-rec-notice-text", class: "booth-rec-notice-text" });
     const noticeOk = el("button", { id: "booth-rec-notice-ok", class: "small", on: { click: () => noticeSeen() } });
     const notice = el("p", { id: "booth-rec-notice", class: "booth-rec-notice", hidden: true }, noticeText, noticeOk);
     const foot = el("div", { class: "booth-foot" },
@@ -152,6 +154,47 @@
       head, el("div", { class: "booth-body" }, nowCol, picksCol), foot, announce);
     const main = document.querySelector("main");
     if (main && main.parentNode) main.parentNode.insertBefore(section, main.nextSibling);
+
+    // The REC menu stays inside the window and closes as a menu does (Build 5 on Windows, Dec 6, 2026: it ran off the
+    // window's right edge, and neither Escape nor a click elsewhere closed it).
+    recBox.addEventListener("toggle", () => {
+      const open = recBox.open;
+      document[open ? "addEventListener" : "removeEventListener"]("keydown", menuKey, true);
+      document[open ? "addEventListener" : "removeEventListener"]("mousedown", menuOutside, true);
+      window[open ? "addEventListener" : "removeEventListener"]("resize", placeMenu);
+      if (open) placeMenu();
+    });
+
+    function menuKey(e) {
+      if (e.key !== "Escape" || !recBox.open) return;
+      e.preventDefault(); e.stopPropagation();
+      recBox.open = false;
+      recSummary.focus();
+    }
+
+    function menuOutside(e) {
+      if (recBox.open && !recBox.contains(e.target)) recBox.open = false;
+    }
+
+    /// The menu inside the part of the window Booth shows: it opens above the chip, or below it when there is no room
+    /// above, and starts at the chip's left, moved left as far as the window's right edge asks.
+    function placeMenu() {
+      if (!recBox.open) return;
+      const edge = num("--booth-rec-menu-edge");
+      const s = section.getBoundingClientRect();
+      const room = { left: Math.max(0, s.left) + edge, right: Math.min(window.innerWidth, s.left + section.clientWidth) - edge,
+        top: Math.max(0, s.top) + edge, bottom: Math.min(window.innerHeight, s.bottom) - edge };
+      recBox.classList.remove("below");
+      recMenu.style.left = "0px";
+      recMenu.style.maxWidth = Math.max(0, room.right - room.left) + "px";
+      const at = recBox.getBoundingClientRect(), m = recMenu.getBoundingClientRect();
+      recMenu.style.left = Math.max(room.left - at.left, Math.min(0, room.right - (at.left + m.width))) + "px";
+      if (m.top < room.top && at.bottom + (at.top - m.top) <= room.bottom) recBox.classList.add("below");
+    }
+
+    /// A folder as this computer writes it: the engine gives a Windows folder with forward slashes ("C:/Users/..."),
+    /// which Windows' own windows never show (Build 5, Dec 6, 2026).
+    const shownFolder = (f) => (/^[A-Za-z]:\//.test(f) ? f.replace(/\//g, "\\") : f);
 
     function words() {
       buttonLabel.textContent = t("booth.mode");
@@ -236,12 +279,14 @@
       recPause.hidden = !["recording", "paused", "waiting"].includes(state);
       recPause.textContent = t(state === "paused" ? "booth.rec.resume" : "booth.rec.pause");
       recEach.checked = rec.on;
-      recWhere.textContent = t("booth.rec.where", { folder: rec.folder });
+      recWhere.textContent = t("booth.rec.where", { folder: shownFolder(rec.folder) });
       const why = state === "cannot" ? `booth.rec.why.${(recording && recording.reason) || "writeFailed"}` : "";
       recTrouble.textContent = why ? t(d.has(why) ? why : "booth.rec.why.writeFailed") : "";
       recTrouble.hidden = !why;
-      noticeText.textContent = t("booth.rec.notice", { folder: rec.folder }) + " ";
-      notice.hidden = rec.noticeSeen || !view.songsHere;
+      noticeText.textContent = t("booth.rec.notice", { folder: shownFolder(rec.folder) });
+      // The notice says Desk records the set: not shown while Record each set is off (it said so all the same, Build 5).
+      notice.hidden = rec.noticeSeen || !rec.on || !view.songsHere;
+      if (recBox.open) placeMenu();
     }
 
     function show(yes) {
@@ -250,7 +295,7 @@
       root.classList.toggle("booth-on", yes);   // the ground is the whole window's: the page and the bar
       section.hidden = !yes;
       button.setAttribute("aria-pressed", String(yes));
-      if (!yes) { clearInterval(ticker); ticker = 0; setLevel(0); }
+      if (!yes) { clearInterval(ticker); ticker = 0; setLevel(0); recBox.open = false; }
     }
 
     async function enter() {

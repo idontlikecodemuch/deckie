@@ -31,8 +31,16 @@ final class Desk: @unchecked Sendable {
     /// listens), for a check or a tour (window's thread).
     var pageWatchers: [([String: Any]) -> Void] = []
 
+    /// The smallest the window can be made, its page area in CSS pixels (Dec 6, 2026). Below this the bar and Booth's
+    /// head no longer fit side by side and little of a page is left to scroll. It is smaller than the room a common
+    /// small laptop gives a window at its usual scale (a 1280 by 800 screen at 150 percent leaves about 850 by 450
+    /// under the title bar, the taskbar left out), so the minimum never pushes the window off the screen. Booth's
+    /// layout is checked at this size (BoothLayout.swift).
+    static let smallest = (width: 640, height: 400)
+
     init?(options: Options) {
         guard let w = Window(title: "Deckie Desk", width: 1180, height: 760, debug: options.debug) else { return nil }
+        w.setMinSize(width: Desk.smallest.width, height: Desk.smallest.height)
         window = w
         self.options = options
         window.onMessage = { [unowned self] text in self.fromPage(text) }

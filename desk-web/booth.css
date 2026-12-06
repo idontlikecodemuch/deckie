@@ -17,10 +17,14 @@ body.booth-on [id="add-button"], body.booth-on #export-button { display: none; }
 #booth-button[aria-pressed="true"] { background: var(--booth-on); color: var(--booth-on-ink); font-weight: var(--fw-button-main); }
 #booth-button[aria-pressed="true"] .booth-button-dot { background: var(--booth-on-ink); }
 
-/* ---- the screen: the head, the song and its picks, the foot */
+/* ---- the screen: the head, the song and its picks, the foot. One part is never drawn over another: the song's row
+   is at least as tall as the Now playing card (the picks beside it scroll within that height), and a window too short
+   for the head, that row and the foot scrolls the whole screen (Build 5 on Windows, Dec 6, 2026: in a short window
+   the card ran out of its row and the foot was drawn over it). Nothing scrolls sideways (the card's glow reaches past
+   it). */
 .booth { --mut: var(--booth-mut); --dim: var(--booth-dim); padding: var(--booth-pad); display: flex; flex-direction: column;
-  gap: var(--booth-gap); overflow: hidden; }
-.booth > * { width: 100%; max-width: var(--booth-max-w); margin-left: auto; margin-right: auto; }
+  gap: var(--booth-gap); overflow-x: hidden; overflow-y: auto; }
+.booth > :not(.sr) { width: 100%; max-width: var(--booth-max-w); margin-left: auto; margin-right: auto; }
 .booth-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--booth-head-gap); flex-wrap: wrap; }
 .booth-heading-row { display: flex; align-items: center; gap: var(--booth-heading-gap); flex-wrap: wrap; }
 .booth-top h1 { font-size: var(--fs-booth-heading); }
@@ -33,9 +37,10 @@ body.booth-on [id="add-button"], body.booth-on #export-button { display: none; }
 .booth-live.on .booth-live-dot { background: var(--booth-live); }
 .booth-leave { font-size: var(--fs-booth-leave); padding: var(--booth-leave-pad); }
 
-.booth-body { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--booth-cols); gap: var(--booth-col-gap); }
+.booth-body { flex: 1 0 auto; display: grid; grid-template-columns: var(--booth-cols); gap: var(--booth-col-gap); }
 .booth-now { position: relative; min-width: 0; }
-.booth-picks { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--booth-list-gap); }
+/* the picks add nothing to the row's height (contain: size): it is the card's, or the window's room, and they scroll in it */
+.booth-picks { min-width: 0; min-height: 0; overflow: auto; contain: size; display: flex; flex-direction: column; gap: var(--booth-list-gap); }
 
 /* ---- now playing */
 .booth-glow { position: absolute; inset: calc(var(--booth-glow-spread) * -1); pointer-events: none; opacity: 0;
@@ -102,8 +107,10 @@ body.booth-on [id="add-button"], body.booth-on #export-button { display: none; }
   transition: width var(--booth-meter-time) linear; }
 .booth-meter.clipping .booth-meter-fill { background: var(--booth-meter-clip); }
 .booth-input-note { flex-basis: 100%; order: -1; color: var(--booth-note-warn); }
-.booth-privacy { flex: 1; min-width: 0; font-size: var(--fs-booth-privacy); color: var(--dim); }
-/* the REC chip (D49): what the set's recording is doing; its menu opens above it */
+/* beside the controls when there is room for it, else on a row of its own: never squeezed to a word a line */
+.booth-privacy { flex: 1 1 var(--booth-privacy-w); min-width: 0; font-size: var(--fs-booth-privacy); color: var(--dim); }
+/* the REC chip (D49): what the set's recording is doing; its menu opens above it (below where there is no room above),
+   kept inside the window by booth.js, and over everything else */
 .booth-rec { position: relative; }
 .booth-rec-chip { display: inline-flex; align-items: center; gap: var(--booth-live-gap); padding: var(--booth-live-pad);
   border-radius: var(--r-pill); background: var(--booth-live-bg); color: var(--mut); cursor: pointer; list-style: none;
@@ -111,12 +118,19 @@ body.booth-on [id="add-button"], body.booth-on #export-button { display: none; }
 .booth-rec-chip::-webkit-details-marker { display: none; }
 .booth-rec-dot { width: var(--booth-live-dot); height: var(--booth-live-dot); border-radius: var(--r-dot); background: var(--dim); }
 .booth-rec.live .booth-rec-dot { background: var(--booth-rec-live); }
-.booth-rec-menu { position: absolute; bottom: 100%; left: 0; margin-bottom: var(--booth-rec-menu-gap); width: var(--booth-rec-menu-w);
+.booth-rec-menu { position: absolute; z-index: var(--booth-rec-menu-z); bottom: 100%; left: 0; margin-bottom: var(--booth-rec-menu-gap); width: var(--booth-rec-menu-w);
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--booth-rec-menu-gap); padding: var(--booth-pick-pad);
-  border-radius: var(--booth-card-r); background: var(--booth-surface); box-shadow: var(--booth-rec-menu-shadow); }
+  border-radius: var(--booth-card-r); box-shadow: var(--booth-rec-menu-shadow);
+  background: linear-gradient(var(--booth-surface), var(--booth-surface)) var(--booth-bar); }   /* the surface on the bar's colour: nothing shows through */
+.booth-rec.below .booth-rec-menu { bottom: auto; top: 100%; margin-bottom: 0; margin-top: var(--booth-rec-menu-gap); }
 .booth-rec-each { display: flex; align-items: center; gap: var(--booth-input-gap); }
-.booth-rec-where { font-size: var(--fs-booth-privacy); color: var(--dim); }
-.booth-rec-notice { flex-basis: 100%; order: -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--booth-input-gap); }
+.booth-rec-where { font-size: var(--fs-booth-privacy); color: var(--dim); overflow-wrap: anywhere; }
+/* the first-time notice: a box of its own at the top of the foot, its OK beside the words (under them when narrow) */
+.booth-rec-notice { flex-basis: 100%; order: -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--booth-input-gap) var(--booth-notice-gap); padding: var(--booth-notice-pad); border-radius: var(--booth-pick-r);
+  background: var(--booth-surface); border: var(--booth-card-line) solid var(--booth-card-edge); }
+.booth-rec-notice-text { flex: 1 1 var(--booth-privacy-w); min-width: 0; overflow-wrap: anywhere; }
+.booth-rec-notice button { flex: none; }
 
 /* ---- motion: small, and none under reduced motion */
 @media (prefers-reduced-motion: no-preference) {

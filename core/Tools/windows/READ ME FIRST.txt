@@ -196,9 +196,9 @@ window's own small storage in a folder called "deckie-desk.exe" under
 When Booth listens, Deckie Desk records the set on this PC: the sound (an
 .aac file, about 58 MB an hour; a WAV file, about 690 MB an hour, on a
 Windows without its media features) and a list of the songs it named, in
-Music > Deckie > Sets. The
-recording never leaves this PC. Switch it off with Record each set, in the
-REC menu at the foot of Booth. Delete the Sets folder whenever you like.
+Music > Deckie > Sets. The recording never leaves this PC. Switch it off
+with Record each set, in the REC menu at the foot of Booth. Delete the Sets
+folder whenever you like.
 
 
 What is in this folder

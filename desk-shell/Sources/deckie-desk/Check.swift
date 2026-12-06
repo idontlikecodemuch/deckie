@@ -12,7 +12,11 @@ import Foundation
 enum Check {
     /// What has happened so far. Written on the window's thread; the time limit's thread only reads it to say how
     /// far the check got.
-    final class Seen: @unchecked Sendable { var window = false, hello = false, drawn = false, exportAsked = false, finished = false }
+    final class Seen: @unchecked Sendable {
+        var window = false, hello = false, drawn = false, exportAsked = false, finished = false
+        /// Booth's layout (BoothLayout): the size being checked, and the problems found so far.
+        var layoutAt = 0, layoutProblems = 0
+    }
     static let seen = Seen()
 
     /// Ends the program with code 2 when the check has not ended it within `seconds`, saying how far it got. Started
@@ -61,6 +65,19 @@ enum Check {
                 """)
         }
         let fullRun = music != nil && exportTo != nil
+        /// Booth's layout at the next size (BoothLayout), or the check's end once every size is done.
+        func layoutNext() {
+            let i = seen.layoutAt
+            guard i < BoothLayout.sizes.count else {
+                say(seen.layoutProblems == 0
+                    ? "PASSED: the window started the engine, showed the pages and passed messages both ways, and Booth held together at every size"
+                    : "FAILED: Booth's parts overlap or are cut off (\(seen.layoutProblems) problems, above)")
+                end(seen.layoutProblems == 0 ? 0 : 3)
+            }
+            let (w, h) = BoothLayout.sizes[i]
+            desk.window.setSize(width: w, height: h)
+            eval("deckieBoothLayout.run([\(w), \(h)]);")
+        }
         seen.window = true
         // The engine refuses to export into a folder that is not there (a folder chosen in a chooser always is, and
         // making a mistyped one would hide the crate file somewhere no one chose). The check names its folder on the
@@ -218,9 +235,17 @@ enum Check {
                 let drives = (m["drives"] as? NSNumber)?.intValue ?? -1
                 say("a request from the page came back from the engine: \(drives) drives listed")
                 let ok = seen.drawn && seen.hello && drives >= 0
-                guard ok, fullRun else {
-                    say(ok ? "PASSED: the window started the engine, showed the pages and passed messages both ways" : "FAILED")
-                    end(ok ? 0 : 3)
+                guard ok else {
+                    say("FAILED")
+                    end(3)
+                }
+                guard fullRun else {
+                    // Booth's layout at each size (BoothLayout): a stand-in answers for the engine from here.
+                    say("the window started the engine, showed the pages and passed messages both ways; now Booth's layout at "
+                        + "\(BoothLayout.sizes.count) window sizes, with a stand-in for the engine")
+                    eval(BoothLayout.script)
+                    layoutNext()
+                    return
                 }
                 say("the window started the engine, showed the pages and passed messages both ways; now Add music, as a DJ would")
                 // The first screen's name field: the new crate is named as a DJ would name it, after the music
@@ -245,6 +270,15 @@ enum Check {
                     var items = document.querySelectorAll('#add-menu [role=menuitem]');
                     items[items.length - 1].click();
                     """)
+            case "shell.boothLayout":
+                func size(_ v: Any?) -> String { ((v as? [Any]) ?? []).map { "\($0)" }.joined(separator: " by ") }
+                let problems = m["problems"] as? [String] ?? [], scenes = m["scenes"] as? [String] ?? []
+                say("Booth at \(size(m["got"])) (asked \(size(m["asked"]))): \(scenes.joined(separator: "; ")): "
+                    + (problems.isEmpty ? "nothing overlaps, nothing is cut off" : "\(problems.count) problems"))
+                for p in problems { say("  \(p)") }
+                seen.layoutProblems += problems.count
+                seen.layoutAt += 1
+                layoutNext()
             case "shell.checkCannotRead":
                 let says = (m["says"] as? String ?? "").split(whereSeparator: \.isNewline).joined(separator: " ")
                 say("FAILED: Add music is off, as it should be when Desk cannot read music here; the page says: \(says.isEmpty ? "(nothing)" : says)")
