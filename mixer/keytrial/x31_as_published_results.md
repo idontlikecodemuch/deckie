@@ -56,14 +56,29 @@ network with its starting numbers.
 | Run | Two places agree | Starting numbers | Above them | Learned | Same place, two crops agree | Mode same at two places | Major share |
 |---|---:|---:|---:|---|---:|---:|---:|
 | U0 | 54.9 % | 32.6 % | 22.3 | **no** | 85.4 % | 83.3 % | 64.5 % |
-| U1 | | | | | | | |
-| U2 | | | | | | | |
+| U1 | 45.3 % | 27.6 % | 17.7 | **no** | 75.2 % | 82.2 % | 44.4 % |
+| U2 | 46.0 % | 25.6 % | 20.4 | **no** | 74.1 % | 82.9 % | 45.7 % |
 
-On the labelled validation recordings (188, training side), after the calibration, U0 named the right scale on
-19.7 % and the right key on 19.1 %, against 68.6 % and 67.0 % for the untrained reader that labels the open clips.
-During U0's training the home part's pseudo-labels said major for about 90 % of draws, while the balance term held
-the model's own major share near 63 %. In U1 and U2, at the halfway point, the pseudo-labels said major for 36 % and
-17 %: the home part's labels depend on where each run happens to place its scales.
+None of the three runs passes. As the plan says, the full cycle is run and reported all the same.
+
+On the 188 labelled validation recordings (training side), after the calibration:
+
+| Run | Scale right | Home note right | Key right |
+|---|---:|---:|---:|
+| U0 | 19.7 % | 60.1 % | 19.1 % |
+| U1 | 19.1 % | 19.7 % | 17.6 % |
+| U2 | 17.6 % | 18.1 % | 15.4 % |
+| Untrained reader that labels the open clips | 68.6 % | 76.6 % | 67.0 % |
+
+Chance for the scale is 8.3 %. The calibration is not what failed. If the model tracked the scale and only the made
+recordings turned it wrongly, most validation recordings would point to one other turn. Instead the turn each
+recording would need is spread out: the most common one covers 34, 20 and 24 of the 188 recordings. The model's
+scale answer is steady within a song (the scale part's loss fell from 1.5 to about 0.7), but on these recordings it
+follows the key only weakly.
+
+The home part's pseudo-labels said major for about 90 % of draws in U0 and about 40 % in U1 and U2 by the end. The
+balance term held the model's own major share near 63 % and 46 %. Those labels compare the energy at two places of
+the model's own scale axis, so they depend on where each run happens to place its scales.
 
 <!-- tables: written by kt_x31.py tables; begin -->
 <!-- tables: end -->
