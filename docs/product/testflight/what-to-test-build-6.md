@@ -1,4 +1,4 @@
-# What to test, build 6 (draft)
+# What to test, build 6
 
 Thanks for trying Deckie on the iPad. New in this build: the foot of the first screen, and the line beside Credits
 in the Crate tab, say which build you have ("Build 6"); tap it to copy the build's name for your message. Deckie Desk

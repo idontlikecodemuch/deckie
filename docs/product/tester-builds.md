@@ -76,8 +76,10 @@ already read 6, because the build step writes the number from `BUILD`.
 | Deckie Desk for Windows | `DeckieDesk_Windows_ddb5a02.zip`, 139,461,125 bytes | `ddb5a02`, by the `pc-package` run's log, whose checksum matches the file's | The `pc-package` run on `ddb5a02`; the zip inside the run's artifact | `68f455bf1851312f1f4dde4d7f536c53a014c301836c323c063780c080eb3f9d` |
 | Deckie for iPad | TestFlight, 0.1.0 (6) | `9b7f488` (the same app code as `ddb5a02`) | Archived Dec 6, 2026; uploaded Dec 6, 2026 | (Apple's copy) |
 
-Build 6 is uploaded but not yet added to the testers' group in App Store Connect; until it is, testers have build 4
-(under "The files before").
+Build 6 was added to the testers' group in App Store Connect on Dec 6, 2026, with its What to Test note, and was
+approved for testing at once; the group's public link did not change. Both Desk zips were put in the shared Drive
+folder the invitation links to the same day; downloaded back from it as a visitor, both have the checksums above. The
+folder holds only the newest pair, so its link stays the same from build to build.
 
 Against Build 5 (below), Build 6 adds one fix: Booth in Desk for Windows and Linux holds together in a small window.
 Against the files of Nov 29 and 30, 2026, Booth in Desk also records each set (D49; AAC on Windows too), and every
@@ -135,7 +137,7 @@ differ), the build mark, the READ ME's words about the lookup buttons, and Make 
 ### The files of Nov 25 to 28, 2026
 
 None of these Desk files went to a tester (D47): they are kept here as the record of what was checked. The iPad build
-is on TestFlight (build 4; testers have it until build 6 is added to their group).
+is on TestFlight (build 4; build 6 joined it in the testers' group on Dec 6, 2026).
 
 | Program | File | Built from | Made | SHA-256 |
 |---|---|---|---|---|
