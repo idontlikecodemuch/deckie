@@ -275,6 +275,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x29.py`, `x29_candidates.md` | key trial X29: two candidates written down before any fresh song exists (the teacher recipe and the shipped file, each with a lean toward minor for club songs only), the measures they will be scored by, and the look back that led to them, remade from the sheets in this folder |
 | `kt_x14.py` | key trial X14: the sustained part of the spectrogram as a second layer for the model, six trainings, the tables |
 | `kt_x31.py`, `x31_clips_*.tsv`, `x31_as_published_results.md` | key trial X31: STONE and S-KEY rebuilt from the papers (a semitone-turning model taught with no labels on open audio), alone, then trained by the shipped recipe, beside the shipped recipe; the candidate's 24 probabilities per test clip |
+| `kt_x32.py`, `x32_clips_*.tsv`, `x32_control_results.md` | key trial X32: X31's control, the same small model trained by the shipped recipe from random numbers; the shipped recipe trained again here and matched against X31's |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -507,4 +508,22 @@ python kt_x31.py pretrain 0 --threads 1                  # and 1, 2: the no-labe
 python kt_x31.py check 0                                 # and 1, 2: the check, then the calibration
 python kt_x31.py train UL 0 --threads 1                  # and 1, 2; also train R 0|1|2
 python kt_x31.py read --jobs 4 && python kt_x31.py cost && python kt_x31.py tables
+```
+
+## Key trial X32: the control X31 lacked (Dec 6, 2026)
+
+`kt_x32.py` (the runs, the candidate C0, the measures and the rule fixed at its top and committed before any training).
+X31's small model (`ChromaNet`, 61,550 numbers) trained by the shipped recipe from random numbers, with no no-label
+stage (C0, C1, C2; the seeds of X31's UL and R runs), to tell whether X31's gain came from the model or from its
+no-label start. The shipped recipe's R0 is trained again here first and matched against X31's by hash and per-clip
+answers; when it matches, R and UL are read from X31's sheets. Results: `x32_control_results.md`; per-clip sheets
+`x32_clips_*.tsv`. Data as for X4, X9 and X16 (no Free Music Archive pool and no no-label stage are needed); GTZAN in
+`$DECKIE_KT_DATA/gtzan` from `x9_fetch.sh`; the published file in `$DECKIE_KT_CACHE`.
+
+```bash
+python kt_fetch.py tests && python kt_fetch.py lists && python kt_fetch.py fsl && python kt_fetch.py fmak && python kt_fetch.py wtc && python kt_fetch.py fma
+bash x9_fetch.sh $DECKIE_KT_DATA gtzan && bash ../../core/Tools/fetch-key-model.sh --into $DECKIE_KT_CACHE
+python kt_ship.py feats --jobs 4 && python kt_x4.py feats --jobs 4 && python kt_x16.py feats --jobs 4
+python kt_x32.py train R 0 --threads 1                   # and C 0, C 1, C 2 (about 3.5 hours each, four at a time; resumes)
+python kt_x32.py read --jobs 4 && python kt_x32.py match && python kt_x32.py tables
 ```
