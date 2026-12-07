@@ -279,6 +279,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x33.py`, `x33_clips.tsv`, `x33_diagnosis.md` | key trial X33: why the home note stays flat, from the sheets alone: the clips every Deckie reader misses and what kind of mistake each is, Apple on them, the labels' own quality (MTG's confidence mark, GiantSteps+ against GiantSteps Key), the ceiling it allows, and the learning curve read at two, five and ten times the human labels |
 | `kt_x34.py`, `x34_clips_*.tsv`, `x34_eighty_results.md` | key trial X34: can Deckie find a song's key more than 80 percent of the time; three measures fixed beforehand; the open recordings labelled a second time by four students together, and four second-round students read together |
 | `kt_x35.py`, `x35_clips_fmak.tsv`, `x35_library_share_results.md` | key trial X35: a library's own share of minor, estimated with no labels (X34's lead), on 4,659 FMAK songs nothing here had read; the rule is harmful and is dropped |
+| `kt_x36.py`, `x36_clips_fmak.tsv`, `x36_dance_fresh_results.md` | key trial X36: X29's dance-only lean on 3,974 of X35's fresh songs (a random sample stopped by a 12-hour cap), and Apple's key on the same songs; the lean is not shown to help, and Apple is ahead |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -636,3 +637,36 @@ python kt_x35.py read --jobs 4 && python kt_x35.py tables
 exact key on all 4,659 songs: S 63.0 percent (61.6 to 64.4), E2 64.0 (62.6 to 65.4); E2 minus S +1.0 (+0.3 to +1.7;
 this difference was computed after the plan). The home note is right on 66.2 (S) and 67.3 (E2), against 74 to 75 on
 MTG, GiantSteps Key and GTZAN pooled: on these styles the home note, not the mode, is where the reader fails.
+
+## Key trial X36: the dance-only lean on fresh songs, and Deckie against Apple (Dec 6 and 7, 2026)
+
+`kt_x36.py` (the plan, the club share, the measures and the verdict's wording fixed at its top and committed before
+any song was sorted or read by Apple). Evaluation only; nothing trained, nothing that ships changed. It scores key
+trial X29's candidate B, the shipped file with the "dance only" lean (club-sorted songs read as mostly minor), on
+F, X35's 4,659 fresh FMAK songs, and reads Apple's key on the same songs for the first time. X29's club share, 78.3
+percent, was counted on FMAK, and 231 of its 253 club-genre songs are in F; outside F there are only 22, fewer than
+X25's written minimum of 100, so the deciding share is X25's written fallback, 65.6. Per song: fetched, sorted by
+the published YAMNet as X25 sorts, read by Apple through `tools/mubench` in the iOS simulator, and deleted; the
+readers' probabilities come from X35's sheet. The run went through F in a seeded random order and stopped at its
+12-hour cap with 3,980 songs done, 3,974 scored. Results: `x36_dance_fresh_results.md`; per-song sheet
+`x36_clips_fmak.tsv` (id, label, style, sort, the two group scores, Apple's key).
+
+```bash
+python kt_x36.py plan-share <tracks.csv> <genres.csv> <fma_keys_metadata.csv>   # the club share outside F (no label of F read)
+python kt_x36.py fetch --sim <simulator> --hours 12      # per song: fetch, sort, Apple, delete (needs DECKIE_X36_DIR, YAMNET_DIR, MUBench installed)
+python kt_x36.py tables                                  # -> x36_dance_fresh_results.md, x36_clips_fmak.tsv
+```
+
+**The verdict, by the plan: not shown.** The shipped file with the rule and the 65.6 share against itself with no
+rule, exact key on every scored song: +0.1 points (-0.1 to +0.2).
+
+| on 3,974 scored songs (a random sample of F) | no rule | rule, 65.6 (deciding) | rule, 78.3 (counted partly on these songs' labels) |
+|---|---:|---:|---:|
+| S, the published file | 63.0 | 63.1 | 63.1 |
+| E2, X34's four together (not deciding) | 64.1 | 64.2 | 64.1 |
+| Apple | 67.0 | | |
+
+- Only 8.3 percent of the songs are sorted club (78.0 percent of them labelled minor); the lean changes S's
+  right-or-wrong on 4 songs. Most of F (58 percent) is sorted unclear.
+- Apple is ahead on these songs: on every song by 3.9 points over S (-5.1 to -2.8) and 2.9 over E2; on the keys S
+  shows, by 1.9 (S 71.5, Apple 73.3; -2.9 to -0.8). The lean does not change that.
