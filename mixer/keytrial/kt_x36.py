@@ -417,12 +417,16 @@ def main_tables(results=None, sheet=SHEET35, out_md=RESULTS, out_sheet=SHEET, n_
         f"Beside it, not deciding: S with the rule as fixed (78.3, counted partly on these songs' labels) {verdict[('S', 'fixed')][0]}; "
         f"E2 with the outside-F share {verdict[('E2', 'outside')][0]}; E2 as fixed {verdict[('E2', 'fixed')][0]}."
         + (f" These are on a random sample of {D['n_done']:,} of F's {n_f:,} songs." if capped else ""))
-    open(out_md, "w").write("\n".join(L) + "\n"); print("\n".join(L))
-    rows = list(csv.DictReader(open(results), delimiter="\t"))
+    body = "\n".join(L[1:]) + "\n"; print("\n".join(L))         # the tables go between marks; the page's own words stay
+    b, e = "<!-- tables: written by kt_x36.py tables; begin -->", "<!-- tables: end -->"
+    s = open(out_md).read() if os.path.exists(out_md) else L[0] + "\n"
+    s = s[:s.index(b) + len(b)] + "\n\n" + body + "\n" + s[s.index(e):] if b in s and e in s else s + f"\n{b}\n\n{body}\n{e}\n"
+    open(out_md, "w").write(s)
+    rows = list(csv.DictReader(open(results), delimiter="\t")); lab = {r["id"]: (r["label"], r["style"]) for r in csv.DictReader(open(sheet), delimiter="\t")}
     with open(out_sheet, "w") as fh:
-        fh.write("id\tkind\tclub_score\tother_score\tapple\n")
+        fh.write("id\tlabel\tstyle\tkind\tclub_score\tother_score\tapple\n")
         for r in sorted(rows, key=lambda r: int(r["n"])):
-            if r["status"] == "ok": fh.write(f"{r['id']}\t{r['kind']}\t{r['club']}\t{r['other']}\t{r['apple']}\n")
+            if r["status"] == "ok": fh.write(f"{r['id']}\t{lab[r['id']][0]}\t{lab[r['id']][1]}\t{r['kind']}\t{r['club']}\t{r['other']}\t{r['apple']}\n")
 
 def main_selftest():
     """tables on made-up songs: random labels, probabilities, sorts and Apple keys. No real data is read."""
