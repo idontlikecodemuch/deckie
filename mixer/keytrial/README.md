@@ -283,6 +283,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x37.py`, `kt_x37_made.py`, `x37_made_songs_results.md` | key trial X37: whole made dance songs with the home note known by construction (pairs that share seven notes and differ in home), six of them in every training batch; the model learns the made songs and reads real music no better |
 | `kt_x38.py`, `x38_tracks.tsv`, `x38_producer_results.md` | key trial X38: one producer's 265 openly licensed tracks (CC BY 4.0 and CC0) with the keys the producer states, first as a test no reader has heard, then added to the human-labelled training recordings; the home note rises by 0.8 points on the pooled test clips and not at all on the fresh songs |
 | `kt_x41.py`, `x41_notes_only_results.md`, `x41_single_notes_results.md` | key trial X41: a model taught only on single recorded notes (NSynth, 53 instruments), never a song or a key; a song's key read from the notes it hears, alone and as a second opinion beside the key models; random stacks of notes and, as a control, single notes |
+| `kt_x42.py`, `x42_kit_results.md`, `x42_kit_<single, stacks, arranged, arranged_seed1..3>_results.md` | key trial X42: X41's note model with a kit of 598 instruments a dance record is made from (NSynth's training part), taught three ways (single notes, random stacks, notes arranged as bass, chord and lead) and also saying which note is lowest; alone it reads a dance song's home note nearly as well as the key models, and as a second opinion it adds under half a point |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -779,3 +780,40 @@ above zero lowers the validation recordings), so the joined reader is EC.
 - A model that never heard a song is within four points of the key models on dance music.
 - Single notes teach the easier task better and the useful one worse: six points lower on real songs.
 - Key trial X42 takes this further: a larger kit, notes laid out as in a track, and the lowest note.
+
+## Key trial X42: the note model with a DJ's kit, taught three ways (Dec 10, 2026)
+
+`kt_x42.py` (the plan fixed at its top and committed before any model of the trial was trained; the three repeats
+were added after the first results and are marked so). Nothing that ships changed. X41's note model with three
+changes: a kit of 598 instruments of the kind a dance record is made from (NSynth's training part, CC BY 4.0:
+63,828 notes; 90 instruments held out), a second answer from the model (which note is the lowest sounding), and
+three ways of laying the notes out: one note alone (the control), one to four random notes at once (X41's way),
+and a moment of a track (a bass on a chord's root, the chord in the middle, sometimes a lead above and a drum
+loop). None of the three is ever given a key. The join and the measure are X41's.
+
+```bash
+python kt_x42.py kit < nsynth-train.jsonwav.tar.gz && python kt_x42.py census
+python kt_x42.py pool <1|k|2> && python kt_x42.py train <1|k|2> [--seed n] && python kt_x42.py read <1|k|2> [--seed n]
+python kt_x42.py tables                                 # -> x42_kit_results.md and one file per note model
+```
+
+**The verdicts, by the plan: one helps of three, and it did not repeat.** The plan reads one helps among three as
+a lead to confirm; the three repeats of the arranged model are that check.
+
+| home note right, 1,836 dance clips | single | stacks | arranged | arranged again, seeds 1, 2, 3 |
+|---|---:|---:|---:|---|
+| the note model on held-out instruments, F1 | 98.6 | 90.2 | 96.7 | 96.8, 96.8, 96.6 |
+| H, the learned numbers, alone | 58.9 | 66.4 | 67.3 | 66.8, 66.9, 66.7 |
+| EC, the key models | 68.5 | 68.5 | 68.5 | 68.5 |
+| EC with the note model, minus EC | +0.2 | 0.0 | +0.7 | +0.5, +0.3, +0.2 |
+| its 95 percent interval | -0.5 to +0.8 | weight zero | +0.1 to +1.3 | -0.3 to +1.4, -0.5 to +1.1, -0.4 to +0.8 |
+
+- A model that has only heard arranged notes, never a song or a key, finds a dance song's home note on 67
+  percent of clips; the key models, trained on songs with keys, on 68.5. On GiantSteps+ it is level with them
+  (83.8 against 83.3).
+- The order is the plan's: arranged above stacks above single, alone. The larger kit lifts the stacks model from
+  64.7 (X41) to 66.4; arranging the notes adds about half a point more; single notes alone are far behind.
+- As a second opinion the arranged model is above zero in all four trainings and clears the bar in one; the
+  four average +0.4. It puts 17 to 33 of EC's 579 wrong homes right and 10 to 26 right ones wrong: it mostly
+  makes the key models' own mistakes.
+- The exact key does not move (+0.3, -0.3 to +1.0, in the first training).
