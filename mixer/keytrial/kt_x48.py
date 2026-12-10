@@ -211,6 +211,24 @@ def main_tables():
             pr = 1 / (1 + np.exp(-(feats(dd, ga, gb, gk, rs, sc, lean=False)[0] @ w))); t = np.where(pr >= 0.5, ga, gb); top = np.argsort(-(g2 * np.maximum(pr, 1 - pr)), kind="stable")[:int(0.7 * len(gy))]; d = X.boot(t == gy, ec_ok)
             say(f"| {gname} | " + ", ".join(f"{n} {v:+.2f}" for n, v in zip(["EC"] + rs, w)) + f" | {pc(t == gy)} | {d[0]:+.1f} | {d[1]:+.1f} to {d[2]:+.1f} | {100 * (t == gy)[top].mean():.1f} |")
         say("")
+    # ---- added Dec 10 at the owner's direction (any lean should be the style's own), before the chord reader was read
+    say("## The club decider: every weight, the lean and the constant fitted on the other club set (added before the chord reader was read)\n")
+    say("A lean should be the style's own. MTG and GiantSteps Key are both club tracks and share no recording (36 artist names are in both): the decider that reads "
+        "GiantSteps Key is fitted on MTG and the one that reads MTG on GiantSteps Key, on the clips with the right key among EC's two. The control has EC's log-odds, the lean and the constant.\n")
+    def club_decider(rs):
+        ok, sure, ws = [], [], []
+        for test, other in (("mtg", "gs"), ("gs", "mtg")):
+            oa, ob, ok_, oy = P[other][0], P[other][1], P[other][2], D[other]["y"]; oin = (oa == oy) | (ob == oy); Xf, sc = feats(D[other], oa, ob, ok_, rs); w, c = fit(Xf[oin], (oa == oy)[oin])
+            ta, tb, tk, ty, t2 = P[test][0], P[test][1], P[test][2], D[test]["y"], P[test][3]; pr = 1 / (1 + np.exp(-(feats(D[test], ta, tb, tk, rs, sc)[0] @ w + c)))
+            ok.append(np.where(pr >= 0.5, ta, tb) == ty); sure.append(t2 * np.maximum(pr, 1 - pr)); ws.append(f"lean {w[-1]:+.2f}, constant {c:+.2f}")
+        ok, sure = np.concatenate(ok), np.concatenate(sure); return ok, float(ok[np.argsort(-sure, kind="stable")[:int(0.7 * len(ok))]].mean()), ws
+    ec_ok = a == y; cok, c70, cws = club_decider([])
+    say(f"| decider | every clip, exact key | minus the club control | interval | minus EC as it stands | interval | surest 70 percent right | fitted on GiantSteps Key; on MTG |\n|---|---:|---:|---|---:|---|---:|---|")
+    say(f"| EC as it stands | {pc(ec_ok)} | | | | | {100 * out['control (EC and the lean)', 'club tracks, MTG and GiantSteps Key (the measure)'][3]:.1f} | |")
+    for gname, rs in groups.items():
+        o, o70, ws = (cok, c70, cws) if not rs else club_decider(rs); d1 = X.boot(o, cok); d2 = X.boot(o, ec_ok)
+        say(f"| {gname} | {pc(o)} | " + ("" if not rs else f"{d1[0]:+.1f}") + " | " + ("" if not rs else f"{d1[1]:+.1f} to {d1[2]:+.1f}") + f" | {d2[0]:+.1f} | {d2[1]:+.1f} to {d2[2]:+.1f} | {100 * o70:.1f} | {'; '.join(ws)} |")
+    say("")
     if verdict: say(f"**Verdict by the plan: {verdict[0]}** (club tracks, the exact key on every clip, the chord decider minus the control decider {verdict[1]:+.1f}, interval {verdict[2]:+.1f} to {verdict[3]:+.1f}).")
     else: say("**No verdict yet:** the chord reader has not been read.")
     open(os.path.join(kt.HERE, "x48_pick_results.md"), "w").write("\n".join(lines) + "\n"); print("\n".join(lines))

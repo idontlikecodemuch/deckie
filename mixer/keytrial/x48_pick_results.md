@@ -158,4 +158,19 @@ The lean fitted on the validation recordings and the producer's tracks, which ar
 | N | EC +0.95, N +0.60 | 64.3 | +0.8 | +0.2 to +1.4 | 74.1 |
 | all readers | EC -0.05, S +0.31, EM +0.48, EP +0.48, ED -0.19, N +0.55 | 63.8 | +0.3 | -0.4 to +1.0 | 73.8 |
 
+## The club decider: every weight, the lean and the constant fitted on the other club set (added before the chord reader was read)
+
+A lean should be the style's own. MTG and GiantSteps Key are both club tracks and share no recording (36 artist names are in both): the decider that reads GiantSteps Key is fitted on MTG and the one that reads MTG on GiantSteps Key, on the clips with the right key among EC's two. The control has EC's log-odds, the lean and the constant.
+
+| decider | every clip, exact key | minus the club control | interval | minus EC as it stands | interval | surest 70 percent right | fitted on GiantSteps Key; on MTG |
+|---|---:|---:|---|---:|---|---:|---|
+| EC as it stands | 63.1 | | | | | 74.3 | |
+| control (EC and the lean) | 65.0 |  |  | +1.9 | +0.6 to +3.2 | 75.3 | lean +1.24, constant -0.05; lean +0.73, constant +0.07 |
+| S | 65.0 | +0.0 | -0.5 to +0.5 | +1.9 | +0.6 to +3.3 | 75.5 | lean +1.22, constant -0.05; lean +0.72, constant +0.07 |
+| EM | 64.5 | -0.5 | -1.2 to +0.1 | +1.4 | +0.0 to +2.7 | 75.9 | lean +1.21, constant -0.04; lean +0.73, constant +0.08 |
+| EP | 65.0 | +0.0 | -0.7 to +0.7 | +1.9 | +0.5 to +3.3 | 75.6 | lean +1.21, constant -0.05; lean +0.73, constant +0.08 |
+| ED | 64.9 | -0.2 | -1.1 to +0.8 | +1.8 | +0.3 to +3.2 | 76.4 | lean +1.30, constant -0.01; lean +0.80, constant +0.07 |
+| N | 64.6 | -0.5 | -1.5 to +0.5 | +1.4 | -0.1 to +3.0 | 75.5 | lean +1.50, constant -0.14; lean +0.88, constant +0.04 |
+| all readers | 64.5 | -0.6 | -1.8 to +0.5 | +1.3 | -0.3 to +2.9 | 76.3 | lean +1.42, constant -0.07; lean +0.87, constant +0.05 |
+
 **No verdict yet:** the chord reader has not been read.
