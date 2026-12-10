@@ -287,6 +287,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x42.py`, `x42_kit_results.md`, `x42_kit_<single, stacks, arranged, arranged_seed1..3>_results.md` | key trial X42: X41's note model with a kit of 598 instruments a dance record is made from (NSynth's training part), taught three ways (single notes, random stacks, notes arranged as bass, chord and lead) and also saying which note is lowest; alone it reads a dance song's home note nearly as well as the key models, and as a second opinion it adds under half a point |
 | `kt_x43.py`, `x43_notes_first_results.md` | key trial X43: the key model started from X42's arranged note model in place of random numbers, the control's recipe otherwise; the home note on dance clips is not shown to rise (+0.5), while the exact key rises on GiantSteps Key and GiantSteps+ and not on fresh electronic songs |
 | `kt_x45.py`, `x45_agreement_results.md` | key trial X45: nothing trained; a key shown only when the key models and X42's note models name the same home note, against the key models alone showing as many keys; no gain on club tracks, and a count of how far the two readers share their mistakes |
+| `kt_x48.py`, `x48_pick_results.md` | key trial X48: a picker between the key models' two likeliest keys; every reader in the cache scored as that picker, and a new chord reader (taught which chord sounds in an arranged moment of recorded notes); no reader picks better than the key models' own order once the lean is the club's own, and that lean alone is worth +1.9 on club tracks |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -905,3 +906,52 @@ alone at the same number of keys: +0.0 points (-1.1 to +1.1).
   checked GiantSteps+ labels (EC 83.3).
 - Against Apple on the keys EC shows: level on MTG (+0.3, -2.6 to +3.2), behind on GiantSteps Key (-3.5, -6.6 to
   -0.4), behind on the fresh songs that are not electronic (-2.0, -3.2 to -0.8).
+
+## Key trial X48: a picker between the two likeliest keys (Dec 10, 2026)
+
+`kt_x48.py` (the plan fixed at its top and committed before any score; two sections were added after the first
+scores and say so). On club tracks the key models (EC) have the right key first on 63.1 percent of clips and
+among their two likeliest on 81.8, so a second reader that only chooses between those two could be worth up to
+18.7 points. Every reader in the cache was scored as that picker, and one new reader was taught for it: the
+chord reader, the key model's network taught on X42's arranged moments of recorded notes to say which chord is
+sounding (on held-out instruments the chord right on 97.6 percent). A song's chords are read two ways: the time
+spent on each chord (CT) and a small head over that time (CH). Results: `x48_pick_results.md`.
+
+```bash
+python kt_x48.py pool                                   # the chord of each arranged moment -> cache
+python kt_x48.py train --threads 2                      # the chord reader, 6,000 steps
+python kt_x48.py read --jobs 4                          # the chord reader over every set
+python kt_x48.py tables                                 # -> x48_pick_results.md
+```
+
+**The verdict, by the plan: not shown.** Club tracks, the exact key on every clip, the chord decider against
+the control decider: -0.7 points (-1.8 to +0.3).
+
+Choosing between EC's two keys with nothing fitted (the 1,532 club clips with the right key among the two; EC's
+own order is right on 77.2 percent of them, which is 63.1 percent of every clip):
+
+| reader as the picker | right | against EC's own order |
+|---|---:|---:|
+| the published file (S) | 76.0 | -1.2 (-2.7 to +0.2) |
+| X37's made-song models (EM) | 77.3 | +0.1 (-1.0 to +1.3) |
+| X43's notes-first models (EP) | 78.0 | +0.8 (-0.4 to +1.9) |
+| X39's double-dose models (ED) | 76.6 | -0.7 (-2.2 to +0.8) |
+| X42's note models (N) | 72.8 | -4.4 (-6.5 to -2.3) |
+| chord time (CT) | 64.6 | -12.7 (-15.3 to -10.1) |
+| chord head (CH) | 75.5 | -1.7 (-4.0 to +0.5) |
+
+- No reader picks better than EC's own order. Half of these pairs are major against minor on one home note, and
+  there the question is mostly the lean: 78.9 percent are labelled minor, EC says minor on 76.0, the note models
+  on 62.9, chord time on 43.3 and the chord head on 84.3. A reader gains or loses by how often it says minor,
+  not by hearing the third better.
+- The plan's decider fitted its lean on the validation recordings and the producer's tracks, which are half
+  major, and lost 2.6 points to EC on club tracks. That was a flaw in the plan, so two deciders were added and
+  are leads, not verdicts. With no lean at all, the chord decider is +1.6 on club tracks (+0.6 to +2.6) and
+  +2.1 against the checked GiantSteps+ labels.
+- With the club's own lean (every weight fitted on MTG to read GiantSteps Key, and the reverse), EC and the lean
+  alone reach 65.0 percent, +1.9 over EC as it stands (+0.6 to +3.2), and the surest 70 percent are right on
+  75.3 against 74.3. On top of that lean no reader adds anything: the chord reader -0.1 (-1.1 to +1.0), the
+  rest -0.5 to 0.0. The chord reader's +1.6 was the lean arriving by another door.
+- What stands: a lean that is the style's own is worth about two points on club tracks (X25 and X35 said the
+  same of a library's own share of minor), and Deckie needs a way to know the style. A picker between the top
+  two has nothing left to pick with: each reader hears the same evidence as EC.
