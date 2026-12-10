@@ -37,6 +37,10 @@ NOT SHOWN. Three verdicts are read together: one HELPS among three is a lead to 
 read, not a result; the order of the three (does ARRANGED beat STACKS beat SINGLE, alone and joined) is the
 finding either way.
 
+ADDED AFTER THE FIRST RESULTS (ARRANGED helps, +0.7, +0.1 to +1.3; SINGLE not shown): ARRANGED trained three more
+times on the same examples from other random starts (--seed 1, 2, 3), each read by the same measure. If the gain
+is the note model's and not one training's luck, it shows again.
+
   python kt_x42.py kit                     <- the archive on standard input; keeps the kit's notes (see the code)
   python kt_x42.py census
   python kt_x42.py pool <1|k|2> [--jobs 2] -> $DECKIE_KT_CACHE/x41_poolk<..>.npz
@@ -133,14 +137,17 @@ def main_pool(mode, jobs):
     np.savez_compressed(os.path.join(CACHE, f"x41_poolk{mode}.npz"), L=L, Y=Y, held=np.array([j[1] for j in todo]))
     print(f"{NAMES[mode]}: {len(L)} examples; notes per example {Y[:, :12].sum(1).mean():.2f}; share of each note {np.round(Y[:, :12].mean(0), 2).tolist()}")
 
+def tag_of(mode, seed): return "k" + mode + ("" if seed == 41 else f"s{seed}")
+
 def main_tables():
     lines = ["# Key trial X42: the three note models side by side (written by kt_x42.py tables)\n",
              "| note model | held-out instruments: F1 | every note right | power w chosen | EC with it minus EC, home note, 1,836 dance clips | interval | EC's wrong homes put right | right homes put wrong | verdict |", "|---|---:|---:|---:|---:|---|---:|---:|---|"]
-    for mode in ("1", "k", "2"):
-        if not os.path.exists(os.path.join(CACHE, f"x41_readk{mode}.npz")): continue
-        N.main_tables("k" + mode, title=f"# Key trial X42, {NAMES[mode]}: results (written by kt_x42.py tables)\n", out=f"x42_kit_{NAMES[mode]}_results.md")
-        v, d, lo, hi, fixed, broken, wrong, w, info = N.RESULT["k" + mode]
-        lines.append(f"| {NAMES[mode]} | {100 * info['held_f1']:.1f} | {100 * info['held_all_right']:.1f} | {w} | {d:+.1f} | {lo:+.1f} to {hi:+.1f} | {fixed} of {wrong} | {broken} | {v} |")
+    for mode, sd in [("1", 41), ("k", 41), ("2", 41), ("2", 1), ("2", 2), ("2", 3)]:
+        tag = "k" + mode + ("" if sd == 41 else f"s{sd}"); name = NAMES[mode] + ("" if sd == 41 else f", trained again (seed {sd})")
+        if not os.path.exists(os.path.join(CACHE, f"x41_read{tag}.npz")): continue
+        N.main_tables(tag, title=f"# Key trial X42, {name}: results (written by kt_x42.py tables)\n", out=f"x42_kit_{NAMES[mode]}{'' if sd == 41 else f'_seed{sd}'}_results.md")
+        v, d, lo, hi, fixed, broken, wrong, w, info = N.RESULT[tag]
+        lines.append(f"| {name} | {100 * info['held_f1']:.1f} | {100 * info['held_all_right']:.1f} | {w} | {d:+.1f} | {lo:+.1f} to {hi:+.1f} | {fixed} of {wrong} | {broken} | {v} |")
     open(os.path.join(kt.HERE, "x42_kit_results.md"), "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
 
 if __name__ == "__main__":
@@ -149,7 +156,7 @@ if __name__ == "__main__":
     if a[1:2] == ["kit"]: main_kit()
     elif a[1:2] == ["census"]: main_census()
     elif a[1:2] == ["pool"] and a[2:3] and a[2] in NAMES: main_pool(a[2], n("--jobs", 2))
-    elif a[1:2] == ["train"] and a[2:3] and a[2] in NAMES: N.main_train(n("--threads", 1), "k" + a[2])
-    elif a[1:2] == ["read"] and a[2:3] and a[2] in NAMES: N.main_read(n("--jobs", 2), "k" + a[2])
+    elif a[1:2] == ["train"] and a[2:3] and a[2] in NAMES: N.main_train(n("--threads", 1), tag_of(a[2], n("--seed", 41)), n("--seed", 41), "k" + a[2])
+    elif a[1:2] == ["read"] and a[2:3] and a[2] in NAMES: N.main_read(n("--jobs", 2), tag_of(a[2], n("--seed", 41)))
     elif a[1:2] == ["tables"]: main_tables()
     else: sys.exit(__doc__)

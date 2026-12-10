@@ -58,7 +58,7 @@ import kt, kt_x34 as X
 CACHE = X.CACHE; MADE_PER_BATCH = 6; FAMILIES = 700; HELD = 100
 def pt(seed): return os.path.join(CACHE, f"x37_{seed}")
 
-def train(tag, seed, threads, pools, sizes, path, info):
+def train(tag, seed, threads, pools, sizes, path, info, init=None):
     """kt_x34.main_train's loop: each batch takes sizes[i] rows from pools[i], in order, each pool reshuffled when it
     runs out. Added after the plan, when the machine restarted 28 passes into the first trainings: at every
     validation the whole state (model, optimiser, schedule, both random generators, the pools' orders and places, the
@@ -70,6 +70,8 @@ def train(tag, seed, threads, pools, sizes, path, info):
     H0 = sum(r["group"] % 5 != 0 for r in real); per_pass = (H0 + X4.PSEUDO_CAP + C.BATCH - 1) // C.BATCH; steps = C.EPOCHS * per_pass
     if seed == "400": model = C.Net(); torch.manual_seed(400); rng = np.random.default_rng(0)
     else: torch.manual_seed(ts); model = C.Net(); rng = np.random.default_rng(ns)
+    if init is not None:                                                                # X43: every layer but the last from another model
+        model.load_state_dict({k: v for k, v in torch.load(init).items() if not k.startswith("out.")}, strict=False)
     opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=steps)
     perm = [rng.permutation(len(q)) for q in pools]; at = [0] * len(pools); best = (-1, None, 0); k0 = 0; spent = 0.0
     if os.path.exists(path + ".ckpt"):

@@ -113,10 +113,10 @@ def main_pool(jobs, tag=""):
     ns = notes(); print(f"{len(L)} examples; notes used {len(ns)} of {len({r['instrument'] for r in ns})} instruments, {len({r['instrument'] for r in ns if held_out(r['instrument'])})} held out; drum loops {len(drum_loops())}; notes per example {Y.sum(1).mean():.2f}")
 
 # ------------------------------------------------------------------------------------------------ the note model
-def main_train(threads, tag=""):
+def main_train(threads, tag="", seed=41, pool=None):
     import torch, time, kt_cnn as C
-    torch.set_num_threads(threads); torch.manual_seed(41); rng = np.random.default_rng(41)
-    P = np.load(os.path.join(CACHE, f"x41_pool{tag}.npz")); L, Y, held = P["L"], P["Y"], P["held"]; D = Y.shape[1]; tr = np.where(~held)[0]; va = np.where(held)[0]
+    torch.set_num_threads(threads); torch.manual_seed(seed); rng = np.random.default_rng(seed)
+    P = np.load(os.path.join(CACHE, f"x41_pool{pool or tag}.npz")); L, Y, held = P["L"], P["Y"], P["held"]; D = Y.shape[1]; tr = np.where(~held)[0]; va = np.where(held)[0]
     model = C.Net(); opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=STEPS)
     Xv = torch.from_numpy(np.stack([C.crop(L[i].astype(np.float32)) for i in va])[:, None]); Yv = Y[va][:, :12]; best = (-1, None, 0); t0 = time.time()
     def score():
