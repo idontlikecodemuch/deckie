@@ -844,8 +844,12 @@ control: +0.5 points (-0.3 to +1.4).
 | exact key, the 5,534 clips that are not dance | 64.1 | 64.1 | 0.0 (-0.5 to +0.5) |
 | exact key, the producer's 76 electronic tracks | 67.1 | 64.5 | -2.6 (-7.9 to +2.6) |
 
-- The rows under the measure decide nothing, and there are many of them. Read as leads: the two GiantSteps sets
-  (released club tracks) rise by two points or more in exact key, mostly through major or minor; the fresh
-  electronic songs and all other music do not move.
+- The rows under the measure decide nothing, and there are many of them. Read as a lead: GiantSteps Key and
+  GiantSteps+ rise by two points or more in exact key, mostly through major or minor. They are the same 604
+  recordings under two labellings, so that is one observation, not two. MTG's 1,270 clips, the other set of
+  released club tracks and no clip shared with it, do not move (exact key +0.1, -1.2 to +1.3; computed after the
+  tables), nor do the fresh electronic songs.
+- "Not dance" in the table is misnamed: it holds MTG, which is club music. The dance measure of X39 to X43
+  (GiantSteps Key and F's electronic songs) leaves MTG out.
 - Nothing fell by an amount this test can see. The producer's 76 tracks are too few to read.
 - Single models, home note on the dance clips: control 67.5 to 68.8, notes first 67.9 to 68.7.
