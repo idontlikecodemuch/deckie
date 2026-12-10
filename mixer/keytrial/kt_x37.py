@@ -58,30 +58,24 @@ import kt, kt_x34 as X
 CACHE = X.CACHE; MADE_PER_BATCH = 6; FAMILIES = 700; HELD = 100
 def pt(seed): return os.path.join(CACHE, f"x37_{seed}")
 
-def main_train(seed, threads):
-    """kt_x34.main_train(1, seed), with MADE_PER_BATCH of each batch's teacher-labelled places given to made songs."""
-    import torch, torch.nn.functional as Fn, kt_cnn as C, kt_ship as KS, kt_x4 as X4, kt_x37_made as G
-    torch.set_num_threads(threads); ts, ns = X.SEEDS[seed]
-    real = KS.with_L(KS.load_real()); va = [r for r in real if r["group"] % 5 == 0]; tr_real = [r for r in real if r["group"] % 5 != 0]
-    yv = np.array([int(r["target"].argmax()) for r in va]); H = len(tr_real)
-    per_pass = (H + X4.PSEUDO_CAP + C.BATCH - 1) // C.BATCH; steps = C.EPOCHS * per_pass
+def train(tag, seed, threads, pools, sizes, path, info):
+    """kt_x34.main_train's loop: each batch takes sizes[i] rows from pools[i], in order, each pool reshuffled when it
+    runs out. Added after the plan, when the machine restarted 28 passes into the first trainings: at every
+    validation the whole state (model, optimiser, schedule, both random generators, the pools' orders and places, the
+    best model so far) is saved to <path>.ckpt and a restarted run goes on from it, so it takes the steps an
+    unbroken run takes."""
+    import torch, torch.nn.functional as Fn, kt_cnn as C, kt_ship as KS, kt_x4 as X4
+    torch.set_num_threads(threads); ts, ns = X.SEEDS[seed]; assert sum(sizes) == C.BATCH
+    real = KS.with_L(KS.load_real()); va = [r for r in real if r["group"] % 5 == 0]; yv = np.array([int(r["target"].argmax()) for r in va])
+    H0 = sum(r["group"] % 5 != 0 for r in real); per_pass = (H0 + X4.PSEUDO_CAP + C.BATCH - 1) // C.BATCH; steps = C.EPOCHS * per_pass
     if seed == "400": model = C.Net(); torch.manual_seed(400); rng = np.random.default_rng(0)
     else: torch.manual_seed(ts); model = C.Net(); rng = np.random.default_rng(ns)
-    teach, why = X.teacher_rows(1)
-    for r in teach: r["L"] = np.load(r["path"])["L"]
-    made = G.load(n=FAMILIES); assert len(made) == 2 * FAMILIES, len(made)
-    for r in made: r["L"] = r["L"].astype(np.float16)
-    h = int(round(C.BATCH * H / (H + X4.PSEUDO_CAP))); m = MADE_PER_BATCH; t = C.BATCH - h - m
-    minor = lambda rows: float(np.mean([r["target"][12:].sum() for r in rows]))
-    tm = (h * minor(tr_real) + m * minor(made) + t * minor(teach)) / C.BATCH
-    print(f"[seed {seed}] a batch: {h} human-labelled of {H}, {m} made of {len(made)} ({100 * minor(made):.1f} % minor), {t} teacher-labelled of {len(teach)}; training mix {100 * tm:.1f} % minor; {steps} steps", flush=True)
-    def batches():
-        ih, im, it = rng.permutation(H), rng.permutation(len(made)), rng.permutation(len(teach)); ah = am = at = 0
-        for _ in range(steps):
-            if ah + h > H: ih, ah = rng.permutation(H), 0
-            if am + m > len(made): im, am = rng.permutation(len(made)), 0
-            if at + t > len(teach): it, at = rng.permutation(len(teach)), 0
-            yield [tr_real[i] for i in ih[ah:ah + h]] + [made[i] for i in im[am:am + m]] + [teach[i] for i in it[at:at + t]]; ah += h; am += m; at += t
+    opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=steps)
+    perm = [rng.permutation(len(q)) for q in pools]; at = [0] * len(pools); best = (-1, None, 0); k0 = 0; spent = 0.0
+    if os.path.exists(path + ".ckpt"):
+        z = torch.load(path + ".ckpt", weights_only=False); model.load_state_dict(z["model"]); opt.load_state_dict(z["opt"]); sched.load_state_dict(z["sched"])
+        torch.set_rng_state(z["torch_rng"]); rng.bit_generator.state = z["np_rng"]; perm, at, best, k0, spent = z["perm"], z["at"], z["best"], z["k"], z["spent"]
+        print(f"[{tag} seed {seed}] going on from pass {k0 // per_pass}", flush=True)
     def make(rows):
         Xb = np.zeros((len(rows), 1, C.SNIP, C.NB_MODEL), np.float32); Y = np.zeros((len(rows), 24), np.float32)
         for i, r in enumerate(rows):
@@ -90,18 +84,34 @@ def main_train(seed, threads):
             else: Xb[i, 0] = np.resize(L, (C.SNIP, C.NB_MODEL))
             Y[i] = np.concatenate([np.roll(r["target"][:12], s), np.roll(r["target"][12:], s)])
         return torch.from_numpy(Xb), torch.from_numpy(Y)
-    opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=steps)
-    best = (-1, None, 0); t0 = time.time(); model.train()
-    for k, rows in enumerate(batches(), 1):
+    t0 = time.time(); model.train()
+    for k in range(k0 + 1, steps + 1):
+        rows = []
+        for i, (q, n) in enumerate(zip(pools, sizes)):
+            if at[i] + n > len(q): perm[i], at[i] = rng.permutation(len(q)), 0
+            rows += [q[j] for j in perm[i][at[i]:at[i] + n]]; at[i] += n
         Xb, Y = make(rows); loss = -(Y * Fn.log_softmax(model(Xb), dim=1)).sum(1).mean(); opt.zero_grad(); loss.backward(); opt.step(); sched.step()
         ep = k / per_pass
         if k % per_pass == 0 and (int(ep) % C.VAL_EVERY == 0 or k == steps):
             acc = float((C.predict(model, va).argmax(1) == yv).mean()); model.train()
             if acc >= best[0] and ep >= C.EPOCHS // 3: best = (acc, {q: v.clone() for q, v in model.state_dict().items()}, int(ep))
-            print(f"[seed {seed}] pass {int(ep)} validation {100 * acc:.1f} (best {100 * best[0]:.1f} at {best[2]}) {time.time() - t0:.0f}s", flush=True)
-    model.load_state_dict(best[1]); model.eval(); torch.save(model.state_dict(), pt(seed) + ".pt")
-    json.dump({"human_per_batch": h, "made_per_batch": m, "teacher_per_batch": t, "made_songs": len(made), "train_minor": tm, "stopped_at_pass": best[2],
-               "validation_exact": best[0], "seconds": time.time() - t0, "steps": steps}, open(pt(seed) + ".json", "w"))
+            print(f"[{tag} seed {seed}] pass {int(ep)} validation {100 * acc:.1f} (best {100 * best[0]:.1f} at {best[2]}) {spent + time.time() - t0:.0f}s", flush=True)
+            torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "torch_rng": torch.get_rng_state(), "np_rng": rng.bit_generator.state,
+                        "perm": perm, "at": at, "best": best, "k": k, "spent": spent + time.time() - t0}, path + ".ckpt.tmp"); os.replace(path + ".ckpt.tmp", path + ".ckpt")
+    model.load_state_dict(best[1]); model.eval(); torch.save(model.state_dict(), path + ".pt")
+    json.dump({**info, "stopped_at_pass": best[2], "validation_exact": best[0], "seconds": spent + time.time() - t0, "steps": steps}, open(path + ".json", "w")); os.remove(path + ".ckpt")
+
+def main_train(seed, threads):
+    """kt_x34.main_train(1, seed), with MADE_PER_BATCH of each batch's teacher-labelled places given to made songs."""
+    import kt_cnn as C, kt_ship as KS, kt_x4 as X4, kt_x37_made as G
+    tr_real = [r for r in KS.with_L(KS.load_real()) if r["group"] % 5 != 0]; H = len(tr_real); teach, why = X.teacher_rows(1)
+    for r in teach: r["L"] = np.load(r["path"])["L"]
+    made = G.load(n=FAMILIES); assert len(made) == 2 * FAMILIES, len(made)
+    for r in made: r["L"] = r["L"].astype(np.float16)
+    h = int(round(C.BATCH * H / (H + X4.PSEUDO_CAP))); m = MADE_PER_BATCH; t = C.BATCH - h - m
+    minor = lambda rows: float(np.mean([r["target"][12:].sum() for r in rows])); tm = (h * minor(tr_real) + m * minor(made) + t * minor(teach)) / C.BATCH
+    print(f"[seed {seed}] a batch: {h} human-labelled of {H}, {m} made of {len(made)} ({100 * minor(made):.1f} % minor), {t} teacher-labelled of {len(teach)}; training mix {100 * tm:.1f} % minor", flush=True)
+    train("made", seed, threads, [tr_real, made, teach], [h, m, t], pt(seed), {"human_per_batch": h, "made_per_batch": m, "teacher_per_batch": t, "made_songs": len(made), "train_minor": tm})
 
 # ------------------------------------------------------------------------------------------------ reading
 def held_rows():

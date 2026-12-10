@@ -59,45 +59,16 @@ def tracks():
 
 def main_train(seed, threads):
     """kt_x34.main_train(1, seed), with the producer's tracks among the human-labelled training recordings; the batch
-    (its human-labelled places) and the number of steps stay the control's."""
-    import torch, torch.nn.functional as Fn, kt_cnn as C, kt_ship as KS, kt_x4 as X4
-    torch.set_num_threads(threads); ts, ns = X.SEEDS[seed]
-    real = KS.with_L(KS.load_real()); va = [r for r in real if r["group"] % 5 == 0]; tr_real = [r for r in real if r["group"] % 5 != 0]
-    yv = np.array([int(r["target"].argmax()) for r in va]); H0 = len(tr_real)
-    per_pass = (H0 + X4.PSEUDO_CAP + C.BATCH - 1) // C.BATCH; steps = C.EPOCHS * per_pass; h = int(round(C.BATCH * H0 / (H0 + X4.PSEUDO_CAP)))
-    if seed == "400": model = C.Net(); torch.manual_seed(400); rng = np.random.default_rng(0)
-    else: torch.manual_seed(ts); model = C.Net(); rng = np.random.default_rng(ns)
+    (its human-labelled places) and the number of steps stay the control's. The loop is kt_x37.train (X34's, with
+    checkpoints so that a restarted machine goes on where it stopped)."""
+    import kt_cnn as C, kt_ship as KS, kt_x4 as X4, kt_x37 as X37
+    tr_real = [r for r in KS.with_L(KS.load_real()) if r["group"] % 5 != 0]; H0 = len(tr_real); h = int(round(C.BATCH * H0 / (H0 + X4.PSEUDO_CAP)))
     teach, why = X.teacher_rows(1)
     for r in teach: r["L"] = np.load(r["path"])["L"]
     tr_real = tr_real + tracks(); H = len(tr_real)
     tm = h / C.BATCH * float(np.mean([r["target"][12:].sum() for r in tr_real])) + (1 - h / C.BATCH) * float(np.mean([r["target"][12:].sum() for r in teach]))
-    print(f"[seed {seed}] human-labelled {H} ({H0} and the producer's {H - H0}; {h} a batch), teacher-labelled {len(teach)}; training mix {100 * tm:.1f} % minor; {steps} steps", flush=True)
-    def batches():
-        ih, it = rng.permutation(H), rng.permutation(len(teach)); ah = at = 0
-        for _ in range(steps):
-            if ah + h > H: ih, ah = rng.permutation(H), 0
-            if at + C.BATCH - h > len(teach): it, at = rng.permutation(len(teach)), 0
-            yield [tr_real[i] for i in ih[ah:ah + h]] + [teach[i] for i in it[at:at + C.BATCH - h]]; ah += h; at += C.BATCH - h
-    def make(rows):
-        Xb = np.zeros((len(rows), 1, C.SNIP, C.NB_MODEL), np.float32); Y = np.zeros((len(rows), 24), np.float32)
-        for i, r in enumerate(rows):
-            s = int(rng.integers(C.SHIFT_LO, C.SHIFT_HI + 1)); L = C.crop(r["L"], s); n = L.shape[0]
-            if n >= C.SNIP: t0 = int(rng.integers(0, n - C.SNIP + 1)); Xb[i, 0] = L[t0:t0 + C.SNIP]
-            else: Xb[i, 0] = np.resize(L, (C.SNIP, C.NB_MODEL))
-            Y[i] = np.concatenate([np.roll(r["target"][:12], s), np.roll(r["target"][12:], s)])
-        return torch.from_numpy(Xb), torch.from_numpy(Y)
-    opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=steps)
-    best = (-1, None, 0); t0 = time.time(); model.train()
-    for k, rows in enumerate(batches(), 1):
-        Xb, Y = make(rows); loss = -(Y * Fn.log_softmax(model(Xb), dim=1)).sum(1).mean(); opt.zero_grad(); loss.backward(); opt.step(); sched.step()
-        ep = k / per_pass
-        if k % per_pass == 0 and (int(ep) % C.VAL_EVERY == 0 or k == steps):
-            acc = float((C.predict(model, va).argmax(1) == yv).mean()); model.train()
-            if acc >= best[0] and ep >= C.EPOCHS // 3: best = (acc, {q: v.clone() for q, v in model.state_dict().items()}, int(ep))
-            print(f"[seed {seed}] pass {int(ep)} validation {100 * acc:.1f} (best {100 * best[0]:.1f} at {best[2]}) {time.time() - t0:.0f}s", flush=True)
-    model.load_state_dict(best[1]); model.eval(); torch.save(model.state_dict(), pt(seed) + ".pt")
-    json.dump({"human_per_batch": h, "human_labelled": H, "producer_tracks": H - H0, "train_minor": tm, "stopped_at_pass": best[2], "validation_exact": best[0],
-               "seconds": time.time() - t0, "steps": steps}, open(pt(seed) + ".json", "w"))
+    print(f"[seed {seed}] human-labelled {H} ({H0} and the producer's {H - H0}; {h} a batch), teacher-labelled {len(teach)}; training mix {100 * tm:.1f} % minor", flush=True)
+    X37.train("producer", seed, threads, [tr_real, teach], [h, C.BATCH - h], pt(seed), {"human_per_batch": h, "human_labelled": H, "producer_tracks": H - H0, "train_minor": tm})
 
 # ------------------------------------------------------------------------------------------------ reading
 def _read(job):
