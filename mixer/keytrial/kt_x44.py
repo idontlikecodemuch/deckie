@@ -45,7 +45,8 @@ over clips (10,000 draws, kt_x34's seed): HELPS if the interval is above zero, H
 Also reported, deciding nothing: EP by the same rule and EQ minus EP (what the stages and the practice add to a
 notes-first start); Apple's key on the clips each reader shows; every clip, the exact key and the home note; MTG
 and GiantSteps Key apart, GiantSteps+ (checked labels), F's electronic songs, GTZAN and the rest of F; the kinds
-of mistake on club tracks; and, at the end of each
+of mistake on club tracks; each reader's surest 70 percent of clips, the percent right (the owner's product goal,
+set on Dec 10 before any training of this trial: 80 on club tracks, in the form that ships); and, at the end of each
 stage, the note answers on 512 arranged moments of held-out instruments (F1), which says whether the practice
 kept what stage 1 and 2 taught, and the key answers on the 188 validation recordings at the end of stage 2, a
 model that has not yet heard a real recording with a key.
@@ -267,6 +268,17 @@ def shown_tables(say, R, order, names, Tm, apple_groups, cat, pc):
             + " | " + ", ".join(pc((a == y)[S[q][1] & (a >= 0)]) for q in order) + " |")
     return verdict
 
+def surest(say, D, order, names, Tm, groups, cat, pc, share=0.7):
+    """the owner's product goal, reported beside the measure: of each reader's surest 70 percent of clips, the percent
+    with the right key (the goal: 80 on club tracks, in the form that ships)."""
+    import kt_x45 as X45
+    say("| clips | n | " + " | ".join(names[q] for q in order) + " |\n|---|---:|" + "---:|" * len(order))
+    for g, parts in groups.items():
+        y = cat("y", parts); row = []
+        for q in order:
+            x = cat(q, parts); o = np.argsort(-X45.softmax(x / Tm[q]).max(1), kind="stable")[:int(share * len(y))]; row.append(pc((x.argmax(1) == y)[o]))
+        say(f"| {g} | {len(y)} | " + " | ".join(row) + " |")
+
 def main_tables():
     import csv, kt_x4 as X4, kt_x35 as X35, kt_x39 as X39, kt_x43 as X43
     R = np.load(os.path.join(CACHE, "x44_read.npz")); R43 = np.load(os.path.join(CACHE, "x43_read.npz")); R34 = np.load(os.path.join(CACHE, "x34_read.npz")); R37 = np.load(os.path.join(CACHE, "x37_read.npz"))
@@ -295,7 +307,9 @@ def main_tables():
     say("\n## Keys shown: EC by the shipped rule, EP and EQ as many keys, their surest; percent right (exact key)\n")
     v, d, lo, hi = shown_tables(say, D, order, names, Tm, G, cat, pc)
     say(f"\n**Verdict by the plan: {v}** (club tracks, of the keys shown the percent right, EQ minus EC {d:+.1f}, interval {lo:+.1f} to {hi:+.1f}).\n")
-    say("## Every clip\n\n| clips | n | measure | EC | EP | EQ | EQ minus EC | interval | EQ minus EP | interval |\n|---|---:|---|---:|---:|---:|---:|---|---:|---|")
+    say("## The surest 70 percent of clips, percent right (the product goal, set after the plan and before any training: 80 on club tracks)\n")
+    surest(say, D, order, names, Tm, G, cat, pc)
+    say("\n## Every clip\n\n| clips | n | measure | EC | EP | EQ | EQ minus EC | interval | EQ minus EP | interval |\n|---|---:|---|---:|---:|---:|---:|---|---:|---|")
     F3 = [("exact key", lambda t, y: t == y), ("home note", lambda t, y: t % 12 == y % 12), ("major or minor", lambda t, y: (t >= 12) == (y >= 12))]
     for g, parts in G.items():
         y = cat("y", parts)

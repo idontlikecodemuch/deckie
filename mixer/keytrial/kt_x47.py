@@ -33,7 +33,9 @@ a bootstrap over clips (10,000 draws, kt_x34's seed): HELPS if the interval is a
 SHOWN otherwise. With w chosen 0 the joined reader is EC and the verdict is NOT SHOWN.
 Also reported, deciding nothing: Apple's key on the clips each reader shows; every clip, the exact key and the
 home note, for EC, EB alone and the joined reader; MTG and GiantSteps Key apart, GiantSteps+ (checked labels), F's
-electronic songs, GTZAN, the rest of F; the kinds of mistake on club tracks.
+electronic songs, GTZAN, the rest of F; the kinds of mistake on club tracks; and each reader's surest 70 percent
+of clips, the percent right (the owner's product goal, set on Dec 10 before any training of this trial: 80 on
+club tracks, in the form that ships).
 
 WHAT TO EXPECT. EB alone a few points under EC on every clip (it has lost information). Its mistakes somewhat
 different from EC's, more than another key model's, because the input differs and not only the training. A join
@@ -130,6 +132,9 @@ def main_tables():
             f"{pc(tc == y)} | {pc(tb == y)} | {pc(tj == y)} | {e[0]:+.1f} | {e[1]:+.1f} to {e[2]:+.1f} | {pc(tc % 12 == y % 12)} | {pc(tb % 12 == y % 12)} | {pc(tj % 12 == y % 12)} | {hm[0]:+.1f} | {hm[1]:+.1f} to {hm[2]:+.1f} |")
     v, d, lo, hi = verdict
     say(f"\n**Verdict by the plan: {v}** (club tracks, of the keys shown the percent right, joined minus EC {d:+.1f}, interval {lo:+.1f} to {hi:+.1f}).\n")
+    import kt_x44 as X44
+    say("## The surest 70 percent of clips, percent right (the product goal: 80 on club tracks)\n")
+    X44.surest(say, D, ["c", "b", "j"], {"c": "EC", "b": "EB", "j": "joined"}, {"c": Tc, "b": X4.temperature(eb("va"), yv, wts), "j": Tj}, G, cat, pc); say("")
     parts = G["club tracks, MTG and GiantSteps Key (the measure)"]; y = cat("y", parts)
     say("## Kinds of answer on the club tracks, percent\n\n| reader | exact | parallel | relative | fifth | other | says minor |\n|---|---:|---:|---:|---:|---:|---:|")
     for nm, f in (("EC", "c"), ("EB", "b"), ("joined", "j")):
