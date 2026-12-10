@@ -72,8 +72,9 @@ def _read(seed):
     torch.set_num_threads(1)
     m = C.Net(); m.load_state_dict(torch.load(pt(seed) + ".pt")); m.eval(); flat = X4.folded(m)
     one = lambda L: X.lsm(X4.shipped_scores(cut(C.crop(L.astype(np.float32))), flat))
+    import kt_x38 as X38
     out = {"va": np.array([one(r["L"]) for r in X.validation()[0]]), "F": np.array([one(np.load(X35.feat(s["id"]))["L"]) for s in X35.have()]),
-           "made": np.array([one(r["L"]) for r in X37.held_rows()])}
+           "made": np.array([one(r["L"]) for r in X37.held_rows()]), "tracks": np.array([one(r["L"]) for r in X38.tracks()])}      # the tracks are for X48 only
     for name, _ in X.SETS:
         out[name] = np.array([one(np.load(os.path.join(CACHE, "x7_gtzan" if name == "gtzan" else "feat", i + ".npz"))["L"]) for i in X.outside(name)[0]])
     return seed, out

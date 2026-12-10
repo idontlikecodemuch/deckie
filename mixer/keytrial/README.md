@@ -282,6 +282,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x36.py`, `x36_clips_fmak.tsv`, `x36_dance_fresh_results.md` | key trial X36: X29's dance-only lean on 3,974 of X35's fresh songs (a random sample stopped by a 12-hour cap), and Apple's key on the same songs; the lean is not shown to help, and Apple is ahead |
 | `kt_x37.py`, `kt_x37_made.py`, `x37_made_songs_results.md` | key trial X37: whole made dance songs with the home note known by construction (pairs that share seven notes and differ in home), six of them in every training batch; the model learns the made songs and reads real music no better |
 | `kt_x38.py`, `x38_tracks.tsv`, `x38_producer_results.md` | key trial X38: one producer's 265 openly licensed tracks (CC BY 4.0 and CC0) with the keys the producer states, first as a test no reader has heard, then added to the human-labelled training recordings; the home note rises by 0.8 points on the pooled test clips and not at all on the fresh songs |
+| `kt_x39.py`, `x39_double_dose_results.md` | key trial X39: X37's made songs at twice the dose (12 in a batch of 32), judged on dance clips; not shown to help, and no better than six |
 | `kt_x41.py`, `x41_notes_only_results.md`, `x41_single_notes_results.md` | key trial X41: a model taught only on single recorded notes (NSynth, 53 instruments), never a song or a key; a song's key read from the notes it hears, alone and as a second opinion beside the key models; random stacks of notes and, as a control, single notes |
 | `kt_x42.py`, `x42_kit_results.md`, `x42_kit_<single, stacks, arranged, arranged_seed1..3>_results.md` | key trial X42: X41's note model with a kit of 598 instruments a dance record is made from (NSynth's training part), taught three ways (single notes, random stacks, notes arranged as bass, chord and lead) and also saying which note is lowest; alone it reads a dance song's home note nearly as well as the key models, and as a second opinion it adds under half a point |
 | `kt_x43.py`, `x43_notes_first_results.md` | key trial X43: the key model started from X42's arranged note model in place of random numbers, the control's recipe otherwise; the home note on dance clips is not shown to rise (+0.5), while the exact key rises on GiantSteps Key and GiantSteps+ and not on fresh electronic songs |
@@ -751,6 +752,22 @@ trained with the tracks together against the four controls together: +0.8 points
 - These tracks may train a shipped model, with attribution; 265 more of this kind is worth under a point.
 - The trainings were interrupted by a restart of the machine at passes 84 to 88 of 120 and resumed from their
   checkpoints.
+
+## Key trial X39: a double dose of made songs (Dec 10, 2026)
+
+`kt_x39.py` (the plan fixed at its top and committed before any training). Nothing that ships changed. X37's
+recipe with twelve made songs in each batch of 32 in place of six (10 human-labelled, 12 made, 10
+teacher-labelled), judged where the made songs belong: the home note on 1,836 dance clips (GiantSteps Key's 604
+and F's 1,232 electronic songs; MTG, which is club music too, was left out of this grouping by mistake). Results:
+`x39_double_dose_results.md`.
+
+```bash
+python kt_x39.py train <400|1|2|3> --threads 1 && python kt_x39.py read --jobs 4 && python kt_x39.py tables
+```
+
+**The verdict, by the plan: not shown.** The double dose against the control: +0.6 points (-0.5 to +1.7); six
+made songs a batch gave +0.5 (-0.3 to +1.4). Twice the made songs did no more than the first dose, and on the
+clips outside the grouping the double dose is 0.5 lower (-1.1 to +0.1).
 
 ## Key trial X41: a model that has only ever heard notes (Dec 10, 2026)
 
