@@ -814,6 +814,5 @@ a lead to confirm; the three repeats of the arranged model are that check.
 - The order is the plan's: arranged above stacks above single, alone. The larger kit lifts the stacks model from
   64.7 (X41) to 66.4; arranging the notes adds about half a point more; single notes alone are far behind.
 - As a second opinion the arranged model is above zero in all four trainings and clears the bar in one; the
-  four average +0.4. It puts 17 to 33 of EC's 579 wrong homes right and 10 to 26 right ones wrong: it mostly
-  makes the key models' own mistakes.
+  four average +0.4. It puts 17 to 33 of EC's 579 wrong homes right and 10 to 26 right ones wrong.
 - The exact key does not move (+0.3, -0.3 to +1.0, in the first training).
