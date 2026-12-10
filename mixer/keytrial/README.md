@@ -731,7 +731,7 @@ above zero lowers the validation recordings), so the joined reader is EC.
 
 | home note right, 1,836 dance clips | stacks of notes (the plan) | single notes (the control) |
 |---|---:|---:|
-| the note model on held-out instruments, F1 | 90.7 | 97.2 |
+| the note model on held-out instruments, F1 | 90.7 | 98.1 |
 | T, textbook profiles, alone | 63.3 | 55.8 |
 | H, 26 learned numbers, alone | 64.7 | 58.9 |
 | EC, the key models | 68.5 | 68.5 |
