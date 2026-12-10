@@ -284,6 +284,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x38.py`, `x38_tracks.tsv`, `x38_producer_results.md` | key trial X38: one producer's 265 openly licensed tracks (CC BY 4.0 and CC0) with the keys the producer states, first as a test no reader has heard, then added to the human-labelled training recordings; the home note rises by 0.8 points on the pooled test clips and not at all on the fresh songs |
 | `kt_x41.py`, `x41_notes_only_results.md`, `x41_single_notes_results.md` | key trial X41: a model taught only on single recorded notes (NSynth, 53 instruments), never a song or a key; a song's key read from the notes it hears, alone and as a second opinion beside the key models; random stacks of notes and, as a control, single notes |
 | `kt_x42.py`, `x42_kit_results.md`, `x42_kit_<single, stacks, arranged, arranged_seed1..3>_results.md` | key trial X42: X41's note model with a kit of 598 instruments a dance record is made from (NSynth's training part), taught three ways (single notes, random stacks, notes arranged as bass, chord and lead) and also saying which note is lowest; alone it reads a dance song's home note nearly as well as the key models, and as a second opinion it adds under half a point |
+| `kt_x43.py`, `x43_notes_first_results.md` | key trial X43: the key model started from X42's arranged note model in place of random numbers, the control's recipe otherwise; the home note on dance clips is not shown to rise (+0.5), while the exact key rises on GiantSteps Key and GiantSteps+ and not on fresh electronic songs |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -816,3 +817,35 @@ a lead to confirm; the three repeats of the arranged model are that check.
 - As a second opinion the arranged model is above zero in all four trainings and clears the bar in one; the
   four average +0.4. It puts 17 to 33 of EC's 579 wrong homes right and 10 to 26 right ones wrong.
 - The exact key does not move (+0.3, -0.3 to +1.0, in the first training).
+
+## Key trial X43: the key model started from a model that knows notes (Dec 10, 2026)
+
+`kt_x43.py` (the plan, the measure and what follows fixed at its top and committed before any training). Nothing
+that ships changed. X34's round-1 recipe with one change: every layer but the last starts from one of X42's four
+arranged note models in place of random numbers. Four trainings against the four controls, each group read
+together. Results: `x43_notes_first_results.md`.
+
+```bash
+python kt_x43.py train <400|1|2|3> --threads 1          # after kt_x42.py train 2 [--seed n]
+python kt_x43.py read --jobs 4 && python kt_x43.py tables   # -> x43_notes_first_results.md
+```
+
+**The verdict, by the plan: not shown.** Home note right on the 1,836 dance clips, notes first against the
+control: +0.5 points (-0.3 to +1.4).
+
+| | control, four together | notes first, four together | difference |
+|---|---:|---:|---|
+| home note, 1,836 dance clips (the measure) | 68.5 | 69.0 | +0.5 (-0.3 to +1.4) |
+| exact key, 1,836 dance clips | 64.7 | 65.5 | +0.8 (-0.1 to +1.7) |
+| major or minor, 1,836 dance clips | 80.5 | 81.4 | +0.9 (+0.1 to +1.7) |
+| exact key, GiantSteps Key 604 | 62.7 | 65.1 | +2.3 (+0.8 to +4.0) |
+| exact key, F electronic 1,232 | 65.6 | 65.7 | +0.1 (-1.1 to +1.2) |
+| exact key, GiantSteps+ 468 | 79.7 | 82.3 | +2.6 (+0.9 to +4.5) |
+| exact key, the 5,534 clips that are not dance | 64.1 | 64.1 | 0.0 (-0.5 to +0.5) |
+| exact key, the producer's 76 electronic tracks | 67.1 | 64.5 | -2.6 (-7.9 to +2.6) |
+
+- The rows under the measure decide nothing, and there are many of them. Read as leads: the two GiantSteps sets
+  (released club tracks) rise by two points or more in exact key, mostly through major or minor; the fresh
+  electronic songs and all other music do not move.
+- Nothing fell by an amount this test can see. The producer's 76 tracks are too few to read.
+- Single models, home note on the dance clips: control 67.5 to 68.8, notes first 67.9 to 68.7.
