@@ -287,6 +287,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x42.py`, `x42_kit_results.md`, `x42_kit_<single, stacks, arranged, arranged_seed1..3>_results.md` | key trial X42: X41's note model with a kit of 598 instruments a dance record is made from (NSynth's training part), taught three ways (single notes, random stacks, notes arranged as bass, chord and lead) and also saying which note is lowest; alone it reads a dance song's home note nearly as well as the key models, and as a second opinion it adds under half a point |
 | `kt_x43.py`, `x43_notes_first_results.md` | key trial X43: the key model started from X42's arranged note model in place of random numbers, the control's recipe otherwise; the home note on dance clips is not shown to rise (+0.5), while the exact key rises on GiantSteps Key and GiantSteps+ and not on fresh electronic songs |
 | `kt_x45.py`, `x45_agreement_results.md` | key trial X45: nothing trained; a key shown only when the key models and X42's note models name the same home note, against the key models alone showing as many keys; no gain on club tracks, and a count of how far the two readers share their mistakes |
+| `kt_x47.py`, `x47_no_bass_results.md` | key trial X47: the control's recipe with everything under 200 Hz silenced, as a second reader beside the key models; it reads nearly as well as they do and makes the same mistakes, so it adds nothing |
 | `kt_x48.py`, `x48_pick_results.md` | key trial X48: a picker between the key models' two likeliest keys; every reader in the cache scored as that picker, and a new chord reader (taught which chord sounds in an arranged moment of recorded notes); no reader picks better than the key models' own order once the lean is the club's own, and that lean alone is worth +1.9 on club tracks |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
@@ -907,6 +908,44 @@ alone at the same number of keys: +0.0 points (-1.1 to +1.1).
 - Against Apple on the keys EC shows: level on MTG (+0.3, -2.6 to +3.2), behind on GiantSteps Key (-3.5, -6.6 to
   -0.4), behind on the fresh songs that are not electronic (-2.0, -3.2 to -0.8).
 
+## Key trial X47: a second reader that never hears the bass (Dec 10, 2026)
+
+`kt_x47.py` (the plan fixed at its top and committed before any training). The fourth of the four ideas of
+Dec 10, proposed by an agent that read every result: the key models take the loudest low note for the home note
+(X37: on made songs with the bass on the fifth, the home note right on 44 to 50 percent; X33), so teach a second
+reader with everything under 200 Hz silent and read the two together. The control's recipe otherwise, four
+trainings (EB), joined to the control's four (EC) as EC plus w times EB, w chosen on the validation recordings.
+Results: `x47_no_bass_results.md`.
+
+```bash
+python kt_x47.py train 400 --threads 1                  # and 1, 2, 3 (about 2.5 hours each, one core)
+python kt_x47.py read --jobs 4 && python kt_x47.py tables
+```
+
+**The verdict, by the plan: not shown.** The validation recordings chose w = 0, EC alone, so the joined reader
+is EC and the difference on the measure is nothing.
+
+| club tracks, 1,874 clips | EC | EB (no bass) |
+|---|---:|---:|
+| home note right | 74.2 | 72.5 |
+| exact key right | 63.1 | 62.3 |
+| surest 70 percent, exact key right | 74.3 | 72.2 |
+| of EC's wrong home notes, EB wrong too | | 86.0 |
+| ... and naming the very same wrong note | | 72.5 |
+| at least one of the two has the home note | 77.8 | |
+
+- The bass is not where the mistakes come from. A reader that cannot hear under 200 Hz is 1.7 points behind on
+  the home note and wrong on the same clips, with the same wrong note on nearly three in four of them. The key
+  models already read the key from the middle of the spectrum; the low end adds a little and misleads rarely.
+- On X37's made songs with the bass on the fifth (18 songs), EB has the home note on 66.7 percent against EC's
+  50.0: the effect the idea was built on is real there, and too rare in real club tracks to matter.
+- As a picker between EC's two likeliest keys (X48), EB is right on 76.1 percent against EC's own 77.2.
+- With the note models (X45), the made-song models, the notes-first models and the chord reader (X48), this is
+  the fifth differently taught reader that shares EC's mistakes. At least one of two readers has the home note
+  on 78 to 79 percent of club clips at best. What is wrong on the other fifth is not something a second reader
+  of this spectrogram hears; the labels (X34: the two labellings of GiantSteps agree on 83.5 percent) and
+  songs that leave the key open are the likelier reasons.
+
 ## Key trial X48: a picker between the two likeliest keys (Dec 10, 2026)
 
 `kt_x48.py` (the plan fixed at its top and committed before any score; two sections were added after the first
@@ -937,6 +976,7 @@ own order is right on 77.2 percent of them, which is 63.1 percent of every clip)
 | X43's notes-first models (EP) | 78.0 | +0.8 (-0.4 to +1.9) |
 | X39's double-dose models (ED) | 76.6 | -0.7 (-2.2 to +0.8) |
 | X42's note models (N) | 72.8 | -4.4 (-6.5 to -2.3) |
+| X47's bass-blind models (EB) | 76.1 | -1.1 (-2.8 to +0.5) |
 | chord time (CT) | 64.6 | -12.7 (-15.3 to -10.1) |
 | chord head (CH) | 75.5 | -1.7 (-4.0 to +0.5) |
 
@@ -951,7 +991,7 @@ own order is right on 77.2 percent of them, which is 63.1 percent of every clip)
 - With the club's own lean (every weight fitted on MTG to read GiantSteps Key, and the reverse), EC and the lean
   alone reach 65.0 percent, +1.9 over EC as it stands (+0.6 to +3.2), and the surest 70 percent are right on
   75.3 against 74.3. On top of that lean no reader adds anything: the chord reader -0.1 (-1.1 to +1.0), the
-  rest -0.5 to 0.0. The chord reader's +1.6 was the lean arriving by another door.
+  rest -0.5 to 0.0 (the bass-blind models, scored when X47 was read, -0.3). The chord reader's +1.6 was the lean arriving by another door.
 - What stands: a lean that is the style's own is worth about two points on club tracks (X25 and X35 said the
   same of a library's own share of minor), and Deckie needs a way to know the style. A picker between the top
   two has nothing left to pick with: each reader hears the same evidence as EC.
