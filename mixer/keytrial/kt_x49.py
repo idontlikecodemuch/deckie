@@ -237,6 +237,16 @@ def main_tables():
                 f"{pc(tc % 12 == y % 12)} | {pc(tj % 12 == y % 12)} | {hm[0]:+.1f} | {hm[1]:+.1f} to {hm[2]:+.1f} |")
         v, d, lo, hi = verdict
         say(f"\n**Verdict by the plan, {names[j]}: {v}** (club tracks, of the keys shown the percent right, joined minus EC {d:+.1f}, interval {lo:+.1f} to {hi:+.1f}).")
+    say("\n## Added after the plan and after the look: agreement on the home note as the rule for showing a key\n")
+    say("The look showed EC's home note right far more often where the loudest low note is the same note. As in X45: EC's key is shown (the shipped rule) only where the second reader names the same home note; against EC alone showing as many keys, its surest. A lead, not a verdict.\n")
+    say("| clips | second reader | EC shows | of them right | the gate shows | of them right | EC alone, as many keys, right | gate minus that | interval |\n|---|---|---:|---:|---:|---:|---:|---:|---|")
+    look = {s_: np.array([bass_notes(i)[0] for i in X.outside(s_)[0]]) for s_ in CLUB}
+    for g, parts in list(G.items())[:3]:
+        c, y = cat("c", parts), cat("y", parts); tc = c.argmax(1); conf = X45.softmax(c / T["c"]).max(1); base = conf >= SHOW
+        for nm, other in (("EL (bass only)", cat("l", parts).argmax(1) % 12), ("EH (nothing under 403 Hz)", cat("h", parts).argmax(1) % 12), ("the loudest low note (the look)", np.concatenate([look[s_] for s_, _ in parts]))):
+            gate = base & (other == tc % 12); match = np.zeros(len(y), bool); match[np.argsort(-conf, kind="stable")[:int(gate.sum())]] = True
+            d, lo, hi = X45.boot_ratio((tc == y) & gate, gate, (tc == y) & match, match)
+            say(f"| {g} | {nm} | {pc(base)} | {pc((tc == y)[base])} | {pc(gate)} | {pc((tc == y)[gate])} | {pc((tc == y)[match])} | {d:+.1f} | {lo:+.1f} to {hi:+.1f} |")
     say("\n## The surest 70 percent of clips, percent right\n")
     X44.surest(say, D, ["c", "2", "l", "h", "jl", "jh"], names, T, G, cat, pc)
     open(os.path.join(kt.HERE, "x49_bass_results.md"), "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
