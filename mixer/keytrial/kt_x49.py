@@ -100,6 +100,16 @@ def main_feats(n):
             if err: bad.append((cid, err))
             if k % 500 == 0: print(f"  {k}/{len(jobs)} {time.time() - t0:.0f}s", flush=True)
     print(f"read {len(jobs) - len(bad)}, not read {len(bad)} {bad[:5]}", flush=True)
+    for j in audio_jobs():                                 # added after the plan: a recording whose audio on disk is not the length its
+        if not os.path.exists(bfile(j[0])): print("fitted", j[0], _fit(j), flush=True)      # main spectrogram was made from is cut or padded to it
+
+def _fit(job):
+    import kt_x22 as B22
+    cid, kind, path, Lpath = job
+    try:
+        B = B22.bass_spec(B22._decode(kind, path)); n = np.load(Lpath)["L"].shape[0]; F = np.zeros((n, B.shape[1]), np.float16); F[:min(n, len(B))] = B[:n]
+        np.savez_compressed(bfile(cid) + ".tmp.npz", B=F); os.replace(bfile(cid) + ".tmp.npz", bfile(cid)); return f"{len(B)} frames to {n}"
+    except Exception as ex: return str(ex)[:80]
 
 # ------------------------------------------------------------------------------------------------ the look
 def bass_notes(cid):
