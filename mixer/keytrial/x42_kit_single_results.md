@@ -16,5 +16,7 @@ The 26 learned numbers, weight per note counted from the home (major; minor): +0
 | GiantSteps+ | 468 | exact key | 54.1 | 63.9 | 79.9 | 80.6 | 79.7 | 80.6 | +0.9 | +0.0 to +1.9 |
 | not dance (MTG, GTZAN, the rest of F) | 5534 | home note | 59.2 | 61.0 | 69.5 | 69.8 | 70.5 | 70.4 | -0.1 | -0.6 to +0.3 |
 | not dance (MTG, GTZAN, the rest of F) | 5534 | exact key | 45.6 | 49.9 | 62.8 | 63.1 | 64.1 | 63.9 | -0.2 | -0.7 to +0.2 |
+| the producer's electronic tracks | 76 | home note | 52.6 | 65.8 | 73.7 | 75.0 | 76.3 | 78.9 | +2.6 | +0.0 to +6.6 |
+| the producer's electronic tracks | 76 | exact key | 43.4 | 52.6 | 64.5 | 65.8 | 67.1 | 68.4 | +1.3 | +0.0 to +3.9 |
 
 **Verdict by the plan: NOT SHOWN** (home note on the 1,836 dance clips, EC with N minus EC +0.2, interval -0.5 to +0.8). Of EC's 579 wrong homes N puts 19 right; it puts 16 of EC's right homes wrong.
