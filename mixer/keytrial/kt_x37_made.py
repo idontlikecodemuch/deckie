@@ -134,11 +134,13 @@ ON = {  # section -> parts sounding
     "break": {"chord", "lead", "arp", "riser"}, "build": {"hat", "clap", "roll", "chord", "arp", "sweep", "riser"},
     "drop": {"kick", "hat", "clap", "bass", "chord", "arp", "lead", "chop", "crash"}, "outro": {"kick", "hat", "bass", "fade"}}
 
-def render(P, which):
+def render(P, which, voices=None, drums_from=None):
+    """voices and drums_from are X40's: other players for the five parts, and other drums for the sections that have them."""
     song = P["songs"][which]; home, sc, minor = scale_of(P, song); rs = np.random.default_rng(P["sound_seed"]); rt = np.random.default_rng(song["tune_seed"])
     beat = 60.0 / P["bpm"]; bar = 4 * beat; total = P["bars"] * bar; n = int((total + 3.0) * SR)
     drums = np.zeros(n); bassb = np.zeros(n); harm = np.zeros(n); tune = np.zeros(n); fx = np.zeros(n)
     vb, vc, va, vl, vch = S.Voice(rs, "bass"), S.Voice(rs, "chord"), S.Voice(rs, "lead"), S.Voice(rs, "lead"), S.Voice(rs, "lead")
+    if voices is not None: vb, vc, va, vl, vch = voices(P)
     if P["chord_kind"] == "pad": vc.a, vc.s, vc.r = 0.08, 0.9, 0.4
     k_s, c_s, s_s, h_s, o_s = S.kick(rs, S.hz((24 if home >= 4 else 36) + home, P["cents"]) if P["kick_home"] else P["kick_hz"]), S.clap(rs), S.snare(rs), S.hat(rs, False), S.hat(rs, True)
     cache = {}
@@ -226,6 +228,7 @@ def render(P, which):
         if "fade" in on:
             g = np.linspace(1, 0.25, z - a)
             for buf in (drums, bassb): buf[a:z] *= g
+    if drums_from is not None: drums = drums_from(drums, P, len(secs), bar)
     # ---- the mix
     t = np.arange(n) / SR
     if P["pump"]:
