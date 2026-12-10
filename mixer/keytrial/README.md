@@ -281,6 +281,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x35.py`, `x35_clips_fmak.tsv`, `x35_library_share_results.md` | key trial X35: a library's own share of minor, estimated with no labels (X34's lead), on 4,659 FMAK songs nothing here had read; the rule is harmful and is dropped |
 | `kt_x36.py`, `x36_clips_fmak.tsv`, `x36_dance_fresh_results.md` | key trial X36: X29's dance-only lean on 3,974 of X35's fresh songs (a random sample stopped by a 12-hour cap), and Apple's key on the same songs; the lean is not shown to help, and Apple is ahead |
 | `kt_x37.py`, `kt_x37_made.py`, `x37_made_songs_results.md` | key trial X37: whole made dance songs with the home note known by construction (pairs that share seven notes and differ in home), six of them in every training batch; the model learns the made songs and reads real music no better |
+| `kt_x38.py`, `x38_tracks.tsv`, `x38_producer_results.md` | key trial X38: one producer's 265 openly licensed tracks (CC BY 4.0 and CC0) with the keys the producer states, first as a test no reader has heard, then added to the human-labelled training recordings; the home note rises by 0.8 points on the pooled test clips and not at all on the fresh songs |
 | `kt_x41.py`, `x41_notes_only_results.md`, `x41_single_notes_results.md` | key trial X41: a model taught only on single recorded notes (NSynth, 53 instruments), never a song or a key; a song's key read from the notes it hears, alone and as a second opinion beside the key models; random stacks of notes and, as a control, single notes |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
@@ -709,6 +710,44 @@ models together against the four controls together: -0.1 points (-0.8 to +0.6).
 - The trainer was changed after the plan was committed so that a training survives a restart of the machine (the
   first run was lost to one at pass 28 to 32). The check: seeds 1, 2 and 3 repeat the first run's first validation
   figure exactly; seed 400 does not repeat between runs, by X10's design.
+
+## Key trial X38: one producer's tracks with stated keys (Dec 10, 2026)
+
+`kt_x38.py` (the plan, the measure and the verdict's wording fixed at its top and committed before any training)
+and `x38_tracks.tsv` (every track: its page, stated key, licence and genre). Nothing that ships changed. 265 tracks
+by one producer on the Free Music Archive, 262 CC BY 4.0 and 3 CC0, each page stating its key; newer than every
+collection the trials use, so no reader has heard them. Part 1 scores the readers on them. Part 2 adds them to the
+941 human-labelled training recordings (1,206) in X34's round-1 recipe and asks whether other music is read better.
+Results: `x38_producer_results.md`.
+
+```bash
+python kt_x38.py train <400|1|2|3> --threads 1          # resumes from its checkpoint if the machine restarts
+python kt_x38.py read --jobs 4                          # after kt_x37.py read
+python kt_x38.py tables                                 # -> x38_producer_results.md
+```
+
+**Part 1, the tracks as a test.** The published reader finds the stated key on 71.3 percent of the 265 (65.6 to
+76.4) and the home note on 78.9; on the 76 electronic tracks 64.5 and 73.7. Half the tracks are labelled minor.
+
+**Part 2, the verdict by the plan: helps.** Home note right, pooled over the 2,711 test clips, the four models
+trained with the tracks together against the four controls together: +0.8 points (+0.2 to +1.4).
+
+| | control, four together | with the tracks, four together | difference |
+|---|---:|---:|---|
+| home note, pooled 2,711 (the measure) | 74.8 | 75.6 | +0.8 (+0.2 to +1.4) |
+| exact key, pooled 2,711 | 64.6 | 65.0 | +0.4 (-0.3 to +1.2) |
+| home note, MTG 1,270 | 76.5 | 76.5 | 0.0 (-0.9 to +0.8) |
+| home note, GiantSteps Key 604 | 69.4 | 70.2 | +0.8 (-0.3 to +2.2) |
+| home note, GTZAN 837 | 76.2 | 78.3 | +2.0 (+1.0 to +3.2) |
+| home note, 4,659 fresh songs | 67.2 | 67.0 | -0.2 (-0.7 to +0.3) |
+| home note, the 1,232 electronic among them | 68.0 | 68.1 | +0.1 (-0.9 to +1.1) |
+
+- The gain is GTZAN's: 2.0 points there, nothing on MTG, and nothing on the fresh songs, the largest and newest
+  set. The tracks are mostly hip-hop, rock, pop and country, which is GTZAN's kind of music.
+- The exact key does not move by an amount this test can see, on any set.
+- These tracks may train a shipped model, with attribution; 265 more of this kind is worth under a point.
+- The trainings were interrupted by a restart of the machine at passes 84 to 88 of 120 and resumed from their
+  checkpoints.
 
 ## Key trial X41: a model that has only ever heard notes (Dec 10, 2026)
 
