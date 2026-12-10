@@ -281,6 +281,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x35.py`, `x35_clips_fmak.tsv`, `x35_library_share_results.md` | key trial X35: a library's own share of minor, estimated with no labels (X34's lead), on 4,659 FMAK songs nothing here had read; the rule is harmful and is dropped |
 | `kt_x36.py`, `x36_clips_fmak.tsv`, `x36_dance_fresh_results.md` | key trial X36: X29's dance-only lean on 3,974 of X35's fresh songs (a random sample stopped by a 12-hour cap), and Apple's key on the same songs; the lean is not shown to help, and Apple is ahead |
 | `kt_x37.py`, `kt_x37_made.py`, `x37_made_songs_results.md` | key trial X37: whole made dance songs with the home note known by construction (pairs that share seven notes and differ in home), six of them in every training batch; the model learns the made songs and reads real music no better |
+| `kt_x41.py`, `x41_notes_only_results.md`, `x41_single_notes_results.md` | key trial X41: a model taught only on single recorded notes (NSynth, 53 instruments), never a song or a key; a song's key read from the notes it hears, alone and as a second opinion beside the key models; random stacks of notes and, as a control, single notes |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -708,3 +709,34 @@ models together against the four controls together: -0.1 points (-0.8 to +0.6).
 - The trainer was changed after the plan was committed so that a training survives a restart of the machine (the
   first run was lost to one at pass 28 to 32). The check: seeds 1, 2 and 3 repeat the first run's first validation
   figure exactly; seed 400 does not repeat between runs, by X10's design.
+
+## Key trial X41: a model that has only ever heard notes (Dec 10, 2026)
+
+`kt_x41.py` (the plan, the join and the measure fixed at its top and committed before any training). Nothing that
+ships changed. A model of the key model's shape is taught which of the twelve notes are sounding in four seconds
+of recorded instrument notes (NSynth's validation and test parts, CC BY 4.0: 13,229 notes of 53 instruments, ten
+instruments held out), one to four at once, half over an open drum loop; no scale, chord or key chooses the notes.
+It hears a song four seconds at a time; the average is how much of each note the song holds. The key is read from
+that by textbook profiles (T) or by 26 numbers learned on the 941 training recordings (H), and H is joined to the
+key models (EC, X34's four round-1 students) as a second opinion whose weight is chosen on the 188 validation
+recordings. Added after the plan and before any result: the same model taught on single notes only.
+
+```bash
+python kt_x41.py pool --jobs 2 && python kt_x41.py train && python kt_x41.py read --jobs 2 && python kt_x41.py tables
+python kt_x41.py pool --single && python kt_x41.py train --single && python kt_x41.py read --single && python kt_x41.py tables --single
+```
+
+**The verdict, by the plan: not shown.** The weight chosen on validation is zero for both note models (any weight
+above zero lowers the validation recordings), so the joined reader is EC.
+
+| home note right, 1,836 dance clips | stacks of notes (the plan) | single notes (the control) |
+|---|---:|---:|
+| the note model on held-out instruments, F1 | 90.7 | 97.2 |
+| T, textbook profiles, alone | 63.3 | 55.8 |
+| H, 26 learned numbers, alone | 64.7 | 58.9 |
+| EC, the key models | 68.5 | 68.5 |
+| EC with the note model | 68.5 | 68.5 |
+
+- A model that never heard a song is within four points of the key models on dance music.
+- Single notes teach the easier task better and the useful one worse: six points lower on real songs.
+- Key trial X42 takes this further: a larger kit, notes laid out as in a track, and the lowest note.
