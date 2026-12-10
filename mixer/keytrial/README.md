@@ -285,6 +285,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x41.py`, `x41_notes_only_results.md`, `x41_single_notes_results.md` | key trial X41: a model taught only on single recorded notes (NSynth, 53 instruments), never a song or a key; a song's key read from the notes it hears, alone and as a second opinion beside the key models; random stacks of notes and, as a control, single notes |
 | `kt_x42.py`, `x42_kit_results.md`, `x42_kit_<single, stacks, arranged, arranged_seed1..3>_results.md` | key trial X42: X41's note model with a kit of 598 instruments a dance record is made from (NSynth's training part), taught three ways (single notes, random stacks, notes arranged as bass, chord and lead) and also saying which note is lowest; alone it reads a dance song's home note nearly as well as the key models, and as a second opinion it adds under half a point |
 | `kt_x43.py`, `x43_notes_first_results.md` | key trial X43: the key model started from X42's arranged note model in place of random numbers, the control's recipe otherwise; the home note on dance clips is not shown to rise (+0.5), while the exact key rises on GiantSteps Key and GiantSteps+ and not on fresh electronic songs |
+| `kt_x45.py`, `x45_agreement_results.md` | key trial X45: nothing trained; a key shown only when the key models and X42's note models name the same home note, against the key models alone showing as many keys; no gain on club tracks, and a count of how far the two readers share their mistakes |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -853,3 +854,37 @@ control: +0.5 points (-0.3 to +1.4).
   (GiantSteps Key and F's electronic songs) leaves MTG out.
 - Nothing fell by an amount this test can see. The producer's 76 tracks are too few to read.
 - Single models, home note on the dance clips: control 67.5 to 68.8, notes first 67.9 to 68.7.
+
+## Key trial X45: show a key only when two differently taught readers agree (Dec 10, 2026)
+
+`kt_x45.py` (the plan fixed at its top and committed before any score). Nothing trained, nothing that ships
+changed; every answer comes from the cache of X34, X37 and X42. The owner's measure from here on: of the keys
+Deckie shows, the percent right, against Apple on the same clips, on club tracks (MTG's 1,270 and GiantSteps Key's
+604 clips; X39 to X43's "dance" left MTG out). The rule tested: show the key models' key (EC, top probability at
+least 0.5) only where X42's four arranged note models, read together (N), name the same home note; against EC
+alone showing as many keys, its surest ones. Results: `x45_agreement_results.md`.
+
+```bash
+python kt_x45.py tables                                 # -> x45_agreement_results.md
+```
+
+**The verdict, by the plan: not shown.** Club tracks, of the keys shown the percent right, the gate against EC
+alone at the same number of keys: +0.0 points (-1.1 to +1.1).
+
+| club tracks, 1,874 clips | keys shown | of them right | Apple on the same clips |
+|---|---:|---:|---:|
+| EC, the shipped rule | 76.8 | 72.2 | 73.2 (EC -1.0, -3.2 to +1.2) |
+| the gate (EC and N agree on the home note) | 70.7 | 74.0 | 74.8 (-0.8, -2.9 to +1.3) |
+| EC alone, as many keys as the gate | 70.7 | 74.0 | |
+
+- Agreement buys nothing that EC's own confidence does not already give: dropping EC's least sure keys does the
+  same. The stricter gate (N names the same key) is worse than that, -1.4 (-2.9 to +0.0).
+- The note models are the most different reader in these trials, and still mostly wrong where EC is. Of EC's
+  wrong home notes on club tracks, N has 81.6 percent wrong too and names the very same wrong note on 67.1
+  percent. Between EC and any other key model (computed after the tables: the published file, one control alone,
+  X37's and X43's groups) those figures are 93 to 96 and 85 to 90. At least one of EC and N has the home note
+  right on 78.9 percent of club clips, EC alone on 74.2; with another key model in N's place, 75 to 76.
+- N read as four together finds the home note on 72.5 percent of club clips (EC 74.2), and on 84.4 against the
+  checked GiantSteps+ labels (EC 83.3).
+- Against Apple on the keys EC shows: level on MTG (+0.3, -2.6 to +3.2), behind on GiantSteps Key (-3.5, -6.6 to
+  -0.4), behind on the fresh songs that are not electronic (-2.0, -3.2 to -0.8).
