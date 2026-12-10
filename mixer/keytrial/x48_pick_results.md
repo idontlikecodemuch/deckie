@@ -1,0 +1,161 @@
+# Key trial X48: results (written by kt_x48.py tables)
+
+Club tracks, 1874 clips: EC's key right on 63.1 percent, among its two likeliest on 81.8. Readers scored: S, EM, EP, ED, N.
+
+## Stage 1: each reader choosing between EC's two keys, nothing fitted (club tracks, the clips with the right key among the two)
+
+| pairs | n | EC right | S right | minus EC | interval | right where it differs (n) | EM right | minus EC | interval | right where it differs (n) | EP right | minus EC | interval | right where it differs (n) | ED right | minus EC | interval | right where it differs (n) | N right | minus EC | interval | right where it differs (n) |
+|---|---:|---:|---:|---:|---|---:|---:|---:|---|---:|---:|---:|---|---:|---:|---:|---|---:|---:|---:|---|---:|
+| all | 1532 | 77.2 | 76.0 | -1.2 | -2.7 to +0.2 | 42.4 (125) | 77.3 | +0.1 | -1.0 to +1.3 | 51.2 (84) | 78.0 | +0.8 | -0.4 to +1.9 | 57.3 (82) | 76.6 | -0.7 | -2.2 to +0.8 | 46.2 (132) | 72.8 | -4.4 | -6.5 to -2.3 | 37.7 (273) |
+| parallel | 771 | 78.2 | 76.8 | -1.4 | -3.4 to +0.5 | 41.0 (61) | 79.5 | +1.3 | -0.3 to +2.9 | 62.5 (40) | 79.2 | +1.0 | -0.4 to +2.5 | 62.5 (32) | 77.3 | -0.9 | -2.7 to +0.9 | 43.6 (55) | 71.1 | -7.1 | -10.0 to -4.3 | 28.3 (127) |
+| fifth | 421 | 81.5 | 80.0 | -1.4 | -3.8 to +1.0 | 39.3 (28) | 80.0 | -1.4 | -3.6 to +0.7 | 36.4 (22) | 79.6 | -1.9 | -4.0 to +0.2 | 30.0 (20) | 79.6 | -1.9 | -4.8 to +1.0 | 39.5 (38) | 78.9 | -2.6 | -6.4 to +1.2 | 41.5 (65) |
+| relative | 220 | 70.9 | 70.0 | -0.9 | -4.5 to +2.7 | 43.8 (16) | 70.0 | -0.9 | -4.1 to +2.3 | 41.7 (12) | 73.6 | +2.7 | -1.4 to +6.8 | 65.0 (20) | 69.5 | -1.4 | -5.5 to +2.7 | 43.5 (23) | 70.9 | +0.0 | -6.4 to +6.4 | 50.0 (54) |
+| other | 120 | 67.5 | 67.5 | +0.0 | -7.5 to +7.5 | 50.0 (20) | 67.5 | +0.0 | -5.0 to +5.0 | 50.0 (10) | 72.5 | +5.0 | +0.0 to +10.0 | 80.0 (10) | 74.2 | +6.7 | +0.8 to +13.3 | 75.0 (16) | 66.7 | -0.8 | -9.2 to +7.5 | 48.1 (27) |
+
+Major-or-minor pairs, the minor-labelled and the major-labelled apart (percent right; percent of the pairs where minor is chosen):
+
+| reader | minor-labelled | major-labelled | the two averaged | chooses minor |
+|---|---:|---:|---:|---:|
+| EC | 84.4 | 55.2 | 69.8 | 76.0 |
+| S | 82.4 | 55.8 | 69.1 | 74.3 |
+| EM | 84.9 | 59.5 | 72.2 | 75.5 |
+| EP | 85.4 | 56.4 | 70.9 | 76.5 |
+| ED | 81.4 | 62.0 | 71.7 | 72.2 |
+| N | 71.5 | 69.3 | 70.4 | 62.9 |
+
+Labelled minor among these pairs: 78.9 percent.
+
+## Stage 2: the decider, fitted on the 388 of 453 validation recordings and producer's tracks with the right key among EC's two
+
+The weights: control (EC and the lean): EC +1.14, lean -0.87, constant +0.41; S: EC +0.49, S +0.70, lean -0.88, constant +0.46; EM: EC +0.50, EM +0.68, lean -0.88, constant +0.40; EP: EC +0.10, EP +1.06, lean -0.85, constant +0.47; ED: EC +0.94, ED +0.23, lean -0.85, constant +0.41; N: EC +0.82, N +0.54, lean -0.81, constant +0.36; all readers: EC -0.29, S +0.39, EM +0.59, EP +0.52, ED -0.32, N +0.50, lean -0.84, constant +0.41.
+
+### club tracks, MTG and GiantSteps Key (the measure)
+
+| decider | every clip, exact key | minus the control decider | interval | minus EC as it stands | interval | surest 70 percent right |
+|---|---:|---:|---|---:|---|---:|
+| EC as it stands | 63.1 | | | | | 74.3 |
+| control (EC and the lean) | 60.5 |  |  | -2.6 | -3.6 to -1.6 | 70.9 |
+| S | 60.0 | -0.5 | -1.2 to +0.2 | -3.1 | -4.2 to -2.1 | 70.2 |
+| EM | 60.5 | +0.0 | -0.5 to +0.5 | -2.6 | -3.7 to -1.6 | 70.8 |
+| EP | 60.8 | +0.3 | -0.4 to +1.0 | -2.3 | -3.3 to -1.4 | 71.2 |
+| ED | 60.5 | -0.1 | -0.4 to +0.3 | -2.7 | -3.7 to -1.7 | 71.2 |
+| N | 60.6 | +0.1 | -0.9 to +1.0 | -2.6 | -3.7 to -1.3 | 70.2 |
+| all readers | 60.7 | +0.2 | -0.8 to +1.1 | -2.5 | -3.6 to -1.3 | 70.4 |
+
+### GiantSteps+ (checked labels)
+
+| decider | every clip, exact key | minus the control decider | interval | minus EC as it stands | interval | surest 70 percent right |
+|---|---:|---:|---|---:|---|---:|
+| EC as it stands | 79.7 | | | | | 94.2 |
+| control (EC and the lean) | 78.0 |  |  | -1.7 | -3.2 to -0.4 | 92.0 |
+| S | 78.2 | +0.2 | -0.9 to +1.3 | -1.5 | -3.0 to +0.0 | 91.4 |
+| EM | 77.4 | -0.6 | -1.5 to +0.0 | -2.4 | -4.1 to -0.9 | 92.7 |
+| EP | 78.4 | +0.4 | -0.4 to +1.3 | -1.3 | -2.6 to +0.0 | 92.0 |
+| ED | 77.8 | -0.2 | -0.6 to +0.0 | -1.9 | -3.4 to -0.4 | 92.0 |
+| N | 77.6 | -0.4 | -1.7 to +0.9 | -2.1 | -4.1 to -0.2 | 92.7 |
+| all readers | 78.2 | +0.2 | -1.3 to +1.7 | -1.5 | -3.4 to +0.2 | 92.7 |
+
+### F electronic
+
+| decider | every clip, exact key | minus the control decider | interval | minus EC as it stands | interval | surest 70 percent right |
+|---|---:|---:|---|---:|---|---:|
+| EC as it stands | 65.6 | | | | | 74.7 |
+| control (EC and the lean) | 65.3 |  |  | -0.3 | -0.8 to +0.1 | 74.7 |
+| S | 65.1 | -0.2 | -0.5 to +0.2 | -0.5 | -1.0 to -0.1 | 73.5 |
+| EM | 65.3 | +0.0 | -0.3 to +0.3 | -0.3 | -0.9 to +0.2 | 74.8 |
+| EP | 65.4 | +0.2 | -0.2 to +0.5 | -0.2 | -0.6 to +0.2 | 74.1 |
+| ED | 65.1 | -0.2 | -0.4 to +0.0 | -0.5 | -1.0 to +0.0 | 74.9 |
+| N | 65.5 | +0.2 | -0.4 to +1.0 | -0.1 | -0.9 to +0.6 | 75.3 |
+| all readers | 65.3 | +0.0 | -0.7 to +0.7 | -0.3 | -1.1 to +0.5 | 74.7 |
+
+### GTZAN
+
+| decider | every clip, exact key | minus the control decider | interval | minus EC as it stands | interval | surest 70 percent right |
+|---|---:|---:|---|---:|---|---:|
+| EC as it stands | 67.9 | | | | | 78.8 |
+| control (EC and the lean) | 65.7 |  |  | -2.2 | -3.3 to -1.1 | 78.1 |
+| S | 65.9 | +0.2 | -0.6 to +1.1 | -1.9 | -3.1 to -0.7 | 77.6 |
+| EM | 66.2 | +0.5 | -0.2 to +1.2 | -1.7 | -2.7 to -0.7 | 79.1 |
+| EP | 66.9 | +1.2 | +0.4 to +2.2 | -1.0 | -1.9 to +0.0 | 78.3 |
+| ED | 65.8 | +0.1 | -0.4 to +0.7 | -2.0 | -3.2 to -1.0 | 78.8 |
+| N | 67.5 | +1.8 | +0.6 to +3.1 | -0.4 | -1.8 to +1.0 | 77.6 |
+| all readers | 67.0 | +1.3 | +0.0 to +2.7 | -0.8 | -2.3 to +0.6 | 77.8 |
+
+### the rest of F
+
+| decider | every clip, exact key | minus the control decider | interval | minus EC as it stands | interval | surest 70 percent right |
+|---|---:|---:|---|---:|---|---:|
+| EC as it stands | 63.5 | | | | | 73.4 |
+| control (EC and the lean) | 63.6 |  |  | +0.1 | -0.3 to +0.4 | 73.9 |
+| S | 63.6 | +0.0 | -0.2 to +0.2 | +0.1 | -0.3 to +0.4 | 73.9 |
+| EM | 63.6 | +0.1 | -0.1 to +0.3 | +0.1 | -0.2 to +0.5 | 74.1 |
+| EP | 63.8 | +0.2 | +0.0 to +0.4 | +0.3 | -0.1 to +0.6 | 73.8 |
+| ED | 63.6 | +0.0 | -0.1 to +0.1 | +0.1 | -0.3 to +0.5 | 74.0 |
+| N | 63.6 | +0.0 | -0.4 to +0.4 | +0.1 | -0.4 to +0.6 | 74.2 |
+| all readers | 63.8 | +0.2 | -0.2 to +0.7 | +0.3 | -0.2 to +0.8 | 74.4 |
+
+## The decider with no lean and no constant (added after the first scores, before the chord reader was read)
+
+The lean fitted on the validation recordings and the producer's tracks, which are half major, is wrong for club tracks, which are four fifths minor: the control decider above loses to EC as it stands there. Here the decider has EC's log-odds and the reader's and nothing else, so with no reader it is EC as it stands.
+
+### club tracks, MTG and GiantSteps Key (the measure)
+
+| decider | weights | every clip, exact key | minus EC as it stands | interval | surest 70 percent right |
+|---|---|---:|---:|---|---:|
+| EC as it stands | | 63.1 | | | 74.3 |
+| S | EC +0.79, S +0.61 | 63.5 | +0.4 | -0.3 to +1.1 | 74.1 |
+| EM | EC +0.70, EM +0.66 | 63.2 | +0.1 | -0.5 to +0.8 | 75.0 |
+| EP | EC +0.41, EP +0.98 | 63.9 | +0.8 | +0.0 to +1.6 | 74.4 |
+| ED | EC +1.05, ED +0.32 | 63.4 | +0.3 | -0.2 to +0.8 | 74.7 |
+| N | EC +0.95, N +0.60 | 62.0 | -1.1 | -2.2 to +0.0 | 74.3 |
+| all readers | EC -0.05, S +0.31, EM +0.48, EP +0.48, ED -0.19, N +0.55 | 62.0 | -1.2 | -2.3 to +0.0 | 73.8 |
+
+### GiantSteps+ (checked labels)
+
+| decider | weights | every clip, exact key | minus EC as it stands | interval | surest 70 percent right |
+|---|---|---:|---:|---|---:|
+| EC as it stands | | 79.7 | | | 94.2 |
+| S | EC +0.79, S +0.61 | 80.6 | +0.9 | -0.2 to +2.1 | 94.2 |
+| EM | EC +0.70, EM +0.66 | 80.1 | +0.4 | -0.9 to +1.7 | 94.8 |
+| EP | EC +0.41, EP +0.98 | 81.2 | +1.5 | +0.4 to +2.8 | 94.5 |
+| ED | EC +1.05, ED +0.32 | 79.9 | +0.2 | -0.9 to +1.3 | 94.2 |
+| N | EC +0.95, N +0.60 | 80.6 | +0.9 | -1.3 to +3.0 | 94.5 |
+| all readers | EC -0.05, S +0.31, EM +0.48, EP +0.48, ED -0.19, N +0.55 | 80.8 | +1.1 | -1.1 to +3.2 | 94.8 |
+
+### F electronic
+
+| decider | weights | every clip, exact key | minus EC as it stands | interval | surest 70 percent right |
+|---|---|---:|---:|---|---:|
+| EC as it stands | | 65.6 | | | 74.7 |
+| S | EC +0.79, S +0.61 | 65.3 | -0.3 | -1.2 to +0.6 | 74.1 |
+| EM | EC +0.70, EM +0.66 | 66.1 | +0.5 | -0.2 to +1.3 | 74.9 |
+| EP | EC +0.41, EP +0.98 | 66.1 | +0.5 | -0.4 to +1.5 | 74.7 |
+| ED | EC +1.05, ED +0.32 | 66.0 | +0.4 | -0.2 to +1.0 | 75.1 |
+| N | EC +0.95, N +0.60 | 65.3 | -0.2 | -1.4 to +0.9 | 76.1 |
+| all readers | EC -0.05, S +0.31, EM +0.48, EP +0.48, ED -0.19, N +0.55 | 65.1 | -0.5 | -1.8 to +0.8 | 75.8 |
+
+### GTZAN
+
+| decider | weights | every clip, exact key | minus EC as it stands | interval | surest 70 percent right |
+|---|---|---:|---:|---|---:|
+| EC as it stands | | 67.9 | | | 78.8 |
+| S | EC +0.79, S +0.61 | 67.3 | -0.6 | -1.7 to +0.5 | 78.8 |
+| EM | EC +0.70, EM +0.66 | 67.9 | +0.0 | -1.0 to +1.0 | 80.0 |
+| EP | EC +0.41, EP +0.98 | 68.5 | +0.6 | -0.6 to +1.8 | 78.6 |
+| ED | EC +1.05, ED +0.32 | 67.9 | +0.0 | -0.7 to +0.7 | 79.5 |
+| N | EC +0.95, N +0.60 | 67.1 | -0.7 | -2.4 to +1.0 | 78.5 |
+| all readers | EC -0.05, S +0.31, EM +0.48, EP +0.48, ED -0.19, N +0.55 | 67.9 | +0.0 | -1.7 to +1.7 | 78.6 |
+
+### the rest of F
+
+| decider | weights | every clip, exact key | minus EC as it stands | interval | surest 70 percent right |
+|---|---|---:|---:|---|---:|
+| EC as it stands | | 63.5 | | | 73.4 |
+| S | EC +0.79, S +0.61 | 63.6 | +0.1 | -0.4 to +0.6 | 73.8 |
+| EM | EC +0.70, EM +0.66 | 63.7 | +0.2 | -0.2 to +0.6 | 73.8 |
+| EP | EC +0.41, EP +0.98 | 63.6 | +0.1 | -0.4 to +0.6 | 73.6 |
+| ED | EC +1.05, ED +0.32 | 63.7 | +0.2 | -0.1 to +0.5 | 73.9 |
+| N | EC +0.95, N +0.60 | 64.3 | +0.8 | +0.2 to +1.4 | 74.1 |
+| all readers | EC -0.05, S +0.31, EM +0.48, EP +0.48, ED -0.19, N +0.55 | 63.8 | +0.3 | -0.4 to +1.0 | 73.8 |
+
+**No verdict yet:** the chord reader has not been read.

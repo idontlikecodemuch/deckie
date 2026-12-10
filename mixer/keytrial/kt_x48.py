@@ -141,15 +141,15 @@ def pairs(d, T):
     import kt_x39 as X39
     p = softmax(d["EC"] / T); o = np.argsort(-p, axis=1); a, b = o[:, 0], o[:, 1]; i = np.arange(len(a)); return a, b, X39.kind(b, a), p[i, a] + p[i, b]
 
-def feats(d, a, b, kind, readers, scale=None):
+def feats(d, a, b, kind, readers, scale=None, lean=True):
     """per clip: EC's log-odds a against b, each reader's (scaled), the lean (+1 minor first, -1 major first, on parallel pairs)."""
     i = np.arange(len(a)); cols = [d[r][i, a] - d[r][i, b] for r in ["EC"] + list(readers)]; sc = scale or [float(c.std() + 1e-9) for c in cols]
-    return np.stack([c / s for c, s in zip(cols, sc)] + [np.where(kind == "parallel", np.where(a >= 12, 1.0, -1.0), 0.0)], axis=1), sc
+    return np.stack([c / s for c, s in zip(cols, sc)] + ([np.where(kind == "parallel", np.where(a >= 12, 1.0, -1.0), 0.0)] if lean else []), axis=1), sc
 
-def fit(Xf, t, l2=0.1):
+def fit(Xf, t, l2=0.1, constant=True):
     import torch
     torch.manual_seed(48); x = torch.from_numpy(Xf.astype(np.float32)); y = torch.from_numpy(t.astype(np.float32)); w = torch.zeros(x.shape[1], requires_grad=True); c = torch.zeros(1, requires_grad=True)
-    opt = torch.optim.LBFGS([w, c], max_iter=300)
+    opt = torch.optim.LBFGS([w, c] if constant else [w], max_iter=300)
     def closure(): opt.zero_grad(); l = torch.nn.functional.binary_cross_entropy_with_logits(x @ w + c, y) + l2 * (w ** 2).sum() / len(y); l.backward(); return l
     opt.step(closure); return w.detach().numpy(), float(c)
 
@@ -196,6 +196,20 @@ def main_tables():
             o = out[gname, g]; d1 = X.boot(o[0], ctl[0]); d2 = X.boot(o[0], o[2])
             if gname.startswith("chords") and verdict is None and g.startswith("club"): verdict = ("HELPS" if d1[1] > 0 else "HARMS" if d1[2] < 0 else "NOT SHOWN", *d1)
             say(f"| {gname} | {pc(o[0])} | " + ("" if gname.startswith("control") else f"{d1[0]:+.1f}") + " | " + ("" if gname.startswith("control") else f"{d1[1]:+.1f} to {d1[2]:+.1f}") + f" | {d2[0]:+.1f} | {d2[1]:+.1f} to {d2[2]:+.1f} | {100 * o[1]:.1f} |")
+        say("")
+    # ---- added after the first scores (Dec 10) and before the chord reader was read: the decider without a lean or a constant
+    say("## The decider with no lean and no constant (added after the first scores, before the chord reader was read)\n")
+    say("The lean fitted on the validation recordings and the producer's tracks, which are half major, is wrong for club tracks, which are four fifths minor: the "
+        "control decider above loses to EC as it stands there. Here the decider has EC's log-odds and the reader's and nothing else, so with no reader it is EC as it stands.\n")
+    for g, parts in G.items():
+        ga, gb, gk, gy, g2 = col(parts, 0), col(parts, 1), col(parts, 2), cat(parts, lambda d: d["y"]), col(parts, 3); ec_ok = ga == gy
+        say(f"### {g}\n\n| decider | weights | every clip, exact key | minus EC as it stands | interval | surest 70 percent right |\n|---|---|---:|---:|---|---:|")
+        say(f"| EC as it stands | | {pc(ec_ok)} | | | {100 * out['control (EC and the lean)', g][3]:.1f} |")
+        for gname, rs in groups.items():
+            if not rs: continue
+            Xf, sc = feats(dfit, fa, fb, fk, rs, lean=False); w, c = fit(Xf[fin], (fa == fy)[fin], constant=False); dd = {r: cat(parts, lambda d, r=r: d[r]) for r in ["EC"] + rs}
+            pr = 1 / (1 + np.exp(-(feats(dd, ga, gb, gk, rs, sc, lean=False)[0] @ w))); t = np.where(pr >= 0.5, ga, gb); top = np.argsort(-(g2 * np.maximum(pr, 1 - pr)), kind="stable")[:int(0.7 * len(gy))]; d = X.boot(t == gy, ec_ok)
+            say(f"| {gname} | " + ", ".join(f"{n} {v:+.2f}" for n, v in zip(["EC"] + rs, w)) + f" | {pc(t == gy)} | {d[0]:+.1f} | {d[1]:+.1f} to {d[2]:+.1f} | {100 * (t == gy)[top].mean():.1f} |")
         say("")
     if verdict: say(f"**Verdict by the plan: {verdict[0]}** (club tracks, the exact key on every clip, the chord decider minus the control decider {verdict[1]:+.1f}, interval {verdict[2]:+.1f} to {verdict[3]:+.1f}).")
     else: say("**No verdict yet:** the chord reader has not been read.")
