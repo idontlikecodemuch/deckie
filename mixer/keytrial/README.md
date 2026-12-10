@@ -280,6 +280,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x34.py`, `x34_clips_*.tsv`, `x34_eighty_results.md` | key trial X34: can Deckie find a song's key more than 80 percent of the time; three measures fixed beforehand; the open recordings labelled a second time by four students together, and four second-round students read together |
 | `kt_x35.py`, `x35_clips_fmak.tsv`, `x35_library_share_results.md` | key trial X35: a library's own share of minor, estimated with no labels (X34's lead), on 4,659 FMAK songs nothing here had read; the rule is harmful and is dropped |
 | `kt_x36.py`, `x36_clips_fmak.tsv`, `x36_dance_fresh_results.md` | key trial X36: X29's dance-only lean on 3,974 of X35's fresh songs (a random sample stopped by a 12-hour cap), and Apple's key on the same songs; the lean is not shown to help, and Apple is ahead |
+| `kt_x37.py`, `kt_x37_made.py`, `x37_made_songs_results.md` | key trial X37: whole made dance songs with the home note known by construction (pairs that share seven notes and differ in home), six of them in every training batch; the model learns the made songs and reads real music no better |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -670,3 +671,40 @@ rule, exact key on every scored song: +0.1 points (-0.1 to +0.2).
   right-or-wrong on 4 songs. Most of F (58 percent) is sorted unclear.
 - Apple is ahead on these songs: on every song by 3.9 points over S (-5.1 to -2.8) and 2.9 over E2; on the keys S
   shows, by 1.9 (S 71.5, Apple 73.3; -2.9 to -0.8). The lean does not change that.
+
+## Key trial X37: made songs that sound like songs (Dec 9 and 10, 2026)
+
+`kt_x37.py` (the plan, the rule of home, the measure and the verdict's wording fixed at its top and committed before
+any training) and `kt_x37_made.py` (the generator). Nothing that ships changed. The earlier made-music trials used
+short simple loops whose home chord always came first. This one makes whole dance tracks of 32 to 64 bars (drums,
+bass, chords, a tune, sections, a mix) in families of two: the same seven notes, tempo, sounds and arrangement,
+with a different home. The home is known because the song is built on it: the bass and the tune rest on it, and in
+30 percent of songs the loop does not open on it. 700 families (1,400 songs) go into training, six made songs in
+each batch of 32 beside 10 human-labelled and 16 teacher-labelled recordings; everything else is X34's round-1
+recipe, whose four students are the control. Results: `x37_made_songs_results.md`.
+
+```bash
+python kt_x37_made.py make --families 700 --held 100 --jobs 4   # 700 training families and 100 held out
+python kt_x37.py train <400|1|2|3> --threads 1          # resumes from its checkpoint if the machine restarts
+python kt_x37.py read --jobs 4
+python kt_x37.py tables                                 # -> x37_made_songs_results.md
+```
+
+**The verdict, by the plan: not shown.** Home note right, pooled over the 2,711 test clips, the four made-group
+models together against the four controls together: -0.1 points (-0.8 to +0.6).
+
+| | control, four together | made songs, four together | difference |
+|---|---:|---:|---|
+| home note, pooled 2,711 (the measure) | 74.8 | 74.7 | -0.1 (-0.8 to +0.6) |
+| exact key, pooled 2,711 | 64.6 | 64.8 | +0.3 (-0.6 to +1.1) |
+| home note, 4,659 fresh songs | 67.2 | 67.5 | +0.2 (-0.3 to +0.8) |
+| home note, the 1,232 electronic among them | 68.0 | 68.7 | +0.6 (-0.5 to +1.8) |
+| home note, 200 held-out made songs (not a test of Deckie) | 69.5 | 79.5 | |
+
+- The model did learn the made songs: on held-out families it finds the home in 79.5 percent against the control's
+  69.5, and in dorian songs 87.5 against 59.4. That skill did not carry to real recordings.
+- No set moved by more than a point either way; MTG fell by 1.0 (-2.0 to -0.1) and GTZAN rose by 1.0 (-0.4 to
+  +2.4), which is what four comparisons of this size give by chance.
+- The trainer was changed after the plan was committed so that a training survives a restart of the machine (the
+  first run was lost to one at pass 28 to 32). The check: seeds 1, 2 and 3 repeat the first run's first validation
+  figure exactly; seed 400 does not repeat between runs, by X10's design.
