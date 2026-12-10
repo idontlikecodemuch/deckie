@@ -6,9 +6,9 @@ Two kinds, the same number of each:
 
 NOTE SONGS. X37's made songs, family for family (kt_x37_made: the same notes, chords, sections, tempo, mix and
 home), with every synthesised player replaced by a recorded instrument and the synthesised drums by a recorded
-drum loop. The instruments are NSynth's (Google, CC BY 4.0; its validation and test parts, 53 instruments, each
-note recorded on its own with its pitch named): a bass for the bass, keyboards, organs, guitars, strings or
-mallets for the chords, any melodic instrument for the tune. The drums are a drums-only loop of the Freesound Loop
+drum loop. The instruments are key trial X42's kit (NSynth, Google, CC BY 4.0: its synthetic and electronic
+instruments and its acoustic keyboards and voices, each note recorded on its own with its pitch named): a bass
+for the bass; keyboards, organs, guitars, strings, mallets or synth leads for the chords; any of them for the tune. The drums are a drums-only loop of the Freesound Loop
 Dataset (CC0 or CC BY, no key, its tempo stated), sped up or slowed to the song's tempo, in the sections where
 the made song has drums. The key is the made song's.
 
@@ -27,20 +27,16 @@ import numpy as np
 import kt, kt_x8_made as S, kt_x37_made as G
 
 SR = S.SR; NS = os.path.join(kt.DATA, "nsynth")
-ROLES = {"bass": ("bass",), "chord": ("keyboard", "organ", "guitar", "string", "mallet"), "lead": ("keyboard", "guitar", "brass", "reed", "flute", "mallet", "string", "organ", "vocal")}
+ROLES = {"bass": ("bass",), "chord": ("keyboard", "organ", "guitar", "string", "mallet", "synth_lead"), "lead": ("synth_lead", "keyboard", "guitar", "brass", "reed", "flute", "mallet", "string", "organ", "vocal")}
 def out_dir(): return os.path.join(os.environ.get("DECKIE_KT_CACHE", ""), "x40parts")
 
 # ------------------------------------------------------------------------------------------------ the parts
 _B = {}
 def bank():
-    """instrument -> {"family": .., "notes": {pitch: path}} at the loudest velocity recorded for each pitch."""
+    """instrument -> {"family": .., "notes": {pitch: (velocity, path)}}: key trial X42's kit, the louder take of each pitch."""
     if "bank" not in _B:
-        out = {}
-        for part in ("nsynth-valid", "nsynth-test"):
-            for name, v in json.load(open(os.path.join(NS, part, "examples.json"))).items():
-                d = out.setdefault(v["instrument_str"], {"family": v["instrument_family_str"], "notes": {}}); old = d["notes"].get(v["pitch"])
-                if old is None or v["velocity"] > old[0]: d["notes"][v["pitch"]] = (v["velocity"], os.path.join(NS, part, "audio", name + ".wav"))
-        _B["bank"] = {k: out[k] for k in sorted(out)}
+        import kt_x42 as X42
+        _B["bank"] = {k: {"family": v["family"], "notes": {p: (127, sorted(paths)[-1]) for p, paths in v["notes"].items()}} for k, v in sorted(X42.kit(24).items())}
     return _B["bank"]
 
 def loops():

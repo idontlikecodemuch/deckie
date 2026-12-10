@@ -116,32 +116,32 @@ def main_pool(jobs, tag=""):
 def main_train(threads, tag=""):
     import torch, time, kt_cnn as C
     torch.set_num_threads(threads); torch.manual_seed(41); rng = np.random.default_rng(41)
-    P = np.load(os.path.join(CACHE, f"x41_pool{tag}.npz")); L, Y, held = P["L"], P["Y"], P["held"]; tr = np.where(~held)[0]; va = np.where(held)[0]
+    P = np.load(os.path.join(CACHE, f"x41_pool{tag}.npz")); L, Y, held = P["L"], P["Y"], P["held"]; D = Y.shape[1]; tr = np.where(~held)[0]; va = np.where(held)[0]
     model = C.Net(); opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=STEPS)
-    Xv = torch.from_numpy(np.stack([C.crop(L[i].astype(np.float32)) for i in va])[:, None]); Yv = Y[va]; best = (-1, None, 0); t0 = time.time()
+    Xv = torch.from_numpy(np.stack([C.crop(L[i].astype(np.float32)) for i in va])[:, None]); Yv = Y[va][:, :12]; best = (-1, None, 0); t0 = time.time()
     def score():
         model.eval()
         with torch.no_grad(): p = np.concatenate([model(Xv[a:a + 256])[:, :12].numpy() for a in range(0, len(va), 256)]) > 0
         model.train(); tp = (p & (Yv > 0)).sum(); return float(2 * tp / (p.sum() + Yv.sum() + 1e-9)), float((p == (Yv > 0)).all(1).mean())
     for step in range(1, STEPS + 1):
-        idx = tr[rng.integers(0, len(tr), BATCH)]; xb = np.zeros((BATCH, 1, WIN, C.NB_MODEL), np.float32); yb = np.zeros((BATCH, 12), np.float32)
+        idx = tr[rng.integers(0, len(tr), BATCH)]; xb = np.zeros((BATCH, 1, WIN, C.NB_MODEL), np.float32); yb = np.zeros((BATCH, D), np.float32)
         for j, i in enumerate(idx):
-            s = int(rng.integers(C.SHIFT_LO, C.SHIFT_HI + 1)); xb[j, 0] = C.crop(L[i].astype(np.float32), s); yb[j] = np.roll(Y[i], s)
-        loss = torch.nn.functional.binary_cross_entropy_with_logits(model(torch.from_numpy(xb))[:, :12], torch.from_numpy(yb)); opt.zero_grad(); loss.backward(); opt.step(); sched.step()
+            s = int(rng.integers(C.SHIFT_LO, C.SHIFT_HI + 1)); xb[j, 0] = C.crop(L[i].astype(np.float32), s); yb[j] = np.concatenate([np.roll(Y[i][q:q + 12], s) for q in range(0, D, 12)])
+        loss = torch.nn.functional.binary_cross_entropy_with_logits(model(torch.from_numpy(xb))[:, :D], torch.from_numpy(yb)); opt.zero_grad(); loss.backward(); opt.step(); sched.step()
         if step % 500 == 0:
             f1, allr = score(); print(f"step {step} loss {loss.item():.3f} held-out instruments: F1 {100 * f1:.1f}, every note right {100 * allr:.1f} {time.time() - t0:.0f}s", flush=True)
             if f1 > best[0]: best = (f1, {k: v.clone() for k, v in model.state_dict().items()}, step, allr)
-    torch.save(best[1], os.path.join(CACHE, f"x41_n{tag}.pt")); json.dump({"held_f1": best[0], "held_all_right": best[3], "step": best[2], "seconds": time.time() - t0}, open(os.path.join(CACHE, f"x41_n{tag}.json"), "w"))
+    torch.save(best[1], os.path.join(CACHE, f"x41_n{tag}.pt")); json.dump({"held_f1": best[0], "held_all_right": best[3], "step": best[2], "seconds": time.time() - t0, "outs": int(D)}, open(os.path.join(CACHE, f"x41_n{tag}.json"), "w"))
 
 # ------------------------------------------------------------------------------------------------ reading
-_M = {}; TAG = [""]
+_M = {}; TAG = [""]; RESULT = {}
 def profile(L):
     """how much of each of the twelve notes a recording holds: N's yes-or-no answers, four seconds at a time, averaged."""
     import torch, kt_cnn as C
     if not _M:
-        torch.set_num_threads(1); m = C.Net(); m.load_state_dict(torch.load(os.path.join(CACHE, f"x41_n{TAG[0]}.pt"))); m.eval(); _M["m"] = m
+        torch.set_num_threads(1); m = C.Net(); m.load_state_dict(torch.load(os.path.join(CACHE, f"x41_n{TAG[0]}.pt"))); m.eval(); _M["m"] = m; _M["outs"] = json.load(open(os.path.join(CACHE, f"x41_n{TAG[0]}.json"))).get("outs", 12)
     A = C.crop(L.astype(np.float32)); n = max(1, A.shape[0] // WIN); A = np.resize(A, (WIN, A.shape[1]))[None] if A.shape[0] < WIN else A[:n * WIN].reshape(n, WIN, -1)
-    with torch.no_grad(): p = torch.cat([torch.sigmoid(_M["m"](torch.from_numpy(A[a:a + 64, None].copy()))[:, :12]) for a in range(0, len(A), 64)])
+    with torch.no_grad(): p = torch.cat([torch.sigmoid(_M["m"](torch.from_numpy(A[a:a + 64, None].copy()))[:, :_M["outs"]]) for a in range(0, len(A), 64)])
     return p.mean(0).numpy()
 
 def _read(job):
@@ -161,25 +161,31 @@ def main_read(jobs, tag=""):
     res["F"] = np.concatenate([res.pop(f"F{j}") for j in range(4)]); np.savez_compressed(os.path.join(CACHE, f"x41_read{tag}.npz"), **res)
 
 # ------------------------------------------------------------------------------------------------ tables
+def _z(h):
+    """each profile of twelve (the notes; with X42, the lowest notes too) set to mean 0 and spread 1 within a recording."""
+    return np.concatenate([(h[:, q:q + 12] - h[:, q:q + 12].mean(1, keepdims=True)) / (h[:, q:q + 12].std(1, keepdims=True) + 1e-9) for q in range(0, h.shape[1], 12)], axis=1)
+
+def _rolled(w, k): return np.concatenate([np.roll(w[q:q + 12], k) for q in range(0, len(w), 12)])
+
 def template(h):
     """(N, 24) Krumhansl and Kessler fit of each profile at every home, major then minor."""
-    z = (h - h.mean(1, keepdims=True)) / (h.std(1, keepdims=True) + 1e-9)
+    z = _z(h[:, :12])
     return np.stack([z @ np.roll((t - t.mean()) / t.std(), k) / 12 for t in KK for k in range(12)], axis=1)
 
 def learn_head(h, y):
-    """the 26 numbers: (2, 12) weights and (2,) constants."""
+    """the 26 numbers: (2, 12) weights and (2,) constants (50 with X42's second profile)."""
     import torch
-    torch.manual_seed(41); z = torch.from_numpy(((h - h.mean(1, keepdims=True)) / (h.std(1, keepdims=True) + 1e-9)).astype(np.float32)); t = torch.from_numpy(y.astype(np.int64))
-    W = torch.zeros(2, 12, requires_grad=True); b = torch.zeros(2, requires_grad=True); opt = torch.optim.LBFGS([W, b], max_iter=500)
-    def f(z): return torch.stack([z @ torch.roll(W[m], k) + b[m] for m in range(2) for k in range(12)], dim=1)
+    torch.manual_seed(41); z = torch.from_numpy(_z(h).astype(np.float32)); t = torch.from_numpy(y.astype(np.int64)); D = h.shape[1]
+    W = torch.zeros(2, D, requires_grad=True); b = torch.zeros(2, requires_grad=True); opt = torch.optim.LBFGS([W, b], max_iter=500)
+    def f(z): return torch.stack([z @ torch.cat([torch.roll(W[m][q:q + 12], k) for q in range(0, D, 12)]) + b[m] for m in range(2) for k in range(12)], dim=1)
     def closure(): opt.zero_grad(); l = torch.nn.functional.cross_entropy(f(z), t) + 1e-3 * (W ** 2).sum(); l.backward(); return l
     opt.step(closure); return W.detach().numpy(), b.detach().numpy()
 
 def head(h, W, b):
-    z = (h - h.mean(1, keepdims=True)) / (h.std(1, keepdims=True) + 1e-9)
-    return X.lsm(np.stack([z @ np.roll(W[m], k) + b[m] for m in range(2) for k in range(12)], axis=1))
+    z = _z(h)
+    return X.lsm(np.stack([z @ _rolled(W[m], k) + b[m] for m in range(2) for k in range(12)], axis=1))
 
-def main_tables(tag=""):
+def main_tables(tag="", title=None, out=None):
     import kt_x10 as X10, kt_x35 as X35, kt_x37 as X37
     R = np.load(os.path.join(CACHE, f"x41_read{tag}.npz")); R34 = np.load(os.path.join(CACHE, "x34_read.npz")); R35 = np.load(os.path.join(CACHE, "x35_read.npz")); R37 = np.load(os.path.join(CACHE, "x37_read.npz"))
     info = json.load(open(os.path.join(CACHE, f"x41_n{tag}.json"))); sets = [s for s, _ in X.SETS]; lc = X.lean_of(1); ls = X10.published()[1]
@@ -201,7 +207,7 @@ def main_tables(tag=""):
         e = leaned(X.lsm(np.mean([R38[f"C{s}/tracks"] for s in X.ORDER], axis=0)), lc); s_ = leaned(R38["SS/tracks"], ls); hh = head(R["tracks"], W, b)
         for nm, v in (("T", template(R["tracks"])), ("H", hh), ("EC", e), ("EC with N", e + w * hh), ("S", s_), ("S with N", s_ + w * hh)): P[nm]["tracks"] = v.argmax(1)
     cat = lambda d, parts: np.concatenate([d[s] if m is None else d[s][m] for s, m in parts]); pc = lambda v: f"{100 * np.mean(v):.1f}"; lines = []; say = lines.append
-    say("# Key trial X41: results" + (", single notes only (written by kt_x41.py tables --single; added after the plan, before any result)\n" if tag else " (written by kt_x41.py tables)\n"))
+    say(title or ("# Key trial X41: results" + (", single notes only (written by kt_x41.py tables --single; added after the plan, before any result)\n" if tag else " (written by kt_x41.py tables)\n")))
     say(f"The note model N: on the held-out instruments, F1 {100 * info['held_f1']:.1f}, every note of an example right {100 * info['held_all_right']:.1f} percent (step {info['step']}).\n")
     say("The power w, by exact key on the 188 validation recordings: " + ", ".join(f"{q}: {100 * a:.1f}" for q, a in acc.items()) + f". Chosen: **{w}**.\n")
     say("The 26 learned numbers, weight per note counted from the home (major; minor): " + "; ".join(" ".join(f"{v:+.2f}" for v in W[m]) for m in range(2)) + ".\n")
@@ -213,9 +219,9 @@ def main_tables(tag=""):
             v = {r: f(cat(P[r], parts)) for r in P}; d, lo, hi = X.boot(v["EC with N"], v["EC"])
             if verdict is None: verdict = ("NOT SHOWN" if w == 0 else "HELPS" if lo > 0 else "HARMS" if hi < 0 else "NOT SHOWN", d, lo, hi, int((v["EC with N"] & ~v["EC"]).sum()), int((~v["EC with N"] & v["EC"]).sum()), int((~v["EC"]).sum()))
             say(f"| {g} | {len(y)} | {nm} | " + " | ".join(pc(v[r]) for r in ("T", "H", "S", "S with N", "EC", "EC with N")) + f" | {d:+.1f} | {lo:+.1f} to {hi:+.1f} |")
-    v, d, lo, hi, fixed, broken, wrong = verdict
+    v, d, lo, hi, fixed, broken, wrong = verdict; RESULT[tag] = verdict + (w, info)
     say(f"\n**Verdict by the plan: {v}** (home note on the 1,836 dance clips, EC with N minus EC {d:+.1f}, interval {lo:+.1f} to {hi:+.1f}). Of EC's {wrong} wrong homes N puts {fixed} right; it puts {broken} of EC's right homes wrong.")
-    open(os.path.join(kt.HERE, "x41_single_notes_results.md" if tag else "x41_notes_only_results.md"), "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
+    open(os.path.join(kt.HERE, out or ("x41_single_notes_results.md" if tag else "x41_notes_only_results.md")), "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
 
 if __name__ == "__main__":
     a = sys.argv
