@@ -51,7 +51,7 @@ import kt, kt_x34 as X
 
 CACHE = X.CACHE; CUT = 45; POWERS = (0, 0.25, 0.5, 1, 1.5, 2, 3); SHOW = 0.5
 def pt(seed): return os.path.join(CACHE, f"x47_{seed}")
-def cut(L126): x = np.array(L126, dtype=np.float32); x[:, :CUT] = 0; return x          # band 45 is centred on 201.6 Hz
+def cut(L126): x = np.array(L126, dtype=np.float32); x[:, :CUT] = 0; return x          # band 45 is centred on 201.7 Hz
 
 def main_train(seed, threads):
     """kt_x34.main_train(1, seed) by kt_x37.train's loop, every spectrogram the model is given cut (training batches
