@@ -293,6 +293,8 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x47.py`, `x47_no_bass_results.md` | key trial X47: the control's recipe with everything under 200 Hz silenced, as a second reader beside the key models; it reads nearly as well as they do and makes the same mistakes, so it adds nothing |
 | `kt_x48.py`, `x48_pick_results.md` | key trial X48: a picker between the key models' two likeliest keys; every reader in the cache scored as that picker, and a new chord reader (taught which chord sounds in an arranged moment of recorded notes); no reader picks better than the key models' own order once the lean is the club's own, and that lean alone is worth +1.9 on club tracks |
 | `kt_x49.py`, `x49_bass_look.md`, `x49_bass_results.md` | key trial X49: two readers on the control's recipe, one hearing only 27.5 to 214 Hz through X22's low-register spectrogram, one hearing nothing under 403 Hz; the bass alone names the home note on 64.7 percent of club tracks and errs differently from the key models, yet joined to them or used as a gate it is not shown to help, and the +1.5 on exact key is a shift towards minor, not a better home note |
+| `kt_x50.py`, `x50_labels_look.md` | key trial X50: a count, no reader and no verdict; GiantSteps Key's first labels against the checked ones, clip by clip: 77 of 604 labels change and 137 clips are left out, and of the 98 answers among Deckie's surest 70 percent that the first sheet calls wrong, the checked sheet sides with Deckie on 44 and against it on 18 |
+| `kt_x51.py`, `x51_half_results.md` | key trial X51: the control's recipe with half the human-labelled or half the teacher-labelled recordings taken away, to see whether the key model is short of labelled music |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1168,3 +1170,34 @@ bass reader +1.0 (-0.2 to +2.3); with the no-bass reader the validation recordin
   makes 95 answers wrong for 50 it makes right.
 - What stays open: one model given both spectrograms at once, so that it can learn when to trust the bass. X22
   tried a dedicated low-register input and did not show a gain; nothing here says it would now.
+
+## Key trial X50: a look at the answer sheet (Dec 11, 2026)
+
+`kt_x50.py`. A count: nothing trained, no new reader, no verdict. GiantSteps Key (604 clips, labels as first
+published) and GiantSteps+ (468 of the same recordings, labels checked by hand, clips with no single clear key
+left out) are two answer sheets for one set of recordings. Results: `x50_labels_look.md`.
+
+```bash
+python kt_x50.py                                        # -> x50_labels_look.md
+```
+
+| GiantSteps Key | n | key models right, first sheet | checked sheet | Apple right, first sheet | checked sheet |
+|---|---:|---:|---:|---:|---:|
+| every clip | 604 | 62.7 | 79.9 | 71.4 | 86.5 |
+| label kept by the checked sheet | 390 | 81.0 | 81.0 | 89.2 | 89.2 |
+| label changed | 77 | 6.5 | 74.0 | 16.9 | 72.7 |
+| left out of the checked sheet | 137 | 42.3 | | 51.1 | |
+
+- **The first sheet cannot be read above about 80 percent by anyone.** A reader that named the checked key on
+  every checked clip would score 83.5 percent on those clips by the first sheet, and the 137 left-out clips have
+  no single clear key to be right about. "More than 80 percent of every clip" on club tracks, by the labels X37
+  to X49 are scored on, sits at or above what the sheet allows.
+- **Most of what the first sheet calls Deckie's confident mistakes are not.** Among the surest 70 percent of
+  clips (423), 98 are wrong by the first sheet: on 44 the checked sheet names Deckie's key, on 18 it still says
+  wrong, 36 are left out. On the checked clips among them Deckie is right on 93.9 percent. Counting the left-out
+  clips as all wrong, by their first label, or as all right gives 77.1, 86.5 and 95.0 percent.
+- **Apple's lead is real and is on the clean labels**: 89.2 against 81.0 where the two sheets agree. On the keys
+  Deckie shows the gap is small (88.6 against Apple's 90.3 by the checked sheet, X44's table); the lead is
+  mostly among the clips Deckie declines to name.
+- MTG's 1,270 clips have one sheet only, of the same kind as GiantSteps Key's first. Nothing here measures it;
+  the same reader scores the same there (63.3), which is what a sheet of the same quality would give.
