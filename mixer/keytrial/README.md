@@ -290,6 +290,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x45.py`, `x45_agreement_results.md` | key trial X45: nothing trained; a key shown only when the key models and X42's note models name the same home note, against the key models alone showing as many keys; no gain on club tracks, and a count of how far the two readers share their mistakes |
 | `kt_x47.py`, `x47_no_bass_results.md` | key trial X47: the control's recipe with everything under 200 Hz silenced, as a second reader beside the key models; it reads nearly as well as they do and makes the same mistakes, so it adds nothing |
 | `kt_x48.py`, `x48_pick_results.md` | key trial X48: a picker between the key models' two likeliest keys; every reader in the cache scored as that picker, and a new chord reader (taught which chord sounds in an arranged moment of recorded notes); no reader picks better than the key models' own order once the lean is the club's own, and that lean alone is worth +1.9 on club tracks |
+| `kt_x49.py`, `x49_bass_look.md`, `x49_bass_results.md` | key trial X49: two readers on the control's recipe, one hearing only 27.5 to 214 Hz through X22's low-register spectrogram, one hearing nothing under 403 Hz; the bass alone names the home note on 64.7 percent of club tracks and errs differently from the key models, yet joined to them or used as a gate it is not shown to help, and the +1.5 on exact key is a shift towards minor, not a better home note |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1038,3 +1039,57 @@ own order is right on 77.2 percent of them, which is 63.1 percent of every clip)
 - What stands: a lean that is the style's own is worth about two points on club tracks (X25 and X35 said the
   same of a library's own share of minor), and Deckie needs a way to know the style. A picker between the top
   two has nothing left to pick with: each reader hears the same evidence as EC.
+
+## Key trial X49: the bass alone, and everything but the bass (Dec 10 and 11, 2026)
+
+`kt_x49.py` (the plan fixed at its top and committed before the look and before any training; what was added
+later is marked in the file and in the results). Nothing that ships changed. The owner's question after X47: is
+the bass not the home key's indicator, and could a reader that hears only the bass be a second picker? X47 had
+silenced only what lies under 200 Hz of a spectrogram that hears nothing under 55 Hz. Here, two readers on the
+control's recipe, two seeds each:
+
+- **EL, bass only**: X22's low-register spectrogram (a 1.5-second window, 27.5 to 214 Hz), nothing else.
+- **EH, no bass at all**: the shipped spectrogram with every band under 403 Hz silent.
+
+Results: `x49_bass_look.md` (no training: the loudest and the most-held low note of each club clip) and
+`x49_bass_results.md`.
+
+```bash
+python kt_x49.py feats --jobs 4                         # low-register spectrograms, 10,703 recordings -> cache
+python kt_x49.py look                                   # -> x49_bass_look.md
+python kt_x49.py train <bass|high> <400|1> --threads 1  # about 3 hours each on one core
+python kt_x49.py read && python kt_x49.py tables        # -> x49_bass_results.md
+```
+
+**The verdict, by the plan: not shown, for either reader.** Club tracks (1,874 clips), of the keys shown the
+percent right, the key models joined with the reader against the key models alone at as many keys: with the
+bass reader +1.0 (-0.2 to +2.3); with the no-bass reader the validation recordings chose to leave it out.
+
+| club tracks, 1,874 clips | key models (EC) | bass only (EL) | nothing under 403 Hz (EH) | EC with EL |
+|---|---:|---:|---:|---:|
+| home note right | 74.2 | 64.7 | 65.8 | 74.0 |
+| exact key right | 63.1 | 53.3 | 57.7 | 64.7 |
+| of EC's wrong home notes, the reader is right | | 19.8 | 13.4 | |
+| of EC's wrong home notes, the reader names the same wrong note | | 48.6 | 64.7 | |
+| EC or the reader right (home note) | | 79.3 | 77.6 | |
+| the surest 70 percent, right | 74.3 | 60.8 | 67.8 | 75.0 |
+
+- **The bass does carry the home note.** From 27.5 to 214 Hz alone, kick drum and all, a model names it on 64.7
+  percent of club tracks, as often as a model that hears everything above 403 Hz. The look's loudest low note,
+  with no training, is the home note on 43.1 percent.
+- **Its mistakes are the most different of any reader tried.** Where the key models have the home note wrong,
+  the bass reader names the same wrong note on 48.6 percent; X47's reader did on 72.5 and a second pair of key
+  models does on 93.8. One of the two is right on 79.3 percent.
+- **That difference is not shown to be usable.** Joined to the key models the home note does not rise (-0.2,
+  -1.1 to +0.7). Exact key rises +1.5 (+0.4 to +2.6), and a check made after the tables says why: the bass
+  reader calls 78.8 percent of club tracks minor, the key models 68.1, the labels 74.4, and joining moves the
+  key models to 71.3. With the bass reader's major-or-minor evidence taken out of the join the gain is gone
+  (exact 62.9), and beside X48's club lean the join is worse than the lean alone (-2.0, -3.3 to -0.8). So the
+  gain is the style-specific lean found in X48 once more, not a second opinion on the home note.
+- **Nor is it a gate** (added after the plan and the look; a lead). A key shown only where the bass reader names
+  the same home note is right on 75.7 percent of 60.8 percent of clips; the key models' own surest 60.8 percent
+  are right on 76.9 (-1.2, -3.0 to +0.5). The no-bass reader as gate: -2.5 (-3.9 to -1.3). The loudest low note
+  as gate: -6.1 (-9.5 to -2.9). As a picker between the key models' two likeliest keys the loudest low note
+  makes 95 answers wrong for 50 it makes right.
+- What stays open: one model given both spectrograms at once, so that it can learn when to trust the bass. X22
+  tried a dedicated low-register input and did not show a gain; nothing here says it would now.
