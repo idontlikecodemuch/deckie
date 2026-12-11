@@ -294,7 +294,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x48.py`, `x48_pick_results.md` | key trial X48: a picker between the key models' two likeliest keys; every reader in the cache scored as that picker, and a new chord reader (taught which chord sounds in an arranged moment of recorded notes); no reader picks better than the key models' own order once the lean is the club's own, and that lean alone is worth +1.9 on club tracks |
 | `kt_x49.py`, `x49_bass_look.md`, `x49_bass_results.md` | key trial X49: two readers on the control's recipe, one hearing only 27.5 to 214 Hz through X22's low-register spectrogram, one hearing nothing under 403 Hz; the bass alone names the home note on 64.7 percent of club tracks and errs differently from the key models, yet joined to them or used as a gate it is not shown to help, and the +1.5 on exact key is a shift towards minor, not a better home note |
 | `kt_x50.py`, `x50_labels_look.md` | key trial X50: a count, no reader and no verdict; GiantSteps Key's first labels against the checked ones, clip by clip: 77 of 604 labels change and 137 clips are left out, and of the 98 answers among Deckie's surest 70 percent that the first sheet calls wrong, the checked sheet sides with Deckie on 44 and against it on 18 |
-| `kt_x51.py`, `x51_half_results.md` | key trial X51: the control's recipe with half the human-labelled or half the teacher-labelled recordings taken away, to see whether the key model is short of labelled music |
+| `kt_x51.py`, `x51_half_results.md` | key trial X51: the control's recipe with half the human-labelled or half the teacher-labelled recordings taken away, to see whether the key model is short of labelled music; neither cut is shown to lower the exact key on 7,370 clips (+0.6, 0.0 to +1.2, and +0.2, -0.3 to +0.8), so more music of the same kind is worth little |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1201,3 +1201,38 @@ python kt_x50.py                                        # -> x50_labels_look.md
   mostly among the clips Deckie declines to name.
 - MTG's 1,270 clips have one sheet only, of the same kind as GiantSteps Key's first. Nothing here measures it;
   the same reader scores the same there (63.3), which is what a sheet of the same quality would give.
+
+## Key trial X51: is the key model short of labelled music? (Dec 11, 2026)
+
+`kt_x51.py` (the plan fixed at its top and committed before any training). Nothing that ships changed. X37 to X49
+changed what the model learns from, how it starts and how it is read, and all end where the control ends. A
+model that is short of labelled music gets worse when half of it is taken away. X34's round-1 recipe, steps and
+batch unchanged, with a seeded random half of one pool removed; seeds 400 and 1 read together, against the
+control's same two seeds (EC2). Results: `x51_half_results.md`.
+
+```bash
+python kt_x51.py train <human|teacher> <400|1> --threads 1   # about 3 hours each on one core
+python kt_x51.py read --jobs 4 && python kt_x51.py tables    # -> x51_half_results.md
+```
+
+**The verdict, by the plan: not shown, for either pool.** Exact key on the 7,370 clips of MTG, GiantSteps Key,
+GTZAN and F, the control minus the cut group.
+
+| | control (941 human-labelled, 6,862 teacher-labelled) | half the human-labelled (470) | half the teacher-labelled (3,431) |
+|---|---:|---:|---:|
+| exact key, 7,370 clips (the measure) | 64.3 | 63.7 | 64.0 |
+| control minus it | | +0.6 (0.0 to +1.2) | +0.2 (-0.3 to +0.8) |
+| home note, 7,370 clips | 69.9 | 69.7 | 69.9 |
+| exact key, club tracks 1,874 | 63.7 | 62.5 | 62.4 |
+| exact key, MTG 1,270 | 64.1 | 61.6 | 61.9 |
+| exact key, GiantSteps Key 604 | 62.7 | 64.4 | 63.6 |
+| exact key, F 4,659 | 63.9 | 63.7 | 64.1 |
+
+- Taking half the music away costs half a point at most. If the next doubling is worth what the last one was,
+  twice the open labelled music would buy about half a point: not the road to 80.
+- The human labels' interval touches zero (+0.6, 0.0 to +1.2), and the teacher that labelled the other pool
+  learned from all of them, so this understates them a little. It does not change the size of the answer.
+- MTG alone falls with either cut (-2.5 and -2.2 points of exact key) while GiantSteps Key rises; the two club
+  sets move in opposite directions, as they did in X43, X44 and X46. One row among many; it decides nothing.
+- By the plan's "what follows": the work goes to the answer sheets (X50) and to what the model is shown, not to
+  how much.
