@@ -295,6 +295,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x49.py`, `x49_bass_look.md`, `x49_bass_results.md` | key trial X49: two readers on the control's recipe, one hearing only 27.5 to 214 Hz through X22's low-register spectrogram, one hearing nothing under 403 Hz; the bass alone names the home note on 64.7 percent of club tracks and errs differently from the key models, yet joined to them or used as a gate it is not shown to help, and the +1.5 on exact key is a shift towards minor, not a better home note |
 | `kt_x50.py`, `x50_labels_look.md` | key trial X50: a count, no reader and no verdict; GiantSteps Key's first labels against the checked ones, clip by clip: 77 of 604 labels change and 137 clips are left out, and of the 98 answers among Deckie's surest 70 percent that the first sheet calls wrong, the checked sheet sides with Deckie on 44 and against it on 18 |
 | `kt_x51.py`, `x51_half_results.md` | key trial X51: the control's recipe with half the human-labelled or half the teacher-labelled recordings taken away, to see whether the key model is short of labelled music; neither cut is shown to lower the exact key on 7,370 clips (+0.6, 0.0 to +1.2, and +0.2, -0.3 to +0.8), so more music of the same kind is worth little |
+| `kt_x52.py`, `x52_label_kinds_look.md` | key trial X52: a count, no reader and no verdict; the kinds of label the annotators gave (two acceptable keys, a home note with no major or minor, no key, how sure they were) and the key models on each; with any listed key accepted they are right on 82.1 percent of GiantSteps Key's revised clips, and on MTG's confident labels they match Apple on the home note while Apple wins by calling minor more often |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1236,3 +1237,61 @@ GTZAN and F, the control minus the cut group.
   sets move in opposite directions, as they did in X43, X44 and X46. One row among many; it decides nothing.
 - By the plan's "what follows": the work goes to the answer sheets (X50) and to what the model is shown, not to
   how much.
+
+## Key trial X52: the kinds of label, and the key models on each (Dec 11, 2026)
+
+`kt_x52.py`. A count: nothing trained, no new reader, no verdict. The owner's question: do many dance tracks have
+no key, or a key in a different sense? The annotators of both club sets could say so: two acceptable keys
+("A minor | A major"), a home note with no major or minor ("A other"), no key ("X"), and a confidence of 2, 1 or
+0 (Faraldo's 2017 thesis, the source of both sheets). The test sets of X5 to X51 keep only clips with one plain
+key. Results: `x52_label_kinds_look.md`.
+
+```bash
+python kt_x52.py                                        # -> x52_label_kinds_look.md
+```
+
+GiantSteps Key's 604 clips by their GiantSteps+ row (499 revised by the checkers, 100 carried over unrevised, 5
+absent). "Any listed" accepts every key the checkers wrote, and the home note alone where they wrote none;
+"mixable" adds a fifth either way and the relative key, the moves a DJ's wheel calls compatible.
+
+| the checkers wrote | n | key models right, first sheet | right, any listed | Apple right, any listed | key models mixable | a key is shown | of those, right |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| one key, minor | 333 | 69.4 | 82.3 | 92.2 | 94.9 | 86.2 | 90.9 |
+| one key, major | 42 | 45.2 | 69.0 | 52.4 | 78.6 | 85.7 | 75.0 |
+| two keys on one home note (both thirds) | 44 | 63.6 | 88.6 | 88.6 | 100.0 | 68.2 | 90.0 |
+| two keys on two home notes | 47 | 31.9 | 89.4 | 93.6 | 95.7 | 74.5 | 97.1 |
+| a home note, no major or minor | 23 | 43.5 | 82.6 | 69.6 | 91.3 | 47.8 | 100.0 |
+| every revised clip with a key or home note | 496 | | 82.1 | 87.5 | 93.8 | 81.0 | 90.0 |
+
+- **One revised clip in four has no single key** (124 of 499: both thirds, two home notes, no third, or none),
+  and the first sheet names the one right key on only 59.5 percent of the revised clips (297 of 499). X50's "390
+  labels kept" counted the 100 unrevised rows as kept; the first sheet is worse than X50 said.
+- **Scored the way the checkers scored, the key models are right on 82.1 percent of every revised clip that has
+  a key, and of the keys Deckie shows 90.0 percent are right** (81 percent of clips shown). Apple: 87.5.
+- **Deckie already holds back on the ambiguous ones.** It shows a key on 86 percent of one-key clips, 68 percent
+  of both-thirds clips and 48 percent of clips with no major or minor.
+- **For mixing, 93.8 percent of answers are the key or a compatible neighbour.**
+
+MTG's 1,270 test clips are all one-key labels, of which 1,120 are marked confident:
+
+| MTG | n | key models exact | home note | major or minor | Apple exact | home note | major or minor | key models say minor | Apple says minor |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| confident, labelled minor | 769 | 67.9 | 78.7 | 78.4 | 80.1 | 83.6 | 91.8 | 78.4 | 91.8 |
+| confident, labelled major | 351 | 62.4 | 80.9 | 70.9 | 44.2 | 73.2 | 50.1 | 29.1 | 49.9 |
+| confident, both | 1,120 | 66.2 | 79.4 | 76.1 | 68.8 | 80.4 | 78.8 | 62.9 | 78.7 |
+| ambivalent (1) | 135 | 42.2 | 56.3 | | 40.0 | | | | |
+
+- **On the home note Deckie and Apple are level** (79.4 and 80.4). Apple's lead on club tracks is major or minor,
+  and it comes from calling minor: Apple answers minor on 78.7 percent of these clips and is right on half of
+  the major ones. This is the club lean of X25 and X48 seen from the other side.
+- **Where the annotators were unsure, both readers fall to about 40 percent.** Those 150 clips are 12 percent
+  of MTG's test set and cannot be told from the rest without the sheet.
+- MTG's confident labels are still read at 66 percent, far below GiantSteps Key's revised ones (82): MTG was
+  drawn to hold more major tracks (31 percent against 11), and major is where both readers are weakest.
+
+A companion reading of the literature (not committed; summarised here): in this music minor mostly means the
+natural minor, with Phrygian and Dorian colouring and almost no harmonic minor; about 7 percent of analysed
+clips have no third above the home note; key changes are rare (about 3.5 percent); the published score of other
+DJ tools on GiantSteps Key's first sheet is 72 percent (Rekordbox) and 67 (Mixed In Key 7) (Knees et al., ISMIR
+2015); two annotators of electronic loops agreed on the home note 68 percent of the time and on the mode 70
+(Ramires et al., ISMIR 2020).
