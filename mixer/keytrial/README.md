@@ -286,6 +286,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x41.py`, `x41_notes_only_results.md`, `x41_single_notes_results.md` | key trial X41: a model taught only on single recorded notes (NSynth, 53 instruments), never a song or a key; a song's key read from the notes it hears, alone and as a second opinion beside the key models; random stacks of notes and, as a control, single notes |
 | `kt_x42.py`, `x42_kit_results.md`, `x42_kit_<single, stacks, arranged, arranged_seed1..3>_results.md` | key trial X42: X41's note model with a kit of 598 instruments a dance record is made from (NSynth's training part), taught three ways (single notes, random stacks, notes arranged as bass, chord and lead) and also saying which note is lowest; alone it reads a dance song's home note nearly as well as the key models, and as a second opinion it adds under half a point |
 | `kt_x43.py`, `x43_notes_first_results.md` | key trial X43: the key model started from X42's arranged note model in place of random numbers, the control's recipe otherwise; the home note on dance clips is not shown to rise (+0.5), while the exact key rises on GiantSteps Key and GiantSteps+ and not on fresh electronic songs |
+| `kt_x44.py`, `x44_three_stages_results.md` | key trial X44: one model taken through notes (1,006 instruments), then arrangements, then music, with note practice kept in every batch to the end; it keeps its notes (F1 93 to 94 at the end) and reads keys no better than the control or X43: of the keys shown on club tracks -0.3 (-1.6 to +1.0) |
 | `kt_x45.py`, `x45_agreement_results.md` | key trial X45: nothing trained; a key shown only when the key models and X42's note models name the same home note, against the key models alone showing as many keys; no gain on club tracks, and a count of how far the two readers share their mistakes |
 | `kt_x47.py`, `x47_no_bass_results.md` | key trial X47: the control's recipe with everything under 200 Hz silenced, as a second reader beside the key models; it reads nearly as well as they do and makes the same mistakes, so it adds nothing |
 | `kt_x48.py`, `x48_pick_results.md` | key trial X48: a picker between the key models' two likeliest keys; every reader in the cache scored as that picker, and a new chord reader (taught which chord sounds in an arranged moment of recorded notes); no reader picks better than the key models' own order once the lean is the club's own, and that lean alone is worth +1.9 on club tracks |
@@ -873,6 +874,48 @@ control: +0.5 points (-0.3 to +1.4).
   (GiantSteps Key and F's electronic songs) leaves MTG out.
 - Nothing fell by an amount this test can see. The producer's 76 tracks are too few to read.
 - Single models, home note on the dance clips: control 67.5 to 68.8, notes first 67.9 to 68.7.
+
+## Key trial X44: notes, then arrangements, then music (Dec 10 and 11, 2026)
+
+`kt_x44.py` (the plan fixed at its top and committed before any training). Nothing that ships changed. The first
+of the four ideas of Dec 10. One model through three stages: every note recording there is (1,006 instruments,
+single notes and stacks), then arranged moments and made songs, then X34's round-1 recipe on music with six
+places of each batch given to note practice, so the notes are not forgotten. A second last layer answers which
+notes sound; the reader that is scored is the key model alone. Four seeds, read together (EQ), against the
+control (EC) and X43's four (EP). Results: `x44_three_stages_results.md`.
+
+```bash
+python kt_x44.py train <400|1|2|3> --threads 1          # three stages, about 4 hours each on one core
+python kt_x44.py read --jobs 4 && python kt_x44.py tables   # -> x44_three_stages_results.md
+```
+
+**The verdict, by the plan: not shown.** Club tracks (MTG and GiantSteps Key, 1,874 clips), of the keys shown
+the percent right, EQ against the control at as many keys: -0.3 points (-1.6 to +1.0).
+
+| | control | X43, notes first | X44, three stages | X44 minus control |
+|---|---:|---:|---:|---|
+| club tracks, of the keys shown, right (the measure) | 72.2 | 72.4 | 71.8 | -0.3 (-1.6 to +1.0) |
+| club tracks, the surest 70 percent, right | 74.3 | 74.0 | 75.1 | |
+| club tracks, every clip, exact key | 63.1 | 63.9 | 63.7 | +0.6 (-0.6 to +1.9) |
+| club tracks, every clip, home note | 74.2 | 74.4 | 74.5 | +0.4 (-0.6 to +1.4) |
+| GiantSteps Key 604, exact key | 62.7 | 65.1 | 64.6 | +1.8 (+0.2 to +3.5) |
+| MTG 1,270, exact key | 63.3 | 63.4 | 63.3 | 0.0 (-1.7 to +1.7) |
+| GiantSteps+ 468, exact key | 79.7 | 82.3 | 82.5 | +2.8 (+0.9 to +4.7) |
+| GTZAN 837, exact key | 67.9 | 68.5 | 69.8 | +1.9 (+0.1 to +3.7) |
+| F electronic 1,232, exact key | 65.6 | 65.7 | 65.8 | +0.2 (-1.1 to +1.5) |
+| the rest of F 3,427, exact key | 63.5 | 63.3 | 63.3 | -0.2 (-1.0 to +0.6) |
+
+- The stages did what they were built to do. The note answers stood at F1 94 to 95 after the arrangements and
+  93 to 94 at the end of the music stage, so the model kept its notes. After four passes of music the validation
+  score was 61 to 65 percent, where a random start has 29. The end is the same as every other recipe's:
+  validation exact 69.1 to 73.9 across the seeds, the control 69.7 to 72.9.
+- Knowing notes is therefore not what the key models lack. X41 to X44 say the same thing four ways: a model can
+  name the notes that sound and still not name the home note more often.
+- The rows under the measure decide nothing. Read as a lead, X44 repeats X43's pattern (GiantSteps Key and
+  GiantSteps+ up, the same recordings; MTG and the fresh songs flat) and adds GTZAN (+1.9). X44 and X43 do not
+  differ anywhere (-0.2 exact on club tracks, -1.4 to +1.0).
+- Apple on the same clips: 73.1 right on the clips the control shows, 74.3 on the clips X44 shows. Neither
+  reader is ahead of Apple on club tracks under the original labels.
 
 ## Key trial X45: show a key only when two differently taught readers agree (Dec 10, 2026)
 
