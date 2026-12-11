@@ -296,6 +296,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x50.py`, `x50_labels_look.md` | key trial X50: a count, no reader and no verdict; GiantSteps Key's first labels against the checked ones, clip by clip: 77 of 604 labels change and 137 clips are left out, and of the 98 answers among Deckie's surest 70 percent that the first sheet calls wrong, the checked sheet sides with Deckie on 44 and against it on 18 |
 | `kt_x51.py`, `x51_half_results.md` | key trial X51: the control's recipe with half the human-labelled or half the teacher-labelled recordings taken away, to see whether the key model is short of labelled music; neither cut is shown to lower the exact key on 7,370 clips (+0.6, 0.0 to +1.2, and +0.2, -0.3 to +0.8), so more music of the same kind is worth little |
 | `kt_x52.py`, `x52_label_kinds_look.md` | key trial X52: a count, no reader and no verdict; the kinds of label the annotators gave (two acceptable keys, a home note with no major or minor, no key, how sure they were) and the key models on each; with any listed key accepted they are right on 82.1 percent of GiantSteps Key's revised clips, and on MTG's confident labels they match Apple on the home note while Apple wins by calling minor more often |
+| `kt_x53.py`, `x53_expert_measure_results.md` | key trial X53: every reader in the cache on two measures, the one we had and the experts' sheets as written (any listed key counts, no-key clips call for silence; 1,985 clips); no retrained reader differs on either, and the club lean on the clips Deckie's style tagger sorts as club helps on both (+2.0 and +1.7 points of the keys shown) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1295,3 +1296,44 @@ clips have no third above the home note; key changes are rare (about 3.5 percent
 DJ tools on GiantSteps Key's first sheet is 72 percent (Rekordbox) and 67 (Mixed In Key 7) (Knees et al., ISMIR
 2015); two annotators of electronic loops agreed on the home note 68 percent of the time and on the mode 70
 (Ramires et al., ISMIR 2020).
+
+## Key trial X53: two measures, the one we had and the experts' own (Dec 11, 2026)
+
+`kt_x53.py` (the plan fixed at its top and committed before any score of this trial). Evaluation only; nothing
+trained. The owner keeps both measures for now. **A**: MTG's 1,270 and GiantSteps Key's 604 clips by their first
+labels, as in X45 to X49. **B**: the experts' sheets as written, 1,985 clips (GiantSteps Key's 499 revised clips
+and all 1,486 of MTG's sheet, the 216 set aside until now included): any key the annotators listed is right, a
+home note alone where they wrote no major or minor, and on a no-key clip the right answer is to show nothing.
+Each reader against the control at as many keys as the control shows. Results: `x53_expert_measure_results.md`.
+
+```bash
+python kt_x53.py feats --jobs 4                         # the 216 extra MTG clips' spectrograms
+python kt_x53.py read --jobs 4 && python kt_x53.py tables   # -> x53_expert_measure_results.md
+```
+
+| of the keys shown, percent right | A | minus the control | B | minus the control |
+|---|---:|---|---:|---|
+| the control (EC) | 72.2 | | 76.6 | |
+| X34 round 2 | 71.8 | -0.3 (-1.3 to +0.6) | 76.4 | -0.3 (-1.2 to +0.7) |
+| X43, notes first | 72.4 | +0.3 (-0.7 to +1.3) | 76.8 | +0.2 (-0.8 to +1.2) |
+| X44, three stages | 71.8 | -0.3 (-1.7 to +1.0) | 76.6 | -0.1 (-1.4 to +1.3) |
+| X46, the stack | 71.8 | -0.3 (-1.4 to +0.7) | 76.2 | -0.5 (-1.5 to +0.5) |
+| the control, club lean on every clip | 73.8 | +1.7 (0.0 to +3.2) | 78.2 | +1.5 (-0.1 to +3.1) |
+| the control, club lean on the clips sorted club | 74.2 | **+2.0 (+0.7 to +3.3)** | 78.4 | **+1.7 (+0.4 to +3.0)** |
+
+- **The measure was not hiding a better reader.** The retrained readers are level with the control on B as on A.
+- **The club lean helps on both measures, in the form that could ship today**: the lean a 78.3-percent-minor
+  library calls for (X25's share, counted elsewhere), on the 1,125 clips Deckie's own style tagger sorts as
+  club. By the plan this goes to a confirmation on clips nobody has scored; both sets have been scored many
+  times and the lean has been seen on them before (X25, X48), so this is the same lead, now on the fairer
+  sheet.
+- **On B, Deckie and Apple are level on the keys Deckie shows**: 77.5 against 77.6 on the 1,351 shown clips
+  where Apple's key is on hand. On every clip Apple leads, 71.5 against 68.6; the club lean closes two thirds of
+  that (70.3 to 70.7).
+- **B is two different sets.** Of the keys shown, 90.0 percent are right on GiantSteps Key's revised clips and
+  73.9 on MTG's confident ones; where MTG's annotators were less sure 66.1, and where they were unsure 22.6.
+  Deckie stays silent on 73 percent of the 78 no-key clips.
+- **Mode open, by this rule, is not the annotators' ambiguity.** It adds 183 home-note answers, 67.8 percent of
+  them right, below the keys shown; 149 fall on clips with one clear key and 21 on the 121 clips the annotators
+  marked both thirds or no major or minor. A model's doubt between major and minor is not yet a sign that the
+  music has no mode.
