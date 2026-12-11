@@ -288,6 +288,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x43.py`, `x43_notes_first_results.md` | key trial X43: the key model started from X42's arranged note model in place of random numbers, the control's recipe otherwise; the home note on dance clips is not shown to rise (+0.5), while the exact key rises on GiantSteps Key and GiantSteps+ and not on fresh electronic songs |
 | `kt_x44.py`, `x44_three_stages_results.md` | key trial X44: one model taken through notes (1,006 instruments), then arrangements, then music, with note practice kept in every batch to the end; it keeps its notes (F1 93 to 94 at the end) and reads keys no better than the control or X43: of the keys shown on club tracks -0.3 (-1.6 to +1.0) |
 | `kt_x45.py`, `x45_agreement_results.md` | key trial X45: nothing trained; a key shown only when the key models and X42's note models name the same home note, against the key models alone showing as many keys; no gain on club tracks, and a count of how far the two readers share their mistakes |
+| `kt_x46.py`, `x46_stack_results.md` | key trial X46: everything that showed a lead at once (round-2 teacher, the start from a note model, the producer's tracks, four read together, the note models joined at reading); of the keys shown on club tracks -0.5 (-1.6 to +0.6), and the stack without the note models is no different from round 2 alone |
 | `kt_x47.py`, `x47_no_bass_results.md` | key trial X47: the control's recipe with everything under 200 Hz silenced, as a second reader beside the key models; it reads nearly as well as they do and makes the same mistakes, so it adds nothing |
 | `kt_x48.py`, `x48_pick_results.md` | key trial X48: a picker between the key models' two likeliest keys; every reader in the cache scored as that picker, and a new chord reader (taught which chord sounds in an arranged moment of recorded notes); no reader picks better than the key models' own order once the lean is the club's own, and that lean alone is worth +1.9 on club tracks |
 | `kt_x49.py`, `x49_bass_look.md`, `x49_bass_results.md` | key trial X49: two readers on the control's recipe, one hearing only 27.5 to 214 Hz through X22's low-register spectrogram, one hearing nothing under 403 Hz; the bass alone names the home note on 64.7 percent of club tracks and errs differently from the key models, yet joined to them or used as a gate it is not shown to help, and the +1.5 on exact key is a shift towards minor, not a better home note |
@@ -951,6 +952,43 @@ alone at the same number of keys: +0.0 points (-1.1 to +1.1).
   checked GiantSteps+ labels (EC 83.3).
 - Against Apple on the keys EC shows: level on MTG (+0.3, -2.6 to +3.2), behind on GiantSteps Key (-3.5, -6.6 to
   -0.4), behind on the fresh songs that are not electronic (-2.0, -3.2 to -0.8).
+
+## Key trial X46: the stack of what helped (Dec 10 and 11, 2026)
+
+`kt_x46.py` (the plan fixed at its top and committed before any training). Nothing that ships changed. The third
+of the four ideas of Dec 10: every change that showed a lead, at once. The stack (EK): X34's round-2 teacher
+(7,150 teacher-labelled recordings), each model started from one of X42's arranged note models (X43), the
+producer's 265 tracks with stated keys in the human-labelled pool (X38), four seeds read together. EKN is EK with
+X42's four note models joined at reading, their power chosen on the validation recordings (0.25). Results:
+`x46_stack_results.md`.
+
+```bash
+python kt_x46.py train <400|1|2|3> --threads 1          # about 3 hours each on one core
+python kt_x46.py read --jobs 4 && python kt_x46.py tables   # -> x46_stack_results.md
+```
+
+**The verdict, by the plan: not shown.** Club tracks (1,874 clips), of the keys shown the percent right, EKN
+against the control at as many keys: -0.5 points (-1.6 to +0.6).
+
+| club tracks, 1,874 clips | control | round 2 alone (E2) | the stack (EK) | the stack with note models (EKN) |
+|---|---:|---:|---:|---:|
+| of the keys shown, right (the measure) | 72.2 | 71.8 | 71.8 | 71.7 |
+| minus the control | | -0.3 (-1.3 to +0.6) | -0.3 (-1.4 to +0.7) | -0.5 (-1.6 to +0.6) |
+| the surest 70 percent, right | 74.3 | 73.8 | 74.0 | 74.1 |
+| every clip, exact key | 63.1 | 63.9 | 63.5 | 62.2 |
+| every clip, home note | 74.2 | 74.7 | 74.5 | 74.0 |
+
+- **The leads do not add up.** The stack reads like round 2 alone: exact key on club tracks +0.4 against the
+  control (-0.6 to +1.4), round 2 +0.7; GiantSteps Key +1.8 and +2.0. The note-model start and the producer's
+  tracks add nothing to a round-2 model.
+- **Joining the note models at reading costs exact key on club tracks** (-1.0, -2.1 to +0.1; MTG -1.6, -3.1 to
+  -0.2), although the validation recordings asked for it (72.9 to 74.5 on 188 recordings, a difference of three
+  recordings). Their one visible gain is outside the measure: the rest of F, of the keys shown +1.0 (+0.3 to
+  +1.7), and GTZAN's home note +1.4 (+0.2 to +2.6).
+- Apple on the same clips: 73.1 right where the control shows a key, 74.0 where EKN does.
+- With X43, X44, X45, X47, X48 and X49 this closes the four ideas of Dec 10 and their follow-ups. None moves
+  the keys Deckie shows on club tracks. The one gain found on the way is X48's lean fitted to club tracks
+  (+1.9 on exact key), found after the first scores and not yet confirmed on unseen songs.
 
 ## Key trial X47: a second reader that never hears the bass (Dec 10, 2026)
 
