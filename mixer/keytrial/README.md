@@ -283,6 +283,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x37.py`, `kt_x37_made.py`, `x37_made_songs_results.md` | key trial X37: whole made dance songs with the home note known by construction (pairs that share seven notes and differ in home), six of them in every training batch; the model learns the made songs and reads real music no better |
 | `kt_x38.py`, `x38_tracks.tsv`, `x38_producer_results.md` | key trial X38: one producer's 265 openly licensed tracks (CC BY 4.0 and CC0) with the keys the producer states, first as a test no reader has heard, then added to the human-labelled training recordings; the home note rises by 0.8 points on the pooled test clips and not at all on the fresh songs |
 | `kt_x39.py`, `x39_double_dose_results.md` | key trial X39: X37's made songs at twice the dose (12 in a batch of 32), judged on dance clips; not shown to help, and no better than six |
+| `kt_x40.py`, `kt_x40_parts.py`, `x40_recorded_parts_results.md` | key trial X40: training songs put together from recorded parts (recorded instrument notes replaying X37's made songs, and key-named loops mixed over drum loops), six a batch; the home note on dance clips is not shown to rise (+0.5, -0.3 to +1.4), the same as synthesised made songs |
 | `kt_x41.py`, `x41_notes_only_results.md`, `x41_single_notes_results.md` | key trial X41: a model taught only on single recorded notes (NSynth, 53 instruments), never a song or a key; a song's key read from the notes it hears, alone and as a second opinion beside the key models; random stacks of notes and, as a control, single notes |
 | `kt_x42.py`, `x42_kit_results.md`, `x42_kit_<single, stacks, arranged, arranged_seed1..3>_results.md` | key trial X42: X41's note model with a kit of 598 instruments a dance record is made from (NSynth's training part), taught three ways (single notes, random stacks, notes arranged as bass, chord and lead) and also saying which note is lowest; alone it reads a dance song's home note nearly as well as the key models, and as a second opinion it adds under half a point |
 | `kt_x43.py`, `x43_notes_first_results.md` | key trial X43: the key model started from X42's arranged note model in place of random numbers, the control's recipe otherwise; the home note on dance clips is not shown to rise (+0.5), while the exact key rises on GiantSteps Key and GiantSteps+ and not on fresh electronic songs |
@@ -773,6 +774,42 @@ python kt_x39.py train <400|1|2|3> --threads 1 && python kt_x39.py read --jobs 4
 **The verdict, by the plan: not shown.** The double dose against the control: +0.6 points (-0.5 to +1.7); six
 made songs a batch gave +0.5 (-0.3 to +1.4). Twice the made songs did no more than the first dose, and on the
 clips outside the grouping the double dose is 0.5 lower (-1.1 to +0.1).
+
+## Key trial X40: songs put together from recorded parts (Dec 10 and 11, 2026)
+
+`kt_x40.py`, `kt_x40_parts.py` (the plan fixed at the top of `kt_x40.py` and committed before any training; the
+trial waited behind X41 to X49 and was trained last). Nothing that ships changed. X37's made songs were
+synthesised and did not help; the gap might have been the sound. Here 2,800 training songs are built from
+recorded parts: 1,400 of X37's made songs replayed by recorded instruments over a recorded drum loop, and 1,400
+mixes of key-named loops moved to a new home. Six of them take six teacher-labelled places in each batch of
+X34's round-1 recipe; four seeds read together (ER), against the control (EC) and X37's four (EM). The measure
+is X39's, fixed before X45 set the owner's: the home note on the 1,836 dance clips. Results:
+`x40_recorded_parts_results.md`.
+
+```bash
+python kt_x40_parts.py make --n 1400 --jobs 2           # the 2,800 songs -> cache
+python kt_x40.py train <400|1|2|3> --threads 1          # about 3 hours each on one core
+python kt_x40.py read --jobs 4 && python kt_x40.py tables   # -> x40_recorded_parts_results.md
+```
+
+**The verdict, by the plan: not shown.** Home note right on the 1,836 dance clips, recorded parts against the
+control: +0.5 points (-0.3 to +1.4).
+
+| | control | synthesised made songs (X37) | recorded parts | parts minus control |
+|---|---:|---:|---:|---|
+| home note, 1,836 dance clips (the measure) | 68.5 | 69.0 | 69.0 | +0.5 (-0.3 to +1.4) |
+| exact key, 1,836 dance clips | 64.7 | 65.6 | 64.9 | +0.3 (-0.6 to +1.1) |
+| exact key, GiantSteps Key 604 | 62.7 | 63.7 | 62.9 | +0.2 (-1.5 to +1.7) |
+| exact key, F electronic 1,232 | 65.6 | 66.5 | 65.9 | +0.3 (-0.8 to +1.4) |
+| exact key, GiantSteps+ 468 | 79.7 | 80.3 | 79.1 | -0.6 (-2.6 to +1.3) |
+| exact key, MTG, GTZAN and the rest of F, 5,534 | 64.1 | 64.2 | 64.3 | +0.2 (-0.3 to +0.7) |
+
+- The sound was not the gap. Recorded parts and synthesised parts land on the same number (parts minus made
+  songs, home note: -0.1, -0.8 to +0.7).
+- By the plan's own "what follows": open recorded parts, used this way, do not move the key, and a licensed pool
+  of key-named parts would have to be argued on other grounds.
+- Major or minor falls on GiantSteps+ (-1.9, -3.6 to -0.2), one row among many that decide nothing. The
+  producer's 76 tracks are too few to read.
 
 ## Key trial X41: a model that has only ever heard notes (Dec 10, 2026)
 
