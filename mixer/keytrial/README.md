@@ -297,6 +297,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x51.py`, `x51_half_results.md` | key trial X51: the control's recipe with half the human-labelled or half the teacher-labelled recordings taken away, to see whether the key model is short of labelled music; neither cut is shown to lower the exact key on 7,370 clips (+0.6, 0.0 to +1.2, and +0.2, -0.3 to +0.8), so more music of the same kind is worth little |
 | `kt_x52.py`, `x52_label_kinds_look.md` | key trial X52: a count, no reader and no verdict; the kinds of label the annotators gave (two acceptable keys, a home note with no major or minor, no key, how sure they were) and the key models on each; with any listed key accepted they are right on 82.1 percent of GiantSteps Key's revised clips, and on MTG's confident labels they match Apple on the home note while Apple wins by calling minor more often |
 | `kt_x53.py`, `x53_expert_measure_results.md` | key trial X53: every reader in the cache on two measures, the one we had and the experts' sheets as written (any listed key counts, no-key clips call for silence; 1,985 clips); no retrained reader differs on either, and the club lean on the clips Deckie's style tagger sorts as club helps on both (+2.0 and +1.7 points of the keys shown) |
+| `kt_x54.py`, `x54_club_unlabelled_results.md` | key trial X54: a diagnostic, never shipped; the key model hears 1,058 of MTG's club clips with no label but its own and is scored on GiantSteps Key, which it never heard; NOT SHOWN on the measure fixed beforehand (+1.2 points, -0.4 to +2.8, on the experts' sheet), a lead by the first labels (+2.2, +0.7 to +3.8) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1337,3 +1338,35 @@ python kt_x53.py read --jobs 4 && python kt_x53.py tables   # -> x53_expert_meas
   them right, below the keys shown; 149 fall on clips with one clear key and 21 on the 121 clips the annotators
   marked both thirds or no major or minor. A model's doubt between major and minor is not yet a sign that the
   music has no mode.
+
+## Key trial X54: has the key model simply never heard club music? (Dec 11, 2026)
+
+`kt_x54.py` (the plan fixed at its top and committed before any training of this trial). A diagnostic: the
+models trained here are never shipped, because the clips they hear are Beatport previews. What the key model
+learns from is Freesound loops, archive songs and 48 preludes and fugues; about 500 tracks of the whole open
+archive carry a club genre tag. Here the control's four key models (EC) label MTG's 1,486 clips themselves, no
+label of the set read; the 1,058 clips where EC shows a key become a third pool, six of each batch's 32 rows,
+X34's round-1 recipe otherwise. Four seeds read together (EU), scored on GiantSteps Key, which no model here has
+heard in any form. Results: `x54_club_unlabelled_results.md`.
+
+```bash
+for s in 400 1 2 3; do python kt_x54.py train $s --threads 1; done
+python kt_x54.py read --jobs 4 && python kt_x54.py tables   # -> x54_club_unlabelled_results.md
+```
+
+- **NOT SHOWN on the measure fixed beforehand.** GiantSteps Key's 496 revised clips with a key or a home note,
+  any listed key right, every clip: EU 83.3 against EC 82.1, +1.2 points (-0.4 to +2.8).
+- **A lead by the first labels**, which decide nothing here: every clip 64.9 against 62.7, +2.2 (+0.7 to +3.8);
+  of the keys shown 73.9 against 72.1, +1.8 (+0.4 to +3.3); the home note +1.0 (-0.2 to +2.2).
+- **About half of that is a shift toward minor, which the club lean already gives.** With the club lean on both
+  readers the first-label lead is +1.3 (+0.3 to +2.3) and the experts' sheet +0.8 (-0.4 to +2.0); the home note
+  keeps its +1.0 (+0.2 to +2.0). EU's own lean on minor is 0.003 where EC's is 0.056: it learned part of the
+  lean from the clips.
+- **On MTG, whose clips EU heard without labels (not a test),** every clip is level (+0.2) and the home note
+  -0.4; with the club lean, of the keys shown, 74.0 against 72.3, +1.6 (+0.4 to +2.8).
+- **Apple stays ahead on GiantSteps Key on every clip** (87.7 on the experts' sheet, 71.5 by the first labels);
+  of the keys shown with the club lean, EU 91.3 against Apple's 90.4 on the same clips.
+- So: a thousand clips of the right style, with no labels, are worth about one point of home note on club
+  music nobody trained on. It is the first change to training since X34 that moves a club set at all, and it is
+  small. Whether open-licensed club music in larger number does the same for a model that may ship is the next
+  question.
