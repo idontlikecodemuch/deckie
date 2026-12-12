@@ -298,6 +298,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x52.py`, `x52_label_kinds_look.md` | key trial X52: a count, no reader and no verdict; the kinds of label the annotators gave (two acceptable keys, a home note with no major or minor, no key, how sure they were) and the key models on each; with any listed key accepted they are right on 82.1 percent of GiantSteps Key's revised clips, and on MTG's confident labels they match Apple on the home note while Apple wins by calling minor more often |
 | `kt_x53.py`, `x53_expert_measure_results.md` | key trial X53: every reader in the cache on two measures, the one we had and the experts' sheets as written (any listed key counts, no-key clips call for silence; 1,985 clips); no retrained reader differs on either, and the club lean on the clips Deckie's style tagger sorts as club helps on both (+2.0 and +1.7 points of the keys shown) |
 | `kt_x54.py`, `x54_club_unlabelled_results.md` | key trial X54: a diagnostic, never shipped; the key model hears 1,058 of MTG's club clips with no label but its own and is scored on GiantSteps Key, which it never heard; NOT SHOWN on the measure fixed beforehand (+1.2 points, -0.4 to +2.8, on the experts' sheet), a lead by the first labels (+2.2, +0.7 to +3.8) |
+| `kt_x55.py`, `x55_open_club_results.md` | key trial X55: X54's recipe on music a shipped model may hear, 2,280 CC BY club tracks from the Internet Archive's Jamendo mirror labelled by the key model itself; NOT SHOWN on the measure fixed beforehand (+0.5 points of the keys shown, -0.4 to +1.5), about one point on every clip (+0.9, +0.1 to +1.7), nearly all of it on GiantSteps Key; no harm away from club music |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1370,3 +1371,34 @@ python kt_x54.py read --jobs 4 && python kt_x54.py tables   # -> x54_club_unlabe
   music nobody trained on. It is the first change to training since X34 that moves a club set at all, and it is
   small. Whether open-licensed club music in larger number does the same for a model that may ship is the next
   question.
+
+## Key trial X55: open-licensed club music, labelled by the key model itself (Dec 11 and 12, 2026)
+
+`kt_x55.py` (the plan fixed at its top and committed before any training of this trial). X54's recipe on music
+a shipped model may hear. The Internet Archive mirrors Jamendo; 2,510 of its items have a CC BY album licence
+and a club tag. Their 5,421 tracks were listed, 5,223 are plain CC BY by their own line of the item's licence
+file and last a minute or more (65 tracks inside CC BY albums are NC, SA or ND and are left out), and 3,245 are
+kept at no more than 20 of one creator (692 creators). About two minutes from the middle of each were fetched,
+turned into a spectrogram, and the audio deleted; 3,242 decoded. The control's four key models (EC) show a key
+on 2,280 of them (70.3 percent; 76.3 percent of those minor, beside the 78.3 percent the club lean is built on),
+and those are the pool: six of each batch's 32 rows, X34's round-1 recipe otherwise. Four seeds read together
+(EO). No track list, audio or spectrogram is committed. Results: `x55_open_club_results.md`.
+
+```bash
+python kt_x55.py list && python kt_x55.py meta && python kt_x55.py feats --jobs 4 && python kt_x55.py label
+for s in 400 1 2 3; do python kt_x55.py train $s --threads 1; done
+python kt_x55.py read --jobs 4 && python kt_x55.py tables   # -> x55_open_club_results.md
+```
+
+- **NOT SHOWN on the measure fixed beforehand.** The experts' sheets, both club sets (1,985 clips), club lean on
+  the clips sorted club for both readers, of the keys shown: EO 78.3 against EC 77.7, +0.5 points (-0.4 to +1.5).
+- **About one point on every clip**, which decides nothing here: +0.9 (+0.1 to +1.7) on the experts' sheets,
+  +1.0 (+0.2 to +1.9) by the first labels.
+- **Nearly all of it is on GiantSteps Key, and it is the home note.** There the first labels give +2.2 (+0.8 to
+  +3.6) on every clip, X54's figure again, and the home note +1.7 (+0.3 to +3.0). On MTG nothing moves (+0.5,
+  -0.6 to +1.5; home note -0.2). X54 found the same on MTG although its models had heard those very clips.
+- **Twice X54's music gave what X54 gave.** The gain does not look like one that grows with more of the same.
+- **Against Apple on the same clips**, Deckie showing its surest 80 percent, club lean on: EO 77.4 against
+  Apple's 76.7, +0.7 (-1.0 to +2.6); EC +0.1. Level.
+- **No harm away from club music.** GTZAN -0.1 (-1.3 to +1.1), F electronic +0.5, the rest of F +0.2.
+- A container restart stopped the four trainings at pass 56; they were resumed from their checkpoints.
