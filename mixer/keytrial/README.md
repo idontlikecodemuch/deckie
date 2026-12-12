@@ -299,6 +299,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x53.py`, `x53_expert_measure_results.md` | key trial X53: every reader in the cache on two measures, the one we had and the experts' sheets as written (any listed key counts, no-key clips call for silence; 1,985 clips); no retrained reader differs on either, and the club lean on the clips Deckie's style tagger sorts as club helps on both (+2.0 and +1.7 points of the keys shown) |
 | `kt_x54.py`, `x54_club_unlabelled_results.md` | key trial X54: a diagnostic, never shipped; the key model hears 1,058 of MTG's club clips with no label but its own and is scored on GiantSteps Key, which it never heard; NOT SHOWN on the measure fixed beforehand (+1.2 points, -0.4 to +2.8, on the experts' sheet), a lead by the first labels (+2.2, +0.7 to +3.8) |
 | `kt_x55.py`, `x55_open_club_results.md` | key trial X55: X54's recipe on music a shipped model may hear, 2,280 CC BY club tracks from the Internet Archive's Jamendo mirror labelled by the key model itself; NOT SHOWN on the measure fixed beforehand (+0.5 points of the keys shown, -0.4 to +1.5), about one point on every clip (+0.9, +0.1 to +1.7), nearly all of it on GiantSteps Key; no harm away from club music |
+| `kt_x56.py`, `x56_what_is_seen_look.md` | key trial X56: a look, no verdict; of the keys each reader shows by itself Deckie's are right 7 points more often than Apple's (it stays silent where unsure, Apple answers everything), on the same tracks the two are level, and Apple's key used only to decide whether to show Deckie's gives 80 percent right at 80 percent of tracks shown |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1402,3 +1403,27 @@ python kt_x55.py read --jobs 4 && python kt_x55.py tables   # -> x55_open_club_r
   Apple's 76.7, +0.7 (-1.0 to +2.6); EC +0.1. Level.
 - **No harm away from club music.** GTZAN -0.1 (-1.3 to +1.1), F electronic +0.5, the rest of F +0.2.
 - A container restart stopped the four trainings at pass 56; they were resumed from their checkpoints.
+
+## Key trial X56: what the person sees, and Apple's reader as a second opinion (Dec 12, 2026)
+
+`kt_x56.py`. A look from the cache, no verdict: nothing trained, and the rules were written and looked at
+together on sets scored many times, so every figure is a lead to confirm. 1,769 clips of measure B where Apple
+was run (GiantSteps Key's 499 revised clips and MTG's 1,270), X53's scoring, each of Deckie's readers with the
+club lean on the clips sorted club. Results: `x56_what_is_seen_look.md`.
+
+```bash
+python kt_x56.py     # -> x56_what_is_seen_look.md
+```
+
+- **Two different questions have been one.** From X45 on, Deckie was held against Apple on the same clips: whose
+  ear is better. There the two are level (X55's reader +1.0, -0.9 to +2.9, by the shipped rule). What a person
+  sees is another thing: Apple gives a key on 99.9 percent of tracks and no sureness, and 71.4 percent of its
+  keys are right; Deckie shows a key on 79 percent of tracks and 79.0 percent of those are right, +7.6 points
+  (+5.5 to +9.7). The whole of that lead is knowing when to stay silent.
+- **Apple's key as a second opinion** (on an iPad or a Mac the app has both readers, X18), used only to decide
+  whether Deckie shows its own key. The two agree on 75 percent of tracks, and there 81.8 percent are right
+  (94.6 on GiantSteps Key, 76.2 on MTG). Where they agree first, then Deckie's surest, to 80 percent of
+  tracks: 80.3 percent right with X55's reader, 79.6 with the control's.
+- **On the same tracks the second opinion does not make Deckie's ear better than Apple's** (+0.8, -0.3 to
+  +2.0): it picks the tracks both get right.
+- MTG stays the wall: no rule here puts its shown keys above 76 percent.
