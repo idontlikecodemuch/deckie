@@ -302,6 +302,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x56.py`, `x56_what_is_seen_look.md` | key trial X56: a look, no verdict; of the keys each reader shows by itself Deckie's are right 7 points more often than Apple's (it stays silent where unsure, Apple answers everything), on the same tracks the two are level, and Apple's key used only to decide whether to show Deckie's gives 80 percent right at 80 percent of tracks shown |
 | `kt_x57.py`, `x57_own_library_second_opinion_results.md` | key trial X57: X56's second-opinion rules on the owner's own library, from X30's private sheets on the owner's Mac (no audio read, totals only), the plan fixed before any rule was scored there; LEVEL by the plan: the shipped file showing its key on 80 percent of songs, those where its key is Apple's first, is right on 80.8 percent against 79.8 for all of Apple's keys (+0.9, -3.2 to +5.0), and 75.4 by the shipped rule alone |
 | `kt_x58.py`, `x58_apple_teacher_results.md` | key trial X58 (a diagnostic; its models never ship): can the key model learn from Apple's keys at build time, with no Apple where it runs; F's Apple-keyed songs split by artist, half heard with Apple's key as the label (AP) or with the control's own answers (SF), the other half the test; HELPS by the plan (AP minus the control +1.0, +0.1 to +2.0), but the model taught by its own answers gains the same (+0.9; AP minus SF +0.1, -0.7 to +0.9): the gain is from hearing the songs, not from Apple's keys |
+| `kt_x59.py` | key trial X59 (a diagnostic; its models never ship): what a perfect teacher would add; X58's half A taught with the people's own labels, against X58's arm taught by the control's own answers; plan committed, results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1506,3 +1507,20 @@ Results: `x58_apple_teacher_results.md`.
   places (X56, X57); Deckie's rule-based reader is neither (a count from `bench_readers.tsv`: right on 53.7
   percent of the club clips, and putting the songs where it agrees first makes the shown keys 2.1 points worse,
   -3.2 to -1.0).
+
+## Key trial X59: what would a perfect teacher add? (Dec 14, 2026)
+
+`kt_x59.py` (the plan fixed at its top and committed before any training). A diagnostic: nothing that ships
+changed, and its models never ship. X58 found Apple's keys no better a teacher than the model's own answers, and
+Apple's keys are only two points cleaner than those. X59 puts the people's own labels on the same 2,161 songs of
+half A, as good as labels get, and tests on the same half B: it bounds every teacher there could be, Apple, a
+better reader, or people labelling open-licensed songs (X20). Fixed beforehand: half B, exact key, every song, HL
+(people's labels) minus X58's SF (own answers); LABELS ARE THE ROAD at +3.0 points or more with the interval
+above zero, LABELS HELP A LITTLE under that, NOT SHOWN if the interval holds zero.
+
+```bash
+python kt_x59.py train <400|1> --threads 1   # about 3 hours each on one core
+python kt_x59.py read && python kt_x59.py tables   # -> x59_true_labels_results.md
+```
+
+Results: to come.
