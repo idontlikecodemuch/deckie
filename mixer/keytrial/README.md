@@ -304,7 +304,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x58.py`, `x58_apple_teacher_results.md` | key trial X58 (a diagnostic; its models never ship): can the key model learn from Apple's keys at build time, with no Apple where it runs; F's Apple-keyed songs split by artist, half heard with Apple's key as the label (AP) or with the control's own answers (SF), the other half the test; HELPS by the plan (AP minus the control +1.0, +0.1 to +2.0), but the model taught by its own answers gains the same (+0.9; AP minus SF +0.1, -0.7 to +0.9): the gain is from hearing the songs, not from Apple's keys |
 | `kt_x59.py`, `x59_true_labels_results.md` | key trial X59 (a diagnostic; its models never ship): what a perfect teacher would add; X58's half A taught with the people's own labels, against X58's arm taught by the control's own answers; NOT SHOWN (-0.2, -1.0 to +0.7): the people's labels add nothing over hearing the songs, and the model reads the very songs it was taught at 66.1 percent, so it does not hold what it is taught |
 | `kt_x60.py` | key trial X60 (a diagnostic; its models never ship): is the key model too small; X34's round-1 recipe with the model twice as wide (24 feature maps doubling to 192), against the control's same two seeds on the 7,370 clips; plan committed, results to come |
-| `kt_x61.py` | key trial X61 (a diagnostic; its models never ship): is the key model held back by how it is trained; X34's round-1 recipe with dropout switched off, against the control's same two seeds on the 7,370 clips; plan committed, results to come |
+| `kt_x61.py`, `x61_no_dropout_results.md` | key trial X61 (a diagnostic; its models never ship): is the key model held back by how it is trained; X34's round-1 recipe with dropout switched off, against the control's same two seeds on the 7,370 clips; HARMS (-0.8, -1.4 to -0.2): the restraint earns its keep and stays |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1583,4 +1583,11 @@ python kt_x61.py train <400|1> --threads 1   # about 3 hours each on one core
 python kt_x61.py read && python kt_x61.py tables   # -> x61_no_dropout_results.md
 ```
 
-Results: to come.
+Results: `x61_no_dropout_results.md`.
+
+- **HARMS by the plan.** Without dropout: 63.5 percent of exact keys on the 7,370 clips against the control's
+  64.3, -0.8 points (-1.4 to -0.2); the home note -0.6 (-1.2 to 0.0). MTG loses most (-2.0, -3.8 to -0.3), F
+  -0.6, GTZAN -0.7, GiantSteps Key +0.3. Validation 69.1 and 69.1 against the control's 69.7 and 71.3.
+- By the plan's "what follows": the restraint is earning its keep and stays. The model is not being held back
+  by its dropout; let go, it learns its training clips' quirks and reads new music worse. So what X59 saw (a
+  model that does not give back its training labels) is not a model starved of freedom.
