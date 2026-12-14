@@ -300,6 +300,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x54.py`, `x54_club_unlabelled_results.md` | key trial X54: a diagnostic, never shipped; the key model hears 1,058 of MTG's club clips with no label but its own and is scored on GiantSteps Key, which it never heard; NOT SHOWN on the measure fixed beforehand (+1.2 points, -0.4 to +2.8, on the experts' sheet), a lead by the first labels (+2.2, +0.7 to +3.8) |
 | `kt_x55.py`, `x55_open_club_results.md` | key trial X55: X54's recipe on music a shipped model may hear, 2,280 CC BY club tracks from the Internet Archive's Jamendo mirror labelled by the key model itself; NOT SHOWN on the measure fixed beforehand (+0.5 points of the keys shown, -0.4 to +1.5), about one point on every clip (+0.9, +0.1 to +1.7), nearly all of it on GiantSteps Key; no harm away from club music |
 | `kt_x56.py`, `x56_what_is_seen_look.md` | key trial X56: a look, no verdict; of the keys each reader shows by itself Deckie's are right 7 points more often than Apple's (it stays silent where unsure, Apple answers everything), on the same tracks the two are level, and Apple's key used only to decide whether to show Deckie's gives 80 percent right at 80 percent of tracks shown |
+| `kt_x57.py` | key trial X57: X56's second-opinion rules on the owner's own library, from X30's private sheets on the owner's Mac (no audio read, totals only); the plan, fixed before any of these rules was scored on those songs; not yet run |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1427,3 +1428,21 @@ python kt_x56.py     # -> x56_what_is_seen_look.md
 - **On the same tracks the second opinion does not make Deckie's ear better than Apple's** (+0.8, -0.3 to
   +2.0): it picks the tracks both get right.
 - MTG stays the wall: no rule here puts its shown keys above 76 percent.
+
+## Key trial X57: the second opinion on the owner's own library (plan, Dec 14, 2026)
+
+`kt_x57.py` (the plan fixed at its top, written in a session that cannot see the private folder, before any of
+these rules was scored on these songs). X56's rules were written while looking at club sets scored many times.
+The owner's library is the one set no rule here was tuned on, and X30 found Apple ahead on it. X57 is arithmetic
+on X30's private sheets (the shipped file's 24 probabilities, Apple's key, the sorting, the matched labels): no
+audio is read, the drive is not needed, and only totals and percentages are printed or written, under every rule
+of X30. Fixed beforehand: rule R2 (the songs where Deckie's key is Apple's first, then Deckie's surest, to 80
+percent of songs), the shipped file, of the keys shown against all of Apple's keys; AHEAD, BEHIND or LEVEL by
+the interval. With some 250 songs the interval is about five points either way.
+
+```bash
+python kt_x57.py selftest   # anywhere: the table code on made-up numbers
+python kt_x57.py            # on the owner's Mac, main checkout -> x57_own_library_second_opinion_results.md
+```
+
+Not yet run.
