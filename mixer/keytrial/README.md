@@ -305,6 +305,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x59.py`, `x59_true_labels_results.md` | key trial X59 (a diagnostic; its models never ship): what a perfect teacher would add; X58's half A taught with the people's own labels, against X58's arm taught by the control's own answers; NOT SHOWN (-0.2, -1.0 to +0.7): the people's labels add nothing over hearing the songs, and the model reads the very songs it was taught at 66.1 percent, so it does not hold what it is taught |
 | `kt_x60.py` | key trial X60 (a diagnostic; its models never ship): is the key model too small; X34's round-1 recipe with the model twice as wide (24 feature maps doubling to 192), against the control's same two seeds on the 7,370 clips; plan committed, results to come |
 | `kt_x61.py`, `x61_no_dropout_results.md` | key trial X61 (a diagnostic; its models never ship): is the key model held back by how it is trained; X34's round-1 recipe with dropout switched off, against the control's same two seeds on the 7,370 clips; HARMS (-0.8, -1.4 to -0.2): the restraint earns its keep and stays |
+| `kt_x62.py` | key trial X62 (a diagnostic; its models never ship): what experts' labels on club music are worth; X54's recipe with MTG's 1,395 expert-labelled clips in place of the model's own answers on them, scored on GiantSteps Key; plan committed, results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1591,3 +1592,23 @@ Results: `x61_no_dropout_results.md`.
 - By the plan's "what follows": the restraint is earning its keep and stays. The model is not being held back
   by its dropout; let go, it learns its training clips' quirks and reads new music worse. So what X59 saw (a
   model that does not give back its training labels) is not a model starved of freedom.
+
+## Key trial X62: what are experts' labels on club music worth? (Dec 14, 2026)
+
+`kt_x62.py` (the plan fixed at its top and committed before any training). A diagnostic: nothing that ships
+changed, and its models never ship (MTG's recordings are Beatport's). X59's teacher was poor: F's labels match
+the key two readers agree on only 74 percent of the time. The club sets have experts' sheets, the published
+models that do best on GiantSteps Key learned from MTG's labelled clips, and nothing here has ever learned from
+an expert's label on a club track. X62 is X54 with the experts' labels in place of the model's own answers:
+1,395 of MTG's 1,486 clips, six rows of each batch, four seeds, scored on GiantSteps Key, which shares no
+recording with MTG. Fixed beforehand, X54's measure: GiantSteps Key's 496 revised clips, any listed key, every
+clip, ML (experts' labels) minus EU (X54: own answers); LABELS ARE THE ROAD at +3.0 points or more with the
+interval above zero, LABELS HELP A LITTLE under that, NOT SHOWN if the interval holds zero. If it is the road,
+the number is what people labelling open-licensed club tracks (X55's 3,242) would be buying.
+
+```bash
+python kt_x62.py train <400|1|2|3> --threads 1   # about 3 hours each on one core
+python kt_x62.py read --jobs 4 && python kt_x62.py tables   # -> x62_club_labels_results.md
+```
+
+Results: to come.
