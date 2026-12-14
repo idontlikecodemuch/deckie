@@ -305,7 +305,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x59.py`, `x59_true_labels_results.md` | key trial X59 (a diagnostic; its models never ship): what a perfect teacher would add; X58's half A taught with the people's own labels, against X58's arm taught by the control's own answers; NOT SHOWN (-0.2, -1.0 to +0.7): the people's labels add nothing over hearing the songs, and the model reads the very songs it was taught at 66.1 percent, so it does not hold what it is taught |
 | `kt_x60.py`, `x60_wider_model_results.md` | key trial X60 (a diagnostic; its models never ship): is the key model too small; X34's round-1 recipe with the model twice as wide (24 feature maps doubling to 192), against the control's same two seeds on the 7,370 clips; NOT SHOWN (0.0, -0.5 to +0.5): more than three times the numbers hold nothing more |
 | `kt_x61.py`, `x61_no_dropout_results.md` | key trial X61 (a diagnostic; its models never ship): is the key model held back by how it is trained; X34's round-1 recipe with dropout switched off, against the control's same two seeds on the 7,370 clips; HARMS (-0.8, -1.4 to -0.2): the restraint earns its keep and stays |
-| `kt_x62.py` | key trial X62 (a diagnostic; its models never ship): what experts' labels on club music are worth; X54's recipe with MTG's 1,395 expert-labelled clips in place of the model's own answers on them, scored on GiantSteps Key; plan committed, results to come |
+| `kt_x62.py`, `x62_club_labels_results.md` | key trial X62 (a diagnostic; its models never ship): what experts' labels on club music are worth; X54's recipe with MTG's 1,395 expert-labelled clips in place of the model's own answers on them, scored on GiantSteps Key; NOT SHOWN over the model's own answers (+1.2, -0.4 to +2.8), +2.4 (+0.6 to +4.2) over the control, and the model reads the clips it was taught at 66.8 percent |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1620,4 +1620,23 @@ python kt_x62.py train <400|1|2|3> --threads 1   # about 3 hours each on one cor
 python kt_x62.py read --jobs 4 && python kt_x62.py tables   # -> x62_club_labels_results.md
 ```
 
-Results: to come.
+Results: `x62_club_labels_results.md`.
+
+- **NOT SHOWN by the plan.** ML minus EU on GiantSteps Key's 496 revised clips, any listed key: +1.2 points
+  (-0.4 to +2.8), 84.5 against 83.3. The experts' labels on 1,395 club clips add about a point over the model's
+  own answers on those clips, and the interval holds zero.
+- **Against the control the whole of it is real, and small.** ML minus EC: +2.4 (+0.6 to +4.2) on the experts'
+  sheet, +3.6 (+2.0 to +5.3) by the first labels (66.4 against 62.7), the largest gain of any trial since X34;
+  about half of it is hearing the clips (X54) and half the labels. With the club lean on every clip it is +1.4
+  (-0.4 to +3.2): part of what the labels teach is that club music is mostly minor, which the lean already
+  gives. Of the keys shown, 91.5 percent right against the control's 90.0 (+1.5, -0.2 to +3.3). No harm away
+  from club music: GTZAN 0.0, F +0.5 (0.0 to +1.0).
+- **Again the model does not hold what it is taught.** It heard each of MTG's clips some 80 times with the
+  experts' key, and reads MTG's 1,270 test clips at 66.8 percent by those same labels (the control, which never
+  saw a label of theirs, 63.3). Twice the width does not change what the model reads (X60) and less restraint
+  makes it worse (X61). Random 30-second windows at random pitches leave nothing to memorise a clip by, so the
+  model keeps only rules that hold across clips, and the rules it can form from what it is shown stop at about
+  two clips in three on this set.
+- By the plan's "what follows": not even the labels the published models learn from move this model by three
+  points. With the music (X51, X54, X55), every teacher (X58, X59, X62), the size (X60) and the restraint (X61)
+  ruled out, what is left is what the model is shown, and the rule for which keys to show.
