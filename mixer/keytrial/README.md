@@ -306,7 +306,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x60.py`, `x60_wider_model_results.md` | key trial X60 (a diagnostic; its models never ship): is the key model too small; X34's round-1 recipe with the model twice as wide (24 feature maps doubling to 192), against the control's same two seeds on the 7,370 clips; NOT SHOWN (0.0, -0.5 to +0.5): more than three times the numbers hold nothing more |
 | `kt_x61.py`, `x61_no_dropout_results.md` | key trial X61 (a diagnostic; its models never ship): is the key model held back by how it is trained; X34's round-1 recipe with dropout switched off, against the control's same two seeds on the 7,370 clips; HARMS (-0.8, -1.4 to -0.2): the restraint earns its keep and stays |
 | `kt_x62.py`, `x62_club_labels_results.md` | key trial X62 (a diagnostic; its models never ship): what experts' labels on club music are worth; X54's recipe with MTG's 1,395 expert-labelled clips in place of the model's own answers on them, scored on GiantSteps Key; NOT SHOWN over the model's own answers (+1.2, -0.4 to +2.8), +2.4 (+0.6 to +4.2) over the control, and the model reads the clips it was taught at 66.8 percent |
-| `kt_x63.py` | key trial X63: a song's opening as Deckie's own second opinion; a change to how a song is read (20-second pieces, the first weighing nine times), nothing trained; found on F in a look (+4.1 points of exact keys, +3.1 to +5.0), the plan and the test on the owner's library fixed before that test is run; the look on F is in `x63_opening_look.md`, the test's results to come |
+| `kt_x63.py`, `x63_opening_look.md`, `x63_own_library_results.md` | key trial X63: a song's opening as Deckie's own second opinion; a change to how a song is read (20-second pieces, the first weighing nine times), nothing trained; found on F in a look (+4.1 points of exact keys, +3.1 to +5.0), the plan and the test on the owner's library fixed before that test is run; the look on F is in `x63_opening_look.md`; on the owner's library NOT SHOWN (-1.8, -6.1 to +2.6 on 228 songs; +3.1, -6.2 to +12.5 on the 64 with a label other than Hooktheory's): `x63_own_library_results.md` |
 | `kt_x64.py`, `x64_tuning_results.md` | key trial X64: songs that are not at concert pitch; each song's tuning estimated from its own spectra and its spectrogram made on a grid moved to it where the estimate is concentrated, read by the control's models unchanged (nothing trained); the rule developed on GiantSteps Key, MTG and GTZAN and fixed before F is scored; HELPS by the plan, by a little (+0.4, +0.1 to +0.8; songs 30 cents or more off 41.8 to 46.4), and it adds to X63's opening-weighted reading (+0.2, -0.2 to +0.6 on top of it); results in `x64_tuning_results.md` |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
@@ -698,6 +698,33 @@ rule, exact key on every scored song: +0.1 points (-0.1 to +0.2).
   right-or-wrong on 4 songs. Most of F (58 percent) is sorted unclear.
 - Apple is ahead on these songs: on every song by 3.9 points over S (-5.1 to -2.8) and 2.9 over E2; on the keys S
   shows, by 1.9 (S 71.5, Apple 73.3; -2.9 to -0.8). The lean does not change that.
+
+## Songs added to the owner's library on Dec 10, 2026: a first look (Dec 13, 2026)
+
+`kt_own_added.py` (a sibling of key trial X30 that imports its functions unchanged; the plan at its top committed
+before any of these songs was matched or read). Evaluation only and private: nothing trained or tuned, no rule
+changed after a number was seen, every per-song file in X30's private folder. The songs are in no crate file, so
+artist and title come from the file name and are matched to X30's lists by X30's strict rules; songs X30 already
+scored are left out. The shipped file and Apple (through `tools/mubench` in the simulator) read each whole file in
+place. Results: `own_added_results.md`.
+
+```bash
+python kt_own_added.py selftest     # made-up names and numbers
+python kt_own_added.py run          # match, deckie, style, apple, tables (needs the private config and the drive)
+```
+
+**No verdict by the plan: too few songs.** Of 242 files, 25 were scored, 21 with a full key (11 KeyFinder, 1 from
+an open list, 9 Hooktheory only); 28 strict matches were left out as already in X30.
+
+| exact key, 21 full-key songs | every song | the 17 songs the shipped file shows a key |
+|---|---:|---:|
+| the shipped file, as shipped | 57.1 | 52.9 |
+| Apple | 61.9 | 64.7 |
+
+- The shipped file minus Apple: -4.8 points on every song (-23.8 to +14.3); without the Hooktheory-only songs (12)
+  -8.3 (-25.0 to 0.0), and on the KeyFinder songs alone (11) -9.1 (-27.3 to 0.0). One to three songs separate the
+  readers in every slice.
+- Home note right on every full-key song: the shipped file 71.4, Apple 76.2.
 
 ## Key trial X37: made songs that sound like songs (Dec 9 and 10, 2026)
 
@@ -1679,7 +1706,20 @@ python kt_x63.py own && python kt_x63.py own-tables         # on the owner's Mac
 
 The look on F, made repeatable: `x63_opening_look.md` (the control's four models and X55's four give the same
 picture: +4.1 and +3.8 on all of F, +3.4 and +3.5 on half B; of the surest 75 percent of the songs Apple read,
-80.0 and 80.3 percent right against 70.6 for all of Apple's keys). The test on the owner's library: to come.
+80.0 and 80.3 percent right against 70.6 for all of Apple's keys).
+
+Results on the owner's library (`x63_own_library_results.md`, run once on the Mac by the main session, commit
+`5472a35`; totals only). **NOT SHOWN by the plan:** on the 228 strict full-key songs the opening-weighted reading
+is right on 67.1 percent against 68.9 for the stored whole-song reading, -1.8 (-6.1 to +2.6); Apple 79.8. The
+pieces weighed alike give 69.7, so the cutting costs nothing and the weight is what fails to help. Of the keys
+shown by the shipped rule 73.3 percent are right against 75.4. On the 64 songs with a label other than
+Hooktheory's it is +3.1 (-6.2 to +12.5), too few to say; on the 28 songs sorted club -10.7 (-25.0 to +3.6).
+
+What this leaves: the gain on F is real on F (the weight chosen on one half held on the other) and does not
+carry to bought chart music, where an opening is often an intro; on F itself Pop and Soul-RnB gained least (+1.1
+and +1.6). So the opening is not a rule for every song and nothing that ships changes. The every-song number on
+F by the reading that ships stays the one to quote (67.3 on the corrected sheet); 71.4 is what the same models
+reach on that set with a reading fitted to it.
 
 ## Key trial X64: songs that are not at concert pitch (Dec 14, 2026)
 
