@@ -303,7 +303,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x57.py`, `x57_own_library_second_opinion_results.md` | key trial X57: X56's second-opinion rules on the owner's own library, from X30's private sheets on the owner's Mac (no audio read, totals only), the plan fixed before any rule was scored there; LEVEL by the plan: the shipped file showing its key on 80 percent of songs, those where its key is Apple's first, is right on 80.8 percent against 79.8 for all of Apple's keys (+0.9, -3.2 to +5.0), and 75.4 by the shipped rule alone |
 | `kt_x58.py`, `x58_apple_teacher_results.md` | key trial X58 (a diagnostic; its models never ship): can the key model learn from Apple's keys at build time, with no Apple where it runs; F's Apple-keyed songs split by artist, half heard with Apple's key as the label (AP) or with the control's own answers (SF), the other half the test; HELPS by the plan (AP minus the control +1.0, +0.1 to +2.0), but the model taught by its own answers gains the same (+0.9; AP minus SF +0.1, -0.7 to +0.9): the gain is from hearing the songs, not from Apple's keys |
 | `kt_x59.py`, `x59_true_labels_results.md` | key trial X59 (a diagnostic; its models never ship): what a perfect teacher would add; X58's half A taught with the people's own labels, against X58's arm taught by the control's own answers; NOT SHOWN (-0.2, -1.0 to +0.7): the people's labels add nothing over hearing the songs, and the model reads the very songs it was taught at 66.1 percent, so it does not hold what it is taught |
-| `kt_x60.py` | key trial X60 (a diagnostic; its models never ship): is the key model too small; X34's round-1 recipe with the model twice as wide (24 feature maps doubling to 192), against the control's same two seeds on the 7,370 clips; plan committed, results to come |
+| `kt_x60.py`, `x60_wider_model_results.md` | key trial X60 (a diagnostic; its models never ship): is the key model too small; X34's round-1 recipe with the model twice as wide (24 feature maps doubling to 192), against the control's same two seeds on the 7,370 clips; NOT SHOWN (0.0, -0.5 to +0.5): more than three times the numbers hold nothing more |
 | `kt_x61.py`, `x61_no_dropout_results.md` | key trial X61 (a diagnostic; its models never ship): is the key model held back by how it is trained; X34's round-1 recipe with dropout switched off, against the control's same two seeds on the 7,370 clips; HARMS (-0.8, -1.4 to -0.2): the restraint earns its keep and stays |
 | `kt_x62.py` | key trial X62 (a diagnostic; its models never ship): what experts' labels on club music are worth; X54's recipe with MTG's 1,395 expert-labelled clips in place of the model's own answers on them, scored on GiantSteps Key; plan committed, results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -1567,7 +1567,16 @@ python kt_x60.py train <400|1> --threads 1   # about 7.5 hours each on one core
 python kt_x60.py read && python kt_x60.py tables   # -> x60_wider_model_results.md
 ```
 
-Results: to come.
+Results: `x60_wider_model_results.md`.
+
+- **NOT SHOWN by the plan.** The wide model: 64.2 percent of exact keys on the 7,370 clips against the
+  control's 64.3, 0.0 points (-0.5 to +0.5); the home note +0.1 (-0.3 to +0.6); of the keys shown +0.1. More
+  than three times the numbers hold nothing more. Validation 68.6 and 69.1 against the control's 69.7 and 71.3.
+- GiantSteps Key +1.7 (-0.2 to +3.5), MTG -0.4, GTZAN -0.7, F 0.0: no set's interval is clear of zero, and the
+  control's other two seeds differed from these two by as much on single sets with nothing changed (above).
+- By the plan's "what follows": the model's size is not the limit, and the shipped size stays. With X61 (the
+  restraint) the model itself is ruled out as far as width and dropout go; X62 asks the last question about
+  labels.
 
 ## Key trial X61: is the key model held back by how it is trained? (Dec 14, 2026)
 
