@@ -303,6 +303,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x57.py`, `x57_own_library_second_opinion_results.md` | key trial X57: X56's second-opinion rules on the owner's own library, from X30's private sheets on the owner's Mac (no audio read, totals only), the plan fixed before any rule was scored there; LEVEL by the plan: the shipped file showing its key on 80 percent of songs, those where its key is Apple's first, is right on 80.8 percent against 79.8 for all of Apple's keys (+0.9, -3.2 to +5.0), and 75.4 by the shipped rule alone |
 | `kt_x58.py`, `x58_apple_teacher_results.md` | key trial X58 (a diagnostic; its models never ship): can the key model learn from Apple's keys at build time, with no Apple where it runs; F's Apple-keyed songs split by artist, half heard with Apple's key as the label (AP) or with the control's own answers (SF), the other half the test; HELPS by the plan (AP minus the control +1.0, +0.1 to +2.0), but the model taught by its own answers gains the same (+0.9; AP minus SF +0.1, -0.7 to +0.9): the gain is from hearing the songs, not from Apple's keys |
 | `kt_x59.py` | key trial X59 (a diagnostic; its models never ship): what a perfect teacher would add; X58's half A taught with the people's own labels, against X58's arm taught by the control's own answers; plan committed, results to come |
+| `kt_x60.py` | key trial X60 (a diagnostic; its models never ship): is the key model too small; X34's round-1 recipe with the model twice as wide (24 feature maps doubling to 192), against the control's same two seeds on the 7,370 clips; plan committed, results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1521,6 +1522,25 @@ above zero, LABELS HELP A LITTLE under that, NOT SHOWN if the interval holds zer
 ```bash
 python kt_x59.py train <400|1> --threads 1   # about 3 hours each on one core
 python kt_x59.py read && python kt_x59.py tables   # -> x59_true_labels_results.md
+```
+
+Results: to come.
+
+## Key trial X60: is the key model too small? (Dec 14, 2026)
+
+`kt_x60.py` (the plan fixed at its top and committed before any training). A diagnostic: nothing that ships
+changed, and its models never ship. Every trial since X34 changed the music, the teacher, the start or the
+reading, and all end within a point or two of the control. The model's own size has never been varied: 12
+feature maps doubling to 96, some 236,000 numbers. X60 trains X34's round-1 recipe, to the row, with the model
+twice as wide (some 800,000 numbers), seeds 400 and 1, against the control's same two seeds. Fixed beforehand,
+X51's measure: exact key on the 7,370 clips of MTG, GiantSteps Key, GTZAN and F, the wide model minus the
+control; HELPS, HARMS or NOT SHOWN by the interval. The control's seeds 2 and 3 against its seeds 400 and 1,
+through the same table code before any training: -0.1 (-0.6 to +0.4), with single sets moving by up to 1.7
+points; that is what two seeds differ by when nothing differs.
+
+```bash
+python kt_x60.py train <400|1> --threads 1   # about 7.5 hours each on one core
+python kt_x60.py read && python kt_x60.py tables   # -> x60_wider_model_results.md
 ```
 
 Results: to come.
