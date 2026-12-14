@@ -302,7 +302,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x56.py`, `x56_what_is_seen_look.md` | key trial X56: a look, no verdict; of the keys each reader shows by itself Deckie's are right 7 points more often than Apple's (it stays silent where unsure, Apple answers everything), on the same tracks the two are level, and Apple's key used only to decide whether to show Deckie's gives 80 percent right at 80 percent of tracks shown |
 | `kt_x57.py`, `x57_own_library_second_opinion_results.md` | key trial X57: X56's second-opinion rules on the owner's own library, from X30's private sheets on the owner's Mac (no audio read, totals only), the plan fixed before any rule was scored there; LEVEL by the plan: the shipped file showing its key on 80 percent of songs, those where its key is Apple's first, is right on 80.8 percent against 79.8 for all of Apple's keys (+0.9, -3.2 to +5.0), and 75.4 by the shipped rule alone |
 | `kt_x58.py`, `x58_apple_teacher_results.md` | key trial X58 (a diagnostic; its models never ship): can the key model learn from Apple's keys at build time, with no Apple where it runs; F's Apple-keyed songs split by artist, half heard with Apple's key as the label (AP) or with the control's own answers (SF), the other half the test; HELPS by the plan (AP minus the control +1.0, +0.1 to +2.0), but the model taught by its own answers gains the same (+0.9; AP minus SF +0.1, -0.7 to +0.9): the gain is from hearing the songs, not from Apple's keys |
-| `kt_x59.py` | key trial X59 (a diagnostic; its models never ship): what a perfect teacher would add; X58's half A taught with the people's own labels, against X58's arm taught by the control's own answers; plan committed, results to come |
+| `kt_x59.py`, `x59_true_labels_results.md` | key trial X59 (a diagnostic; its models never ship): what a perfect teacher would add; X58's half A taught with the people's own labels, against X58's arm taught by the control's own answers; NOT SHOWN (-0.2, -1.0 to +0.7): the people's labels add nothing over hearing the songs, and the model reads the very songs it was taught at 66.1 percent, so it does not hold what it is taught |
 | `kt_x60.py` | key trial X60 (a diagnostic; its models never ship): is the key model too small; X34's round-1 recipe with the model twice as wide (24 feature maps doubling to 192), against the control's same two seeds on the 7,370 clips; plan committed, results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
@@ -1524,7 +1524,29 @@ python kt_x59.py train <400|1> --threads 1   # about 3 hours each on one core
 python kt_x59.py read && python kt_x59.py tables   # -> x59_true_labels_results.md
 ```
 
-Results: to come.
+Results: `x59_true_labels_results.md`.
+
+- **NOT SHOWN by the plan.** HL minus SF on half B: -0.2 points of exact key (-1.0 to +0.7); 63.3 against 63.4,
+  with Apple's keys (X58's AP) at 63.5 and the control at 62.5. The best labels there are add nothing over the
+  model's own answers on the same songs. No teacher is the road: not Apple, not a better reader, not people
+  labelling two thousand more songs for this model.
+- **The model does not hold what it is taught** (counts made after the results, from the readings and the model
+  files; not part of the plan). HL heard each song of half A some 80 times with its label, and reads half A at
+  66.1 percent by those same labels, against 64.8 for the control, which never saw them. On 300 of its own
+  human-labelled training clips the control is right on 78.7 percent, on the validation clips 71.3. A model that
+  cannot give back the labels it was trained on is not short of labels; it is too small, held back too hard by
+  how it is trained, or the labels cannot be learned from what it is shown.
+- **F's labels are part of it.** On half B, HL and Apple give the same key on 78.0 percent of songs, and the
+  person's label is that key on only 74.2 percent of those. Two readers built apart agree against the label on
+  one song in four of the ones they agree on: either both make the same mistakes, or a good share of F's labels
+  are not the key a listener would give. This caps what any reader can score on F and says nothing about the
+  club sets' expert sheets.
+- Of the keys shown at the control's count, HL 71.1 against SF 69.9 (+1.2, +0.1 to +2.2), as Apple's keys did
+  (71.3): one row, clear of zero by a tenth. Sets no arm heard: nothing moves (MTG +0.2, GiantSteps Key -0.2,
+  GTZAN +0.6 against SF).
+- By the plan's "what follows": the next trial is of the model's size, X60, already training. X51, X58 and X59
+  all asked what more or better labels would do for a model of this size; if the model is the limit, their
+  answers were about the model, and are open again for a larger one.
 
 ## Key trial X60: is the key model too small? (Dec 14, 2026)
 
