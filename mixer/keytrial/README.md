@@ -670,3 +670,30 @@ rule, exact key on every scored song: +0.1 points (-0.1 to +0.2).
   right-or-wrong on 4 songs. Most of F (58 percent) is sorted unclear.
 - Apple is ahead on these songs: on every song by 3.9 points over S (-5.1 to -2.8) and 2.9 over E2; on the keys S
   shows, by 1.9 (S 71.5, Apple 73.3; -2.9 to -0.8). The lean does not change that.
+
+## Songs added to the owner's library on Dec 10, 2026: a first look (Dec 13, 2026)
+
+`kt_own_added.py` (a sibling of key trial X30 that imports its functions unchanged; the plan at its top committed
+before any of these songs was matched or read). Evaluation only and private: nothing trained or tuned, no rule
+changed after a number was seen, every per-song file in X30's private folder. The songs are in no crate file, so
+artist and title come from the file name and are matched to X30's lists by X30's strict rules; songs X30 already
+scored are left out. The shipped file and Apple (through `tools/mubench` in the simulator) read each whole file in
+place. Results: `own_added_results.md`.
+
+```bash
+python kt_own_added.py selftest     # made-up names and numbers
+python kt_own_added.py run          # match, deckie, style, apple, tables (needs the private config and the drive)
+```
+
+**No verdict by the plan: too few songs.** Of 242 files, 25 were scored, 21 with a full key (11 KeyFinder, 1 from
+an open list, 9 Hooktheory only); 28 strict matches were left out as already in X30.
+
+| exact key, 21 full-key songs | every song | the 17 songs the shipped file shows a key |
+|---|---:|---:|
+| the shipped file, as shipped | 57.1 | 52.9 |
+| Apple | 61.9 | 64.7 |
+
+- The shipped file minus Apple: -4.8 points on every song (-23.8 to +14.3); without the Hooktheory-only songs (12)
+  -8.3 (-25.0 to 0.0), and on the KeyFinder songs alone (11) -9.1 (-27.3 to 0.0). One to three songs separate the
+  readers in every slice.
+- Home note right on every full-key song: the shipped file 71.4, Apple 76.2.
