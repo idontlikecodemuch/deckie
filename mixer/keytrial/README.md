@@ -301,6 +301,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x55.py`, `x55_open_club_results.md` | key trial X55: X54's recipe on music a shipped model may hear, 2,280 CC BY club tracks from the Internet Archive's Jamendo mirror labelled by the key model itself; NOT SHOWN on the measure fixed beforehand (+0.5 points of the keys shown, -0.4 to +1.5), about one point on every clip (+0.9, +0.1 to +1.7), nearly all of it on GiantSteps Key; no harm away from club music |
 | `kt_x56.py`, `x56_what_is_seen_look.md` | key trial X56: a look, no verdict; of the keys each reader shows by itself Deckie's are right 7 points more often than Apple's (it stays silent where unsure, Apple answers everything), on the same tracks the two are level, and Apple's key used only to decide whether to show Deckie's gives 80 percent right at 80 percent of tracks shown |
 | `kt_x57.py`, `x57_own_library_second_opinion_results.md` | key trial X57: X56's second-opinion rules on the owner's own library, from X30's private sheets on the owner's Mac (no audio read, totals only), the plan fixed before any rule was scored there; LEVEL by the plan: the shipped file showing its key on 80 percent of songs, those where its key is Apple's first, is right on 80.8 percent against 79.8 for all of Apple's keys (+0.9, -3.2 to +5.0), and 75.4 by the shipped rule alone |
+| `kt_x58.py`, `x58_apple_teacher_results.md` | key trial X58 (a diagnostic; its models never ship): can the key model learn from Apple's keys at build time, with no Apple where it runs; F's Apple-keyed songs split by artist, half heard with Apple's key as the label (AP) or with the control's own answers (SF), the other half the test; HELPS by the plan (AP minus the control +1.0, +0.1 to +2.0), but the model taught by its own answers gains the same (+0.9; AP minus SF +0.1, -0.7 to +0.9): the gain is from hearing the songs, not from Apple's keys |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1464,3 +1465,44 @@ of its keys are right.
   +2.6 (-0.3 to +5.7). Six rules and two readers were scored, so one interval clear of zero is a lead.
 - Candidate B (the dance-only lean) reads the same within a point. Without the Hooktheory-only songs 64 remain
   and the intervals are some nine points either way.
+
+## Key trial X58: Apple's keys as a teacher at build time (Dec 14, 2026)
+
+`kt_x58.py` (the plan fixed at its top and committed before any training). A diagnostic: nothing that ships
+changed, and its models never ship. Some versions of Deckie run where Apple's reader does not exist, so the key
+model itself has to get better. X54 and X55 let the model label new music itself and gained about a point; a
+model learns little from its own answers. Apple's reader is a different ear, and where the two disagree on the
+owner's library Apple is right three times as often (X57). X58 asks whether Apple's keys, used only while the
+model is built, teach it something its own answers do not. F's 3,974 songs with a key from Apple (X36) are split
+by artist: half A (2,161 songs) is heard in training and no person's label on it is read, half B (1,813) is the
+test, scored by the people's labels. Two arms on X34's round-1 recipe with six half-A songs in each batch, seeds
+400 and 1: AP learns Apple's key on them, SF learns the control's own 24 probabilities. Fixed beforehand: half
+B, exact key, every song, AP minus the control's same two seeds; HELPS, HARMS or NOT SHOWN by the interval.
+AP minus SF is what Apple's keys add over hearing the songs.
+
+```bash
+python kt_x58.py train <AP|SF> <400|1> --threads 1   # about 3 hours each on one core
+python kt_x58.py read --jobs 4 && python kt_x58.py tables   # -> x58_apple_teacher_results.md
+```
+
+Results: `x58_apple_teacher_results.md`.
+
+- **HELPS by the plan, and not because of Apple.** AP minus the control on half B: +1.0 points of exact key
+  (+0.1 to +2.0), 63.5 against 62.5. The model taught by its own answers gains the same: SF minus the control
+  +0.9 (-0.1 to +1.9), and AP minus SF +0.1 (-0.7 to +0.9). The point comes from hearing the songs; Apple's keys
+  add nothing that can be measured here. The plan's verdict was fixed on AP against the control; the second arm
+  is there to say what the verdict means, and it says this.
+- **Why Apple's keys teach so little:** on half A they match the people's labels on 67.2 percent of songs and
+  the control's own keys on 64.9. Labels two points cleaner than the model's own are not a teacher. Apple still
+  leads on half B as a reader, 66.6 against 63.5.
+- Of the keys shown, at the control's count (76.7 percent of songs): AP 71.3 against 70.3, +1.0 (0.0 to +2.0);
+  SF 69.9, -0.4 (-1.4 to +0.7). One row; AP's key is Apple's on 79.0 percent of half B against 77.2 for the
+  control and for SF, so AP has moved a little toward Apple.
+- Sets no arm heard, first labels: GiantSteps Key +2.0 for AP (+0.5 to +3.5) and +1.5 for SF; MTG -0.3 and
+  -0.9; GTZAN +1.3 and -0.7; no interval but GiantSteps' clear of zero. The same pattern as X54 and X55.
+- **What follows.** Three trials (X54, X55, X58) now give about one point for music heard without labels,
+  whoever labels it, and the question of Apple's terms does not arise: there is nothing here worth asking it
+  for. A second reader lifts the shown keys only when it is about as good as the first and wrong in different
+  places (X56, X57); Deckie's rule-based reader is neither (a count from `bench_readers.tsv`: right on 53.7
+  percent of the club clips, and putting the songs where it agrees first makes the shown keys 2.1 points worse,
+  -3.2 to -1.0).
