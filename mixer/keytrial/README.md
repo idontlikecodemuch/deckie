@@ -307,7 +307,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x61.py`, `x61_no_dropout_results.md` | key trial X61 (a diagnostic; its models never ship): is the key model held back by how it is trained; X34's round-1 recipe with dropout switched off, against the control's same two seeds on the 7,370 clips; HARMS (-0.8, -1.4 to -0.2): the restraint earns its keep and stays |
 | `kt_x62.py`, `x62_club_labels_results.md` | key trial X62 (a diagnostic; its models never ship): what experts' labels on club music are worth; X54's recipe with MTG's 1,395 expert-labelled clips in place of the model's own answers on them, scored on GiantSteps Key; NOT SHOWN over the model's own answers (+1.2, -0.4 to +2.8), +2.4 (+0.6 to +4.2) over the control, and the model reads the clips it was taught at 66.8 percent |
 | `kt_x63.py` | key trial X63: a song's opening as Deckie's own second opinion; a change to how a song is read (20-second pieces, the first weighing nine times), nothing trained; found on F in a look (+4.1 points of exact keys, +3.1 to +5.0), the plan and the test on the owner's library fixed before that test is run; the look on F is in `x63_opening_look.md`, the test's results to come |
-| `kt_x64.py` | key trial X64: songs that are not at concert pitch; each song's tuning estimated from its own spectra and its spectrogram made on a grid moved to it where the estimate is concentrated, read by the control's models unchanged (nothing trained); the rule developed on GiantSteps Key, MTG and GTZAN and fixed before F is scored; results to come |
+| `kt_x64.py`, `x64_tuning_results.md` | key trial X64: songs that are not at concert pitch; each song's tuning estimated from its own spectra and its spectrogram made on a grid moved to it where the estimate is concentrated, read by the control's models unchanged (nothing trained); the rule developed on GiantSteps Key, MTG and GTZAN and fixed before F is scored; HELPS by the plan, by a little (+0.4, +0.1 to +0.8; songs 30 cents or more off 41.8 to 46.4), and it adds to X63's opening-weighted reading (+0.2, -0.2 to +0.6 on top of it); results in `x64_tuning_results.md` |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1700,4 +1700,14 @@ python kt_x64.py fetch --jobs 4                            # F again (about 9 ho
 python kt_x64.py read && python kt_x64.py tables           # -> x64_tuning_results.md
 ```
 
-Results: to come.
+Results (`x64_tuning_results.md`; all 4,659 songs fetched and read, and the plain spectrogram made again from
+the fetched audio matches the cached one on 100.0 percent). **HELPS by the plan, by a little:** the rule 64.5
+percent against 64.0 on the plain grid, +0.4 (+0.1 to +0.8); on the corrected sheet 67.8 against 67.3, +0.6
+(+0.2 to +0.9). Tuned on every song does no worse here (+0.5, +0.1 to +1.0), unlike on the club sets. Few songs
+are off pitch (7.4 percent by 20 cents or more, 4.2 percent by 30 or more), which is why the total moves so
+little; on those the gain is real and the reading stays poor: 20 to 30 cents off 55.0 to 57.7, 30 or more 41.8
+to 46.4, against about 69 for songs at concert pitch. So most of what is wrong with off-pitch songs is not the
+grid; the model was never taught on such audio, and teaching it with shifts of part of a semitone is the open
+follow-up. With X63's opening-weighted reading the two add up: 71.4 on the plain grid, 71.7 by the rule (+0.2,
+-0.2 to +0.6), and +4.4 (+3.4 to +5.4) for both together against the plain whole-song reading. Nothing that
+ships has changed; the estimate costs one more pass over the song's spectra.
