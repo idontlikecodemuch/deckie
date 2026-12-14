@@ -1456,8 +1456,9 @@ of its keys are right.
   percent of songs and 75.4 percent are right (-4.4 against Apple's keys, -9.8 to +0.9).
 - **Where the two readers disagree, Apple is right three times as often.** They give the same key on 76.8
   percent of songs, right there on 83.4. On the other 23 percent Deckie is right on 20.8 percent and Apple on
-  67.9. On the club sets (X56) the two were near even on the songs they disagreed on; on this library, mostly
-  pop, hip-hop and R&B, the shipped file's own key is not worth showing against Apple's.
+  67.9. On the club sets (X56's clips and readers, a count from the cache) the two are near even where they
+  disagree, Deckie right on 37 to 38 percent and Apple on 39 to 42; on this library, mostly pop, hip-hop and
+  R&B, the shipped file's own key is not worth showing against Apple's.
 - **Reported, deciding nothing:** only where the two agree, 76.8 percent of songs shown and 83.4 right, +3.6
   (+0.4 to +6.9); the same first and then Apple's key where Deckie is least sure, to 80 percent, 82.4 right,
   +2.6 (-0.3 to +5.7). Six rules and two readers were scored, so one interval clear of zero is a lead.
