@@ -306,6 +306,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x60.py`, `x60_wider_model_results.md` | key trial X60 (a diagnostic; its models never ship): is the key model too small; X34's round-1 recipe with the model twice as wide (24 feature maps doubling to 192), against the control's same two seeds on the 7,370 clips; NOT SHOWN (0.0, -0.5 to +0.5): more than three times the numbers hold nothing more |
 | `kt_x61.py`, `x61_no_dropout_results.md` | key trial X61 (a diagnostic; its models never ship): is the key model held back by how it is trained; X34's round-1 recipe with dropout switched off, against the control's same two seeds on the 7,370 clips; HARMS (-0.8, -1.4 to -0.2): the restraint earns its keep and stays |
 | `kt_x62.py`, `x62_club_labels_results.md` | key trial X62 (a diagnostic; its models never ship): what experts' labels on club music are worth; X54's recipe with MTG's 1,395 expert-labelled clips in place of the model's own answers on them, scored on GiantSteps Key; NOT SHOWN over the model's own answers (+1.2, -0.4 to +2.8), +2.4 (+0.6 to +4.2) over the control, and the model reads the clips it was taught at 66.8 percent |
+| `kt_x63.py` | key trial X63: a song's opening as Deckie's own second opinion; a change to how a song is read (20-second pieces, the first weighing nine times), nothing trained; found on F in a look (+4.1 points of exact keys, +3.1 to +5.0), the plan and the test on the owner's library fixed before that test is run; results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1640,3 +1641,39 @@ Results: `x62_club_labels_results.md`.
 - By the plan's "what follows": not even the labels the published models learn from move this model by three
   points. With the music (X51, X54, X55), every teacher (X58, X59, X62), the size (X60) and the restraint (X61)
   ruled out, what is left is what the model is shown, and the rule for which keys to show.
+
+## Key trial X63: a song's opening as Deckie's own second opinion (Dec 14, 2026)
+
+`kt_x63.py` (the rule and the test fixed at its top, after a look on F and before any run on the owner's
+library). Nothing is trained and nothing that ships changes here. Two research agents surveyed the published
+methods and the benchmarks first: the best published small models are at about 67 percent of exact keys on the
+Free Music Archive key set and 68 to 72 on GiantSteps Key, where Deckie's readers already are (67.5 on F by the
+corrected sheet the field now uses, FMAKv2, which changes 185 of F's labels), and no published technique shows
+more than about two points. What Apple has over Deckie on F is fewer mix-ups between related keys, not fewer far
+misses. Looking for what could tell related keys apart, F's songs were read in 20-second pieces:
+
+- **The first 20 seconds alone give the key as often as the rest of the song together** (65.9 percent against
+  67.4 for the whole song, corrected sheet), and each later tenth of the song is worse than the one before, down
+  to 52 at the end. On excerpts cut from inside songs (GiantSteps Key, MTG) the first piece is no better than
+  the others, so this is the song's opening and not the reading.
+- **The opening and the rest are two readings about equally good and wrong in different places**: they give
+  different keys on 36 percent of songs and the label is as often the one's as the other's. That is what made
+  Apple's reader worth having as a second opinion (X56, X57), and what Deckie's differently taught models are
+  not (they agree on 95 percent of clips).
+- **The rule:** the first piece weighs nine times, so that the opening counts about as much as the rest. Exact
+  keys on F's 4,659 songs: 67.4 to 71.4, +4.1 (+3.1 to +5.0); the weight chosen on half A, +3.4 (+1.9 to +5.0)
+  on half B; every style gains. On the songs Apple read, Deckie goes from 3.0 points behind to level (+0.7, -0.6
+  to +1.9).
+
+Both halves of F were seen in the look, so F decides nothing. Fixed for the owner's library, on the owner's Mac,
+once: X30's strict full-key songs, each file's pieces read by the shipped reader with the published file; the
+right key on every song, the opening-weighted reading minus the stored whole-song reading; HELPS, HARMS or NOT
+SHOWN by the interval. With some 230 songs the interval is about four points either way.
+
+```bash
+python kt_x63.py read --jobs 3 && python kt_x63.py tables   # F by pieces -> x63_opening_look.md
+python kt_x63.py selftest                                   # anywhere: the cutting, the pooling and the tables
+python kt_x63.py own && python kt_x63.py own-tables         # on the owner's Mac -> x63_own_library_results.md
+```
+
+Results: to come.
