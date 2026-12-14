@@ -307,6 +307,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x61.py`, `x61_no_dropout_results.md` | key trial X61 (a diagnostic; its models never ship): is the key model held back by how it is trained; X34's round-1 recipe with dropout switched off, against the control's same two seeds on the 7,370 clips; HARMS (-0.8, -1.4 to -0.2): the restraint earns its keep and stays |
 | `kt_x62.py`, `x62_club_labels_results.md` | key trial X62 (a diagnostic; its models never ship): what experts' labels on club music are worth; X54's recipe with MTG's 1,395 expert-labelled clips in place of the model's own answers on them, scored on GiantSteps Key; NOT SHOWN over the model's own answers (+1.2, -0.4 to +2.8), +2.4 (+0.6 to +4.2) over the control, and the model reads the clips it was taught at 66.8 percent |
 | `kt_x63.py` | key trial X63: a song's opening as Deckie's own second opinion; a change to how a song is read (20-second pieces, the first weighing nine times), nothing trained; found on F in a look (+4.1 points of exact keys, +3.1 to +5.0), the plan and the test on the owner's library fixed before that test is run; the look on F is in `x63_opening_look.md`, the test's results to come |
+| `kt_x64.py` | key trial X64: songs that are not at concert pitch; each song's tuning estimated from its own spectra and its spectrogram made on a grid moved to it where the estimate is concentrated, read by the control's models unchanged (nothing trained); the rule developed on GiantSteps Key, MTG and GTZAN and fixed before F is scored; results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1679,3 +1680,24 @@ python kt_x63.py own && python kt_x63.py own-tables         # on the owner's Mac
 The look on F, made repeatable: `x63_opening_look.md` (the control's four models and X55's four give the same
 picture: +4.1 and +3.8 on all of F, +3.4 and +3.5 on half B; of the surest 75 percent of the songs Apple read,
 80.0 and 80.3 percent right against 70.6 for all of Apple's keys). The test on the owner's library: to come.
+
+## Key trial X64: songs that are not at concert pitch (Dec 14, 2026)
+
+`kt_x64.py` (the rule and the test fixed at its top before any tuned reading of F is scored). Nothing is trained
+and nothing that ships changes. The model's spectrogram sits on a fixed grid from A = 440 Hz and its training
+shifts are whole semitones; no trial has dealt with tuning. A look from the cached spectrograms: on the 18
+percent of the 7,370 clips with the most energy between the semitones the control is right on 54.8 percent
+against about 66 on the rest (F: 47.0, with 13 percent of those songs a semitone off). X64 estimates each song's
+tuning from its own spectral peaks and makes its spectrogram on a grid moved to it. Developed on GiantSteps Key,
+MTG and GTZAN, whose audio is on disk: tuned on every clip it loses (-0.6, -1.4 to +0.2; the estimate is poor on
+club music), tuned only where the estimate is concentrated (0.2 or more) it gains +0.3 (0.0 to +0.7), and clips
+30 cents or more off go from 45.6 to 51.2. Fixed beforehand for F, fetched again with no label read: exact key
+by the first labels, every song, the rule minus the plain reading; HELPS, HARMS or NOT SHOWN by the interval.
+
+```bash
+python kt_x64.py dev --jobs 4                              # the development sets, tuned
+python kt_x64.py fetch --jobs 4                            # F again (about 9 hours), each song deleted after
+python kt_x64.py read && python kt_x64.py tables           # -> x64_tuning_results.md
+```
+
+Results: to come.
