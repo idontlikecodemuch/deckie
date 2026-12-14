@@ -300,7 +300,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x54.py`, `x54_club_unlabelled_results.md` | key trial X54: a diagnostic, never shipped; the key model hears 1,058 of MTG's club clips with no label but its own and is scored on GiantSteps Key, which it never heard; NOT SHOWN on the measure fixed beforehand (+1.2 points, -0.4 to +2.8, on the experts' sheet), a lead by the first labels (+2.2, +0.7 to +3.8) |
 | `kt_x55.py`, `x55_open_club_results.md` | key trial X55: X54's recipe on music a shipped model may hear, 2,280 CC BY club tracks from the Internet Archive's Jamendo mirror labelled by the key model itself; NOT SHOWN on the measure fixed beforehand (+0.5 points of the keys shown, -0.4 to +1.5), about one point on every clip (+0.9, +0.1 to +1.7), nearly all of it on GiantSteps Key; no harm away from club music |
 | `kt_x56.py`, `x56_what_is_seen_look.md` | key trial X56: a look, no verdict; of the keys each reader shows by itself Deckie's are right 7 points more often than Apple's (it stays silent where unsure, Apple answers everything), on the same tracks the two are level, and Apple's key used only to decide whether to show Deckie's gives 80 percent right at 80 percent of tracks shown |
-| `kt_x57.py` | key trial X57: X56's second-opinion rules on the owner's own library, from X30's private sheets on the owner's Mac (no audio read, totals only); the plan, fixed before any of these rules was scored on those songs; not yet run |
+| `kt_x57.py`, `x57_own_library_second_opinion_results.md` | key trial X57: X56's second-opinion rules on the owner's own library, from X30's private sheets on the owner's Mac (no audio read, totals only), the plan fixed before any rule was scored there; LEVEL by the plan: the shipped file showing its key on 80 percent of songs, those where its key is Apple's first, is right on 80.8 percent against 79.8 for all of Apple's keys (+0.9, -3.2 to +5.0), and 75.4 by the shipped rule alone |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1429,7 +1429,7 @@ python kt_x56.py     # -> x56_what_is_seen_look.md
   +2.0): it picks the tracks both get right.
 - MTG stays the wall: no rule here puts its shown keys above 76 percent.
 
-## Key trial X57: the second opinion on the owner's own library (plan, Dec 14, 2026)
+## Key trial X57: the second opinion on the owner's own library (Dec 13 and 14, 2026)
 
 `kt_x57.py` (the plan fixed at its top, written in a session that cannot see the private folder, before any of
 these rules was scored on these songs). X56's rules were written while looking at club sets scored many times.
@@ -1445,4 +1445,21 @@ python kt_x57.py selftest   # anywhere: the table code on made-up numbers
 python kt_x57.py            # on the owner's Mac, main checkout -> x57_own_library_second_opinion_results.md
 ```
 
-Not yet run.
+Run once, as written, by the main session on the owner's Mac (main, 37d3456). Results:
+`x57_own_library_second_opinion_results.md`. 228 full-key songs; Apple gives a key on every one and 79.8 percent
+of its keys are right.
+
+- **LEVEL by the plan.** The shipped file showing its own key on 80 percent of songs, those where its key is
+  Apple's first and then its surest: 80.8 percent of the keys shown are right, +0.9 points against all of
+  Apple's keys (-3.2 to +5.0).
+- **It lifts Deckie's own shown keys by five points.** By the shipped rule alone the file shows a key on 85.5
+  percent of songs and 75.4 percent are right (-4.4 against Apple's keys, -9.8 to +0.9).
+- **Where the two readers disagree, Apple is right three times as often.** They give the same key on 76.8
+  percent of songs, right there on 83.4. On the other 23 percent Deckie is right on 20.8 percent and Apple on
+  67.9. On the club sets (X56) the two were near even on the songs they disagreed on; on this library, mostly
+  pop, hip-hop and R&B, the shipped file's own key is not worth showing against Apple's.
+- **Reported, deciding nothing:** only where the two agree, 76.8 percent of songs shown and 83.4 right, +3.6
+  (+0.4 to +6.9); the same first and then Apple's key where Deckie is least sure, to 80 percent, 82.4 right,
+  +2.6 (-0.3 to +5.7). Six rules and two readers were scored, so one interval clear of zero is a lead.
+- Candidate B (the dance-only lean) reads the same within a point. Without the Hooktheory-only songs 64 remain
+  and the intervals are some nine points either way.
