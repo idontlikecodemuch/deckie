@@ -309,6 +309,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x63.py`, `x63_opening_look.md`, `x63_own_library_results.md` | key trial X63: a song's opening as Deckie's own second opinion; a change to how a song is read (20-second pieces, the first weighing nine times), nothing trained; found on F in a look (+4.1 points of exact keys, +3.1 to +5.0), the plan and the test on the owner's library fixed before that test is run; the look on F is in `x63_opening_look.md`; on the owner's library NOT SHOWN (-1.8, -6.1 to +2.6 on 228 songs; +3.1, -6.2 to +12.5 on the 64 with a label other than Hooktheory's): `x63_own_library_results.md` |
 | `kt_x64.py`, `x64_tuning_results.md` | key trial X64: songs that are not at concert pitch; each song's tuning estimated from its own spectra and its spectrogram made on a grid moved to it where the estimate is concentrated, read by the control's models unchanged (nothing trained); the rule developed on GiantSteps Key, MTG and GTZAN and fixed before F is scored; HELPS by the plan, by a little (+0.4, +0.1 to +0.8; songs 30 cents or more off 41.8 to 46.4), and it adds to X63's opening-weighted reading (+0.2, -0.2 to +0.6 on top of it); results in `x64_tuning_results.md` |
 | `kt_x65.py`, `x65_detuned_training_results.md` | key trial X65 (a diagnostic; its models never ship): teaching the model on off-pitch audio; X34's round-1 recipe with half of the training clips moved by up to 40 cents, made from the clip's own spectrogram by mixing neighbouring bins, against the control's four models on the 7,370 clips; NOT SHOWN (+0.4, -0.1 to +0.8), and the songs 30 cents or more off are read no better (30.9 to 29.4): what is wrong with them is not that the model never heard such audio |
+| `kt_x66.py` | key look X66 (no verdict): the kinds of mistakes Deckie and Apple make on the owner's library, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, totals only); results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1779,3 +1780,19 @@ does not mend the off-pitch songs, and neither did moving the grid: those songs 
 (for a song near 50 cents off the label itself can fall a semitone either way: by the corrected sheet the same
 songs are read at 41.8, by the first at 30.9). The change does no harm and may help a little; it is not worth a
 recipe change on this evidence, and tuning is closed as a road to more than about half a point.
+
+## Key look X66: what the gap to Apple on the owner's library is made of (Dec 15, 2026)
+
+`kt_x66.py`. A look with no verdict. On the public sets Deckie and Apple are close (30-second clips of bought
+music 67.8 against 69.1 with the control's four models; F 67.3 against 70.6), and on the owner's library they are
+eleven points apart (68.9 against 79.8). X63, X64 and X65 did not move that, and no count says what it is made
+of. X66 counts, from X30's private sheets and with no audio read, each reader's keys as right, a fifth away, the
+relative key, the other mode on the same home note, or other, for all the strict full-key songs and for the
+Hooktheory-only songs and the rest apart. It runs on the owner's Mac; only totals are written.
+
+```bash
+python kt_x66.py selftest
+python kt_x66.py            # on the owner's Mac -> x66_own_library_mistakes_look.md
+```
+
+Results: to come.
