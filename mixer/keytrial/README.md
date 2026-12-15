@@ -309,7 +309,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x63.py`, `x63_opening_look.md`, `x63_own_library_results.md` | key trial X63: a song's opening as Deckie's own second opinion; a change to how a song is read (20-second pieces, the first weighing nine times), nothing trained; found on F in a look (+4.1 points of exact keys, +3.1 to +5.0), the plan and the test on the owner's library fixed before that test is run; the look on F is in `x63_opening_look.md`; on the owner's library NOT SHOWN (-1.8, -6.1 to +2.6 on 228 songs; +3.1, -6.2 to +12.5 on the 64 with a label other than Hooktheory's): `x63_own_library_results.md` |
 | `kt_x64.py`, `x64_tuning_results.md` | key trial X64: songs that are not at concert pitch; each song's tuning estimated from its own spectra and its spectrogram made on a grid moved to it where the estimate is concentrated, read by the control's models unchanged (nothing trained); the rule developed on GiantSteps Key, MTG and GTZAN and fixed before F is scored; HELPS by the plan, by a little (+0.4, +0.1 to +0.8; songs 30 cents or more off 41.8 to 46.4), and it adds to X63's opening-weighted reading (+0.2, -0.2 to +0.6 on top of it); results in `x64_tuning_results.md` |
 | `kt_x65.py`, `x65_detuned_training_results.md` | key trial X65 (a diagnostic; its models never ship): teaching the model on off-pitch audio; X34's round-1 recipe with half of the training clips moved by up to 40 cents, made from the clip's own spectrogram by mixing neighbouring bins, against the control's four models on the 7,370 clips; NOT SHOWN (+0.4, -0.1 to +0.8), and the songs 30 cents or more off are read no better (30.9 to 29.4): what is wrong with them is not that the model never heard such audio |
-| `kt_x66.py` | key look X66 (no verdict): the kinds of mistakes Deckie and Apple make on the owner's library, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, totals only); results to come |
+| `kt_x66.py`, `x66_own_library_mistakes_look.md` | key look X66 (no verdict): the kinds of mistakes Deckie and Apple make on the owner's library, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, totals only); more than half of the eleven-point gap is keys a fifth away (Deckie 9.6 percent of songs, Apple 3.5) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1795,4 +1795,31 @@ python kt_x66.py selftest
 python kt_x66.py            # on the owner's Mac -> x66_own_library_mistakes_look.md
 ```
 
-Results: to come.
+Results (`x66_own_library_mistakes_look.md`, run on the Mac by the main session, commit `91fd3af`; totals only).
+On the 228 songs:
+
+| the key given is | Deckie | Apple | of the gap |
+|---|---:|---:|---:|
+| right | 68.9 | 79.8 | 10.9 |
+| a fifth away | 9.6 | 3.5 | 6.1 |
+| the relative key | 10.5 | 9.2 | 1.3 |
+| the other mode, same home note | 2.6 | 0.9 | 1.7 |
+| other | 8.3 | 6.6 | 1.7 |
+
+- **More than half of the gap is keys a fifth away.** Of the 36 songs where only Apple is right, Deckie's key is
+  a fifth away on 18, the relative key on 9. On the Hooktheory-only songs Apple gives a fifth on 1.8 percent
+  against Deckie's 9.8; on the other 64 songs it is 7.8 against 9.4.
+- **Deckie's share of fifths is the same everywhere** (from the cached readings: F 9.2, GTZAN 7.6, GiantSteps Key
+  8.1, MTG 8.2) and goes either way about as often (F, labels in major: a fifth above 5.6, below 4.8). Apple's is
+  6 to 8 on the public sets and falls to 3.5 only here. So chart music is not harder for Deckie; Apple knows
+  something about where home sits in chart songs that Deckie was never taught, and Deckie's training has no
+  chart music in it.
+- The right key is among Deckie's first two on 78 to 84 percent of the public clips, and on a little over half
+  of its fifth mistakes the label is its second choice.
+- Counting keys that mix (right, a fifth away or the relative key) the two are closer: 89.0 against 92.5.
+
+What follows. The earlier made-music trial (X37) taught the model made songs (67.5 to 79.0 on held-out made
+songs) with nothing carried to recordings, so making songs from open chord sheets of chart music is not tried.
+What is left is recordings of chart music with keys set by people in training, which is the owner's and the
+attorney's question (`docs/research/key-labelled-compilations.md`), or Apple as the second opinion where Apple
+is there (X57).
