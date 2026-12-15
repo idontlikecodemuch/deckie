@@ -310,6 +310,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x64.py`, `x64_tuning_results.md` | key trial X64: songs that are not at concert pitch; each song's tuning estimated from its own spectra and its spectrogram made on a grid moved to it where the estimate is concentrated, read by the control's models unchanged (nothing trained); the rule developed on GiantSteps Key, MTG and GTZAN and fixed before F is scored; HELPS by the plan, by a little (+0.4, +0.1 to +0.8; songs 30 cents or more off 41.8 to 46.4), and it adds to X63's opening-weighted reading (+0.2, -0.2 to +0.6 on top of it); results in `x64_tuning_results.md` |
 | `kt_x65.py`, `x65_detuned_training_results.md` | key trial X65 (a diagnostic; its models never ship): teaching the model on off-pitch audio; X34's round-1 recipe with half of the training clips moved by up to 40 cents, made from the clip's own spectrogram by mixing neighbouring bins, against the control's four models on the 7,370 clips; NOT SHOWN (+0.4, -0.1 to +0.8), and the songs 30 cents or more off are read no better (30.9 to 29.4): what is wrong with them is not that the model never heard such audio |
 | `kt_x66.py`, `x66_own_library_mistakes_look.md` | key look X66 (no verdict): the kinds of mistakes Deckie and Apple make on the owner's library, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, totals only); more than half of the eleven-point gap is keys a fifth away (Deckie 9.6 percent of songs, Apple 3.5) |
+| `kt_x67.py`, `x67_theory_reader_look.md` | key look X67 (no verdict): can a fifth mistake be spotted from Deckie's own probabilities, and can open chord sheets of chart songs (McGill Billboard, the Rock Corpus) tell home from its fifth; on the public sets neither helps: a rule aimed at fifths shows fewer of them and more of the worse mistakes, and a reader built on the sheets' chord counts is right on 52 percent and adds nothing beside Deckie |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1823,3 +1824,38 @@ songs) with nothing carried to recordings, so making songs from open chord sheet
 What is left is recordings of chart music with keys set by people in training, which is the owner's and the
 attorney's question (`docs/research/key-labelled-compilations.md`), or Apple as the second opinion where Apple
 is there (X57).
+
+## Key look X67: spotting fifth mistakes, and chart chord sheets as a second reader (Dec 15, 2026)
+
+`kt_x67.py`, results in `x67_theory_reader_look.md`. A look on the public sets with no verdict; nothing trained,
+nothing that ships changes. After X66 the owner asked two things.
+
+**Can a likely fifth mistake be detected and its key not shown?** Partly, and it does not pay. Deckie is less
+sure on its fifth mistakes (median probability 0.58 against 0.85 on right keys), so the shipped rule already
+hides about four in ten of them. A rule aimed at fifths (hide the keys whose two fifth neighbours hold the most
+probability, showing as many keys as the shipped rule) shows fewer fifths and more of the worse mistakes: on F
+fifths among the keys shown fall from 7.5 to 5.5 percent and right keys from 71.6 to 68.9; on GTZAN 6.1 to 3.6
+and 77.6 to 74.8. A milder version is about level (F 71.2, fifths 6.2). Fifth mistakes can be traded for other
+mistakes, not removed, and a fifth is the mildest miss for mixing.
+
+**Can open chord sheets of chart songs be used directly, with no recordings?** They exist and were used: 890
+McGill Billboard sheets (Burgoyne, Wild and Fujinaga; CC0) and the 200 songs of the Rock Corpus (de Clercq and
+Temperley; CC BY 4.0), chords with the home note set by experts, read from the ChoCo collection. They say how
+much of a song sits on each chord counted from home (major-home songs: I 38.7 percent, IV 18.7, V 17.3). A
+theory reader was built on that: the chords and bass heard in a clip (plain templates on a chroma from Deckie's
+own spectrogram), each of the 24 keys scored by how well they fit the sheets' counts.
+
+- Alone it is right on 52.1 percent of GTZAN and 53.8 of F (Deckie 67.9 and 64.0) and gives more fifths, not
+  fewer (14.8 and 11.7 percent against 7.6 and 9.2).
+- Added to Deckie's scores, or choosing only among Deckie's key and its two fifths: GTZAN 68.0, F 64.1, MTG
+  lower. Nothing.
+- As a second opinion for which keys to show it is worth less than Deckie's own sureness (GTZAN 75.4 percent
+  right against the shipped rule's 77.6 at the same share shown).
+
+The sheets tell where home is once the chords are known; the weak step is hearing the chords in a mix, which
+plain templates do worse than Deckie's model already does. A reader of chords good enough to use the sheets
+would itself have to be taught on recordings with chord labels, which is the same question of recordings.
+
+```bash
+python -I kt_x67.py stats && python kt_x67.py feats && python kt_x67.py tables
+```
