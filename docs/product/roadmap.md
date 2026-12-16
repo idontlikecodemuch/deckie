@@ -242,9 +242,10 @@ engine is built and matches the reference tool exactly; it is in no window.
 
 **Next-8. The lookup on Windows and Linux.** MusicBrainz lookups through Windows' and Linux's own networking, a log a
 DJ can send back, and a report-only check on Windows for Arm.
-- *State:* not on `main`: the work was on `pc/lookup-transports` in the earlier repository, which is not in this
-  one (D45); today a PC says looking up is not built for it yet. A real request from a real PC never made.
-  *Size:* small.
+- *State:* the lookup and the log ported on Dec 15, 2026 from `pc/lookup-transports` in the earlier repository (D45)
+  to the branch `pc/windows-lookup`, not yet merged; until it is, a PC on `main` says looking up is not built for it
+  yet. The Windows for Arm check was left out of the port (it was report-only and its names had gone stale). A real
+  request from a real PC never made. *Size:* small.
 
 **Next-9. Real discs and sticks.** Read real burned CDs, music CDs and USB sticks on a Mac and a Windows PC: order of
 songs as the player shows it, names, CD-Text, the time it takes.
