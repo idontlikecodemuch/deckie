@@ -312,7 +312,8 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x66.py`, `x66_own_library_mistakes_look.md` | key look X66 (no verdict): the kinds of mistakes Deckie and Apple make on the owner's library, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, totals only); more than half of the eleven-point gap is keys a fifth away (Deckie 9.6 percent of songs, Apple 3.5) |
 | `kt_x67.py`, `x67_theory_reader_look.md` | key look X67 (no verdict): can a fifth mistake be spotted from Deckie's own probabilities, and can open chord sheets of chart songs (McGill Billboard, the Rock Corpus) tell home from its fifth; on the public sets neither helps: a rule aimed at fifths shows fewer of them and more of the worse mistakes, and a reader built on the sheets' chord counts is right on 52 percent and adds nothing beside Deckie |
 | `kt_x68.py`, `x68_own_library_surest_look.md` | key look X68 (no verdict): how right Deckie's surest keys are on the owner's library by how many songs are shown a key, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, no cut-off chosen, totals only); the shipped file's surest 70 percent of songs are 80.0 percent right (73.6 to 86.0), level with all of Apple's keys (79.8) and behind Apple on those same songs (84.4) |
-| `kt_x69.py` | key trial X69: six changes to how the key model is taught, two of them new (clips mixed with a second clip in the same key; four windows of a song scored together as the reader averages them) and four standard (averaged weights, softened labels, stretch tilt and mask, whitened input), each screened on two seeds against the control, then every arm +0.3 points or better stacked and trained on four seeds as the candidate; results to come |
+| `kt_x69.py` | key trial X69: six changes to how the key model is taught, two of them new (clips mixed with a second clip in the same key; four windows of a song scored together as the reader averages them) and four standard (averaged weights, softened labels, stretch tilt and mask, whitened input), each screened on two seeds against the control; none reaches +0.3 on the exact key (bags and whitened input harm, the other four are not shown), so no stack and the control stands |
+| `x69_six_changes_results.md` | X69's and X71's tables |
 | (in `kt_x69.py`) | key trial X71: the arms of X69 that gave more right keys among the keys shown, in one recipe on four seeds; results to come |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -1940,7 +1941,13 @@ python kt_x69.py train <arms> <400|1|2|3> --threads 1       # arms: letters of M
 python kt_x69.py read <arms> && python kt_x69.py tables     # -> x69_six_changes_results.md
 ```
 
-Results: to come.
+Results (`x69_six_changes_results.md`): **no arm reaches +0.3; by the rule there is no stack and the control
+stands.** Exact key on the 7,370 clips against the control's 64.3 (seeds 400 and 1): mashups 64.0 (-0.3, -0.8
+to +0.2, NOT SHOWN); bags 63.6 (-0.6, -1.1 to -0.1, HARMS, nearly all of it on MTG); averaged weights 64.4
+(+0.1, NOT SHOWN); softened labels 64.0 (-0.3, NOT SHOWN); stretch, tilt and mask 64.3 (+0.0, NOT SHOWN);
+whitened input 62.6 (-1.7, -2.5 to -0.9, HARMS). Beside the measure: four arms gave more right keys among the
+keys shown at the control's share of songs (mashups +0.6, stretch, tilt and mask +0.6, softened labels +0.5,
+averaged weights +0.4); X71 below tests that as its own question.
 
 ## Key trial X70: a stricter cut-off, so that four in five keys shown are right (Dec 16, 2026)
 
@@ -1980,7 +1987,8 @@ wide to place it above 80.
 Planned after four of X69's six arms were screened and before the last two. None of the four moved the exact
 key (bags HARMS, the rest NOT SHOWN, so by X69's rule there is no stack yet), but mashups, averaged weights
 and softened labels each gave more right keys among the keys shown (+0.6, +0.4, +0.5 points at the control's
-share of songs). That is the measure the product leans on, so it gets its own test, fixed in `kt_x69.py`'s
+share of songs). The last pair then added stretch, tilt and mask (+0.6) by the same rule, so the stack is
+those four (MESA); whitened input harms. That is the measure the product leans on, so it gets its own test, fixed in `kt_x69.py`'s
 docstring: every arm with the keys shown at +0.3 or better in its screen and the exact key not harmed, in one
 recipe on four seeds, against the control's four models, by the tables' column for the keys shown. Said
 beforehand: the arms were picked on the same clips with two of the four seeds, so a HELPS here is weaker
