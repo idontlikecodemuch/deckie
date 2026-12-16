@@ -3,8 +3,9 @@ import Foundation
 // Sending a form, for AcoustID's lookup (AcoustID.swift). MusicBrainz is asked by address alone (LookupRequest); an
 // AcoustID lookup carries a fingerprint of a few kilobytes and the application's key, which go in the body of a POST,
 // never in the address, so that neither is ever in a log of addresses. The same three ways out as MusicBrainz's, each
-// given a `post`: the Mac's system transport (the same ephemeral session), the stand-in on Linux and Windows that
-// says the lookup is not on this computer yet, and the recorded answers the tests use.
+// given a `post`: the Mac's system transport (the same ephemeral session), the stand-in that says the lookup is not
+// on this computer yet, and the recorded answers the tests use. On Linux and Windows the way out (PortableTransport,
+// LookupTransport.swift) sends a GET only, so a lookup by sound there is still not on this computer.
 
 /// One form as it goes out: the address, the headers and the body (`application/x-www-form-urlencoded`).
 public struct LookupPost: Sendable {
