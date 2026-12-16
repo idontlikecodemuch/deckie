@@ -10,8 +10,8 @@ import WinSDK
 /// What goes in: when Desk started, which Windows or Linux and which web view, where its parts are, that the window
 /// was made, what the engine said about itself, each run's start and end with its counts, anything the engine
 /// refused or failed at with its reason, anything the page threw, and how Desk ended. A reason can name a file or a
-/// folder (that is the point of it), and paths carry the account's name. What never goes in: any audio, the songs
-/// of a crate, their names, artists or keys, or what a lookup sent.
+/// folder (that is the point of it), so it can hold a song's name where the file is named after the song, and paths
+/// carry the account's name. What never goes in: any audio, a list of the crate's songs, or what a lookup sent.
 enum DeskLog {
     static let name = "Deckie Desk log.txt"
     static let lastName = "Deckie Desk log (last time).txt"
@@ -41,7 +41,7 @@ enum DeskLog {
         Notice.keepLog(at: file.path)
         guard fm.fileExists(atPath: file.path) else { return nil }
         let stamp = ISO8601DateFormatter().string(from: Date())
-        Notice.say("Deckie Desk log, started \(stamp). To report a problem, send this one file. It holds no music and no song names.")
+        Notice.say("Deckie Desk log, started \(stamp). To report a problem, send this one file. It holds no music. The reason for a failure can name a file or folder.")
         Notice.say("system: \(ProcessInfo.processInfo.operatingSystemVersionString); processor kind: \(machine); "
                    + "web view: \(Window.engineName) \(Window.webView2Version ?? "")")
         return file
@@ -69,7 +69,7 @@ enum DeskLog {
         return "built for \(built)" + (native.isEmpty ? "" : ", this computer is \(native)") + (real.isEmpty ? "" : " (Windows says \(real))")
     }
 
-    /// One line for a message from the engine that is worth keeping, or nil. Never a song's name.
+    /// One line for a message from the engine that is worth keeping, or nil. A reason can name a file.
     static func line(forEngine text: String) -> String? {
         guard let data = text.data(using: .utf8), let m = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         func short(_ v: Any?) -> String { String(String(describing: v ?? "?").prefix(400)) }

@@ -202,8 +202,9 @@ Please tell the person who gave you Deckie:
 What is in the log: when Desk started, which Windows this is, where Desk's
 own parts are, how each run began and ended with its counts, and the reason
 for anything that failed, a lookup included. A reason can name a file or
-folder, and folder paths include your Windows account's name. What is never
-in it: any music, and the names, artists or keys of your songs.
+folder, and a file's name is often the song's name. Folder paths include your
+Windows account's name. What is never in it: any music, a list of your songs,
+or what a lookup sent.
 
 If you used "Make Crate File", its log is the file ending in "Deckie log.txt"
 next to your crate file.

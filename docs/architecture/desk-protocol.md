@@ -388,7 +388,7 @@ and then the window says so in plain words (`lookupFailure.notOnThisComputer`). 
 Mac's URL loading; from Dec 15, 2026 WinHTTP on Windows and libsoup 3 on Linux, each opened when first needed
 (`DEPENDENCIES.md`, section 12). Before then Windows and Linux had none (Swift's networking there needs curl, which is
 not on the licence allowlist). It is false on Linux when libsoup 3 cannot be opened, and everywhere when
-`DECKIE_LOOKUP_OFF` is set, as every workflow sets it so no test reaches MusicBrainz. `state` carries `lookingUp` (a lookup is going;
+`DECKIE_LOOKUP_OFF` is set, as the workflows that run tests set it so no test reaches MusicBrainz. `state` carries `lookingUp` (a lookup is going;
 requests that change something are refused with `busy`, except `lookup.stop`) and `discs` (the sources that are music
 CDs, which can be looked up as a disc).
 
