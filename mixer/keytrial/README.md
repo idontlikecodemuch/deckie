@@ -102,6 +102,7 @@ requests into the archives (`kt_remote_zip.py`):
 | Freesound Loop Dataset | Zenodo 3967852 (`annotations.zip`, and `metadata.json` and 711 wav files out of `FSL10K.zip`) | 711 loops whose annotators agree on a key and mode | each loop's own: CC0 1.0 (380) or CC BY 3.0 (331); loops under other licences are not used |
 | FMAK | Zenodo 10719860 (`fma_keys_metadata.csv`, and 373 mp3 files out of its ten zips), joined with `tracks.csv` of the Free Music Archive's `fma_metadata.zip` | 373 songs | labels CC BY 4.0; each song's own: CC BY (347), CC0 or public domain (26) |
 | Open Well-Tempered Clavier, Book 1 | archive.org item `bach-well-tempered-clavier-book-1` (48 mp3 files) | 48 recordings, the key from each title | CC0 |
+| AAM, Artificial Audio Multitracks | Zenodo 5794629 (`0001-1000-annotations-v1.1.0.zip`, and the 1,000 mixes read one by one out of `0001-1000-audio-mixes.zip`; no audio kept) | 1,000 made pop-rule songs, each section's key from the generator | CC BY 4.0 |
 | Bach chorales (scores) | the music21 corpus (`pip install music21`) | 412 chorales, rendered by `kt_scores.py` | compositions public domain; the encodings' terms are the corpus's |
 
 Layout under `$DECKIE_KT_DATA`: `fsl/annotations.zip`, `fsl/metadata.json`, `fsl/audio/<freesound id>.wav`;
@@ -315,6 +316,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x69.py` | key trial X69: six changes to how the key model is taught, two of them new (clips mixed with a second clip in the same key; four windows of a song scored together as the reader averages them) and four standard (averaged weights, softened labels, stretch tilt and mask, whitened input), each screened on two seeds against the control; none reaches +0.3 on the exact key (bags and whitened input harm, the other four are not shown), so no stack and the control stands |
 | `x69_six_changes_results.md` | X69's and X71's tables |
 | (in `kt_x69.py`) | key trial X71: the arms of X69 that gave more right keys among the keys shown, in one recipe on four seeds; results to come |
+| `kt_x72.py` (and arm P in `kt_x69.py`) | key trial X72: made songs that follow pop's rules (the first 1,000 mixes of AAM, CC BY 4.0, each section's key written down by the program that made it), six spans in every training batch, four seeds against the control; results to come |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -1993,5 +1995,33 @@ docstring: every arm with the keys shown at +0.3 or better in its screen and the
 recipe on four seeds, against the control's four models, by the tables' column for the keys shown. Said
 beforehand: the arms were picked on the same clips with two of the four seeds, so a HELPS here is weaker
 evidence than a fresh test would give.
+
+Results: to come.
+
+## Key trial X72: made songs that follow pop's rules (Dec 16, 2026)
+
+`kt_x72.py` (the plan, the candidate and the measure fixed at its top before any of the songs was heard). The
+owner asked for a web search with unexpected turns. Four searches ran (open data, the papers of 2022 to 2026,
+what makers of DJ tools and patents do, and what listeners and theorists use to find home). What came back:
+
+- Papers agree with our own diagnostics: the ceiling is not the model's size or the number of labels (a model
+  1,400 times larger gains under two points; 1M songs against 60k adds 0.4). The best published reader (78
+  weighted on GiantSteps Key) was taught on some 394,000 mostly made songs.
+- Two experts agree on a pop song's key 98 percent of the time, so the pop fifth mistakes are not label noise.
+- On pop chord sheets, where a chord falls in the bar and in the loop tells home from its fifth (77 to 91
+  percent); here bar position (X21), order (X23) and a bass branch (X22) were each tried and flat.
+- A DJ maker's patented vote among the likeliest keys by their kinship was tried at once on the cached
+  readings and loses 4 to 8 points on every set; dropped.
+- One open source of pop-like songs with sure keys turned up: AAM (CC BY 4.0), 3,000 songs written by a program
+  from pop's rules and played by sampled instruments.
+
+X72 tests that source: the control's recipe with 6 of each batch's 22 teacher-labelled clips replaced by spans
+of the first 1,000 AAM mixes, four seeds against the control's four, exact key on the 7,370 clips. Earlier made
+songs (X37, X39, X40) did not help; these are whole pop arrangements, which those were not.
+
+```bash
+python kt_x72.py feats --jobs 4 && python kt_x72.py look
+python kt_x69.py train P <400|1|2|3> --threads 1 && python kt_x69.py read P && python kt_x69.py tables
+```
 
 Results: to come.

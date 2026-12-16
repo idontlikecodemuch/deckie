@@ -59,7 +59,7 @@ import numpy as np
 import kt, kt_x34 as X
 
 CACHE = X.CACHE; ARMS = {"M": "mashups", "B": "bags", "E": "averaged weights", "S": "softened labels", "A": "stretch, tilt and mask", "W": "whitened input"}
-SCREEN = ("400", "1"); MIX_SHARE, MIX_DB = 0.5, 6.0; BAG = 4; DECAY = 0.998; SOFT = 0.2; STRETCH_BY, TILT, MASK = 0.15, 0.6, (4, 16); JOIN = 0.3
+EXTRA = {"P": "made pop songs (X72)"}; NAME = {**ARMS, **EXTRA}; SCREEN = ("400", "1"); MIX_SHARE, MIX_DB = 0.5, 6.0; BAG = 4; DECAY = 0.998; SOFT = 0.2; STRETCH_BY, TILT, MASK = 0.15, 0.6, (4, 16); JOIN = 0.3
 def pt(arms, seed): return os.path.join(CACHE, f"x69_{arms}_{seed}")
 
 def near():
@@ -105,9 +105,13 @@ def train(arms, seed, threads):
     teach, why = X.teacher_rows(1)
     for r in teach: r["L"] = np.load(r["path"])["L"]
     pools = [tr_real, teach]; h = int(round(C.BATCH * H / (H + X4.PSEUDO_CAP))); t = C.BATCH - h
-    minor = lambda rows: float(np.mean([r["target"][12:].sum() for r in rows])); tm = (h * minor(tr_real) + t * minor(teach)) / C.BATCH
+    minor = lambda rows: float(np.mean([r["target"][12:].sum() for r in rows])); sizes = [h, t]; made_note = ""
+    if "P" in arms:                                                   # X72: MADE of the teacher-labelled clips give way to made pop spans
+        import kt_x72 as K72
+        made = K72.rows(); pools.append(made); sizes = [h, t - K72.MADE, K72.MADE]; made_note = f" less {K72.MADE}, {K72.MADE} made spans of {len(made)}"
+    tm = sum(n_ * minor(q) for n_, q in zip(sizes, pools)) / C.BATCH
     per_pass = (H + X4.PSEUDO_CAP + C.BATCH - 1) // C.BATCH; steps = C.EPOCHS * per_pass; bags = "B" in arms; nb = C.BATCH // BAG
-    print(f"[{arms} seed {seed}] arms: {', '.join(ARMS[a] for a in arms)}; a batch: {h} human-labelled of {H}, {t} teacher-labelled of {len(teach)}; training mix {100 * tm:.1f} % minor", flush=True)
+    print(f"[{arms} seed {seed}] arms: {', '.join(NAME[a] for a in arms)}; a batch: {h} human-labelled of {H}, {t} teacher-labelled of {len(teach)}{made_note}; training mix {100 * tm:.1f} % minor", flush=True)
     if seed == "400": model = net(arms); torch.manual_seed(400); rng = np.random.default_rng(0)
     else: torch.manual_seed(ts); model = net(arms); rng = np.random.default_rng(ns)
     opt = torch.optim.Adam(model.parameters(), lr=C.LR, weight_decay=C.WD); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=C.LR, total_steps=steps)
@@ -141,7 +145,7 @@ def train(arms, seed, threads):
         if bags:
             hb = (h * nb) // C.BATCH + (1 if (k * ((h * nb) % C.BATCH)) % C.BATCH < (h * nb) % C.BATCH else 0); Xb, Y = make(draw([hb, nb - hb]), BAG)   # 2 or 3 human-labelled songs of 8, 2.5 on average
             out = model(Xb).reshape(nb, BAG, 24).mean(1)
-        else: Xb, Y = make(draw([h, t]), 1); out = model(Xb)
+        else: Xb, Y = make(draw(sizes), 1); out = model(Xb)
         if "S" in arms: Y = (1 - SOFT) * Y + SOFT * (Y @ R)
         loss = -(Y * Fn.log_softmax(out, dim=1)).sum(1).mean(); opt.zero_grad(); loss.backward(); opt.step(); sched.step()
         if avg is not None:
@@ -199,7 +203,7 @@ def main_tables():
         sc = lambda k: (lambda a: a + np.concatenate([np.zeros(12), np.full(12, ln)]))(X.lsm(np.mean([raw(k, s) for s in seeds], axis=0)))
         T = X4.temperature(sc("va"), yv, wts); P = np.concatenate([np.exp(X.lsm(sc(k) / T)) for k, _ in sets]); return P.argmax(1), P.max(1)
     files = sorted(glob.glob(os.path.join(CACHE, "x69_read_*.npz"))); done = {os.path.basename(f)[9:-4]: np.load(f) for f in files}
-    say("# Key trial X69: results (written by kt_x69.py tables)\n"); say("Arms: " + "; ".join(f"{a} {t}" for a, t in ARMS.items()) + ". A reader of several letters is those arms in one recipe.\n")
+    say("# Key trial X69: results (written by kt_x69.py tables)\n"); say("Arms: " + "; ".join(f"{a} {t}" for a, t in NAME.items()) + ". A reader of several letters is those arms in one recipe.\n")
     say("| reader | seeds | exact key, 7,370 clips: control | reader | reader minus control (the measure) | verdict | home note | MTG | GiantSteps Key | GTZAN | F | of the keys shown, as many as the control | a fifth away: control, reader | validation, pass stopped at |\n|---|---|---:|---:|---|---|---|---|---|---|---|---|---|---|")
     cand = None; screen = {}; sure = {}; rows = []
     for arms, Rd in done.items():
@@ -213,13 +217,13 @@ def main_tables():
         r = X45.boot_ratio((ok & s2).astype(float), s2.astype(float), (cok & shown).astype(float), shown.astype(float)); v = "HELPS" if d[1] > 0 else "HARMS" if d[2] < 0 else "NOT SHOWN"
         say(f"| {arms} | {', '.join(seeds)} | {pc(cok)} | {pc(ok)} | {fmt(d)} | {v} | {fmt(X.boot(a % 12 == Y % 12, c % 12 == Y % 12))} | " + " | ".join(fmt(X.boot(ok[which == k], cok[which == k])) for k, _ in sets)
             + f" | {pc(ok[s2])} against {pc(cok[shown])}, {fmt(r)} | {pc(fifth(c, Y))}, {pc(fifth(a, Y))} | " + "; ".join(f"{100 * info[s]['validation_exact']:.1f}, {info[s]['stopped_at_pass']}" for s in seeds) + " |")
-        if len(seeds) == 2: screen[arms] = d[0]; sure[arms] = (r[0], v)
+        if len(seeds) == 2 and arms in ARMS: screen[arms] = d[0]; sure[arms] = (r[0], v)
         if len(seeds) == 4: cand = (arms, a, top, c)
     json.dump(screen, open(os.path.join(CACHE, "x69_screen.json"), "w")); joined = "".join(a for a in ARMS if screen.get(a, -9) >= JOIN)
     joined2 = "".join(a for a in ARMS if a in sure and sure[a][0] >= JOIN and sure[a][1] != "HARMS"); json.dump({"arms": joined2, "screened": sorted(sure)}, open(os.path.join(CACHE, "x71_stack.json"), "w"))
     say(f"\nThe stack by the rule (every screened arm at +{JOIN} or better): {joined or 'none'}." + ("" if len(screen) == len(ARMS) else f" Screened so far: {', '.join(sorted(screen)) or 'none'}."))
     say(f"\nX71's stack by its rule (keys shown +{JOIN} or better in the screen, exact key not harmed): {joined2 or 'none'}.")
-    if cand is not None and cand[0] not in (joined, joined2): cand = None
+    if cand is not None and cand[0] not in (joined, joined2, "P"): cand = None
     if cand is not None:                                              # the four-seed candidate against Apple, on the songs Apple read
         arms, a, top, c = cand; v2 = K63.fmakv2(); ap = {r["id"]: r["apple"] for r in csv.DictReader(open(os.path.join(kt.HERE, "x36_clips_fmak.tsv")), delimiter="\t")}
         def named(v):
@@ -258,7 +262,7 @@ def selftest():
     print("selftest passed")
 
 if __name__ == "__main__":
-    a = sys.argv[1:]; opt = lambda k, d: int(a[a.index(k) + 1]) if k in a else d; ok = lambda s: s and all(c in ARMS for c in s) and len(set(s)) == len(s)
+    a = sys.argv[1:]; opt = lambda k, d: int(a[a.index(k) + 1]) if k in a else d; ok = lambda s: s and all(c in NAME for c in s) and len(set(s)) == len(s)
     if len(a) > 2 and a[0] == "train" and ok(a[1]) and a[2] in X.ORDER: train(a[1], a[2], opt("--threads", 1))
     elif len(a) > 1 and a[0] == "read" and ok(a[1]): main_read(a[1], opt("--jobs", 4))
     elif a and a[0] == "tables": main_tables()
