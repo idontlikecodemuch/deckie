@@ -311,6 +311,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x65.py`, `x65_detuned_training_results.md` | key trial X65 (a diagnostic; its models never ship): teaching the model on off-pitch audio; X34's round-1 recipe with half of the training clips moved by up to 40 cents, made from the clip's own spectrogram by mixing neighbouring bins, against the control's four models on the 7,370 clips; NOT SHOWN (+0.4, -0.1 to +0.8), and the songs 30 cents or more off are read no better (30.9 to 29.4): what is wrong with them is not that the model never heard such audio |
 | `kt_x66.py`, `x66_own_library_mistakes_look.md` | key look X66 (no verdict): the kinds of mistakes Deckie and Apple make on the owner's library, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, totals only); more than half of the eleven-point gap is keys a fifth away (Deckie 9.6 percent of songs, Apple 3.5) |
 | `kt_x67.py`, `x67_theory_reader_look.md` | key look X67 (no verdict): can a fifth mistake be spotted from Deckie's own probabilities, and can open chord sheets of chart songs (McGill Billboard, the Rock Corpus) tell home from its fifth; on the public sets neither helps: a rule aimed at fifths shows fewer of them and more of the worse mistakes, and a reader built on the sheets' chord counts is right on 52 percent and adds nothing beside Deckie |
+| `kt_x68.py` | key look X68 (no verdict): how right Deckie's surest keys are on the owner's library by how many songs are shown a key, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, no cut-off chosen, totals only); results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1859,3 +1860,29 @@ would itself have to be taught on recordings with chord labels, which is the sam
 ```bash
 python -I kt_x67.py stats && python kt_x67.py feats && python kt_x67.py tables
 ```
+
+## Key look X68: Deckie right on the majority of songs (Dec 16, 2026)
+
+`kt_x68.py`. A look with no verdict. With a key on every song Deckie is right on about two in three. Showing a
+key only where it is surest, the control's four models alone are four in five right on their surest half to two
+thirds of the public songs (from the cached readings):
+
+| set | every song | surest 50 percent | 60 | 70 | 80 | 80 percent right is held up to |
+|---|---:|---:|---:|---:|---:|---|
+| F, corrected labels (4,659) | 67.3 | 84.3 | 81.0 | 77.8 | 74.9 | 64 percent of songs |
+| F, first labels | 64.0 | 79.9 | 76.8 | 73.8 | 71.2 | 50 |
+| GTZAN (837) | 67.9 | 84.7 | 82.5 | 78.8 | 76.4 | 68 |
+| GiantSteps Key, first labels (604) | 62.7 | 80.5 | 78.5 | 76.8 | 73.1 | 51 |
+| MTG, first labels (1,270) | 63.3 | 79.5 | 77.2 | 73.5 | 70.4 | 49 |
+
+On the owner's library only two points are known for the shipped file (76.4 percent right on its surest 80
+percent, 75.4 on the 85.5 percent the shipped rule shows). X68 counts the rest of that curve from X30's private
+sheets, with no audio read and no cut-off chosen: the surest 40 to 90 percent of songs, with intervals, Apple on
+the same songs, and the fifths among the keys shown.
+
+```bash
+python kt_x68.py selftest
+python kt_x68.py            # on the owner's Mac -> x68_own_library_surest_look.md
+```
+
+Results: to come.
