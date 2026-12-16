@@ -311,7 +311,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x65.py`, `x65_detuned_training_results.md` | key trial X65 (a diagnostic; its models never ship): teaching the model on off-pitch audio; X34's round-1 recipe with half of the training clips moved by up to 40 cents, made from the clip's own spectrogram by mixing neighbouring bins, against the control's four models on the 7,370 clips; NOT SHOWN (+0.4, -0.1 to +0.8), and the songs 30 cents or more off are read no better (30.9 to 29.4): what is wrong with them is not that the model never heard such audio |
 | `kt_x66.py`, `x66_own_library_mistakes_look.md` | key look X66 (no verdict): the kinds of mistakes Deckie and Apple make on the owner's library, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, totals only); more than half of the eleven-point gap is keys a fifth away (Deckie 9.6 percent of songs, Apple 3.5) |
 | `kt_x67.py`, `x67_theory_reader_look.md` | key look X67 (no verdict): can a fifth mistake be spotted from Deckie's own probabilities, and can open chord sheets of chart songs (McGill Billboard, the Rock Corpus) tell home from its fifth; on the public sets neither helps: a rule aimed at fifths shows fewer of them and more of the worse mistakes, and a reader built on the sheets' chord counts is right on 52 percent and adds nothing beside Deckie |
-| `kt_x68.py` | key look X68 (no verdict): how right Deckie's surest keys are on the owner's library by how many songs are shown a key, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, no cut-off chosen, totals only); results to come |
+| `kt_x68.py`, `x68_own_library_surest_look.md` | key look X68 (no verdict): how right Deckie's surest keys are on the owner's library by how many songs are shown a key, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, no cut-off chosen, totals only); the shipped file's surest 70 percent of songs are 80.0 percent right (73.6 to 86.0), level with all of Apple's keys (79.8) and behind Apple on those same songs (84.4) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1885,4 +1885,26 @@ python kt_x68.py selftest
 python kt_x68.py            # on the owner's Mac -> x68_own_library_surest_look.md
 ```
 
-Results: to come.
+Results (`x68_own_library_surest_look.md`, run on the Mac by the main session, commit `1bbd4c0`; totals only).
+The shipped file on the 228 songs:
+
+| songs shown a key | of them right | interval | Apple on the same songs | a fifth away | least sure key shown |
+|---|---:|---|---:|---:|---:|
+| the surest 50 percent | 81.6 | 74.1 to 88.4 | 86.8 | 2.6 | 0.80 |
+| the surest 60 percent | 81.0 | 74.2 to 87.2 | 86.9 | 2.2 | 0.72 |
+| the surest 70 percent | 80.0 | 73.6 to 86.0 | 84.4 | 3.8 | 0.64 |
+| the surest 80 percent | 76.4 | 70.1 to 82.3 | 81.9 | 4.4 | 0.54 |
+| every song | 68.9 | 62.7 to 74.6 | 79.8 | 9.6 | |
+
+- **Four in five right on the surest 70 percent of the owner's songs**, which is level with all of Apple's keys
+  (79.8) and four to six points behind Apple on those same songs. Apple gives no sureness, so it cannot pick
+  them; the songs Deckie is sure of are songs Apple also finds easy.
+- **The fifths go with the unsure keys here**: 9.6 percent of all songs, 3.8 of the surest 70 percent.
+- On the 64 songs with a label other than Hooktheory's the surest 80 percent are 80.4 percent right, the same
+  as Apple there.
+- The same comparison on the public sets, the control's four models against Apple on the songs Apple read: on
+  the surest 60 percent Deckie 81.5 and Apple 82.0 on F (corrected labels), 82.5 and 78.9 on GTZAN, 78.5 and
+  80.1 on GiantSteps Key, 77.2 and 75.6 on MTG; all of Apple's keys are right on 70.6, 69.1, 71.5 and 65.2.
+
+The shares and cut-offs above were read off the library after the fact and the intervals are six points either
+way, so no cut-off is chosen by this look. A rule would have its cut-off fixed on the public sets first.
