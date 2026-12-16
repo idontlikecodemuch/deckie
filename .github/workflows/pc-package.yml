@@ -384,15 +384,49 @@ jobs:
           if ($read -notmatch "single-file form") { Write-Error "the crate file is not in the single-file form"; exit 1 }
           # The test folder has a picture inside one song's tags and one beside another: both are in the crate file.
           if ($read -notmatch "covers: 2 songs with a cover, 2 distinct covers") { Write-Error "the covers are not in the exported crate file"; exit 1 }
-          # The lookup is not built for Windows yet: asked for through the page, it says so in words and sends nothing.
+          # The lookup works on Windows (WinHTTP): asked for through the page, it shows what would be sent; the check
+          # then presses "Not now". A workflow never sends anything to MusicBrainz.
           $said = Get-Content $log | Out-String
-          if ($said -notmatch "the lookup says: Looking up isn't built for this computer yet") { Write-Error "the lookup did not say plainly that it is not on this computer yet"; exit 1 }
+          if ($said -notmatch "the lookup's sentence: Desk will send") { Write-Error "the lookup did not show what it would send"; exit 1 }
+          if ($said -notmatch "the lookup is available on this computer: .* was pressed and the dialog closed; nothing was sent") { Write-Error "the lookup is not available in the zip, or the check did not stop before sending"; exit 1 }
           if ($said -notmatch "the finished screen says: 4 songs went in") { Write-Error "the finished screen did not come"; exit 1 }
           "## Deckie Desk: a run from the zip" >> $env:GITHUB_STEP_SUMMARY
           '```' >> $env:GITHUB_STEP_SUMMARY
           Get-Content $log | Where-Object { $_ -match "run started|run finished|finished screen|crate file exported|lookup|PASSED" } >> $env:GITHUB_STEP_SUMMARY
           $read >> $env:GITHUB_STEP_SUMMARY
           '```' >> $env:GITHUB_STEP_SUMMARY
+      # Desk's storage from the run above is set aside first and put back after: Desk then starts as on a new PC (a
+      # check with a crate already open is a different path), and writes its log where the READ ME says.
+      - name: "Try Desk: the log a DJ can send back is written where the READ ME says"
+        shell: pwsh
+        run: |
+          . core\Tools\windows\try-desk.ps1
+          $env:DECKIE_DESK_HOME = $null
+          $env:DECKIE_DJ_HOME = Join-Path $env:RUNNER_TEMP "desk-check\dj"
+          $store = Join-Path $env:LOCALAPPDATA "Deckie Desk"
+          $aside = Join-Path $env:RUNNER_TEMP "Deckie Desk set aside"
+          if (Test-Path $store) { Move-Item $store $aside }
+          try {
+            # Started as the checks start it, but with no log named: Desk writes its own.
+            $r = Start-FromZip -Program "Deckie Desk.exe" -Arguments "--check" -Seconds 180
+            $log = Join-Path $store "Deckie Desk log.txt"
+            if (-not (Test-Path $log)) { Write-Error "no log at $log"; exit 1 }
+            $said = Get-Content $log | Out-String
+            $said
+            if ($r.Code -ne 0) { Show-WhatWindowsSaw -Since $r.Since; Write-Error "Deckie Desk's check ended with code $(Format-Code $r.Code)"; exit 1 }
+            foreach ($want in "Deckie Desk log, started", "system: ", "window made \(WebView2\)", "engine: protocol", "lookup available: (1|true)") {
+              if ($said -notmatch $want) { Write-Error "the log does not have: $want"; exit 1 }
+            }
+            "## Deckie Desk: the log a DJ can send back" >> $env:GITHUB_STEP_SUMMARY
+            '```' >> $env:GITHUB_STEP_SUMMARY
+            $said >> $env:GITHUB_STEP_SUMMARY
+            '```' >> $env:GITHUB_STEP_SUMMARY
+          } finally {
+            if (Test-Path $aside) {
+              if (Test-Path $store) { Remove-Item -Recurse -Force $store }
+              Move-Item $aside $store
+            }
+          }
       - name: "Try Desk: started without unzipping the rest (the starter alone)"
         shell: pwsh
         run: |

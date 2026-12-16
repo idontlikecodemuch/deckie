@@ -12,8 +12,8 @@ is filled with the build mark when the zip is made (`core/Tools/windows/package.
 What it covers, in order: what Deckie and Deckie Desk are; how to start it (unzip first, then "Deckie Desk"); the
 blue "Windows protected your PC" box ("More info", then "Run anyway"); the WebView2 Runtime, if a PC lacks it;
 adding music; getting the crate file to the iPad; how long a first read takes; what does not work yet (recognition
-from a PC untried on an iPad, key on some songs, no lookups on a PC, few PCs tried); the file types; "Make Crate
-File", the program without a window; what to say when something goes wrong, the test build among it; how to remove
+from a PC untried on an iPad, key on some songs, lookups untried from a real PC, few PCs tried); the file types; "Make Crate
+File", the program without a window; what to say when something goes wrong, the test build and Desk's log ("Deckie Desk log.txt") among it; how to remove
 Desk; what is in the folder.
 
 Words used below, said once: a **crate file** is the one file Deckie writes about a DJ's songs (tempo, bars, key,
@@ -45,8 +45,13 @@ Windows, from Microsoft, that draws a web page inside a program's own window; De
 - **Recognition.** Deckie's own fingerprint (D35) is written into the crate file on every computer, Windows included
   (`Analysis.swift`), so the READ ME says it is written but untried: no crate file made on a PC has yet been opened
   on a real iPad and listened to.
-- **Lookups.** Swift's networking on Windows needs a part not on the licence allowlist, so the engine says lookups are
-  not available (`docs/architecture/desk-protocol.md`, "Look up songs via MusicBrainz"); the window still shows the
-  buttons, which answer that looking up is not built for this computer yet. Nothing is sent.
+- **Lookups.** From Dec 15, 2026 the engine on Windows looks songs up through WinHTTP, part of Windows, opened when
+  it is first needed (on Linux, libsoup 3; `DEPENDENCIES.md`, section 12; `docs/architecture/desk-protocol.md`, "Look
+  up songs via MusicBrainz"). Before then it said looking up was not built for this computer. Proven by machine: the
+  transport's own tests, against a small server on GitHub's Windows and Linux machines (the headers sent, no
+  cookies, the time limit, an untrusted certificate refused), and the zip's check, where the lookup shows what it
+  would send and is then stopped with "Not now". No workflow sends anything to MusicBrainz, so a real lookup from a
+  real PC is not proven until a person does one. When it fails, the reason is in Desk's log ("Deckie Desk log.txt" in
+  `%LOCALAPPDATA%\Deckie Desk`). A lookup by sound (AcoustID) is not in Desk's window on any computer.
 - **The iPad.** Deckie on the iPad opens both forms of a crate file, the Mac's package and the one file a PC writes
   (`docs/architecture/crate-format.md`, "The single-file form").

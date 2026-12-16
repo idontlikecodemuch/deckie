@@ -209,7 +209,9 @@ any commit since (except where a line says so):
 - Plugging a stick back in does nothing by itself; adding it again reads only the songs not yet read.
 - On the Mac, the text-size button is read out by VoiceOver as "Insert Text", and the line "Your music never leaves
   this Mac." on the first screen is very low in contrast.
-- On Windows, the "Look up via MusicBrainz" buttons show, and say looking up is not built for this computer yet.
+- On Windows, in Build 6, the "Look up via MusicBrainz" buttons show, and say looking up is not built for this computer
+  yet. From Build 7 (merged Dec 15, 2026) Desk for Windows looks songs up through Windows' own networking (WinHTTP),
+  untried from a real PC until a person does it (`windows-first-test.md`, "Lookups").
 
 Seen in Build 6 on Dec 6, 2026 (the by-hand run on Windows and the use in the simulator above):
 

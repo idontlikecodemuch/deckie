@@ -383,9 +383,12 @@ The one step in Desk that uses the internet. **The engine does the lookup; the p
 content rules keep `connect-src 'none'`), and the only code that does is `DeckieLookup` in the core. Nothing is sent
 until the DJ has read the sentence and pressed "Look it up"; nothing is changed until the DJ applies the review.
 
-`hello` carries `lookup: {"service": "MusicBrainz", "available": bool}`: false where this computer has no way to look up
-yet (Windows and Linux, today: Swift's networking there needs curl, which is not on the licence allowlist), and then
-the window says so in plain words (`lookupFailure.notOnThisComputer`). `state` carries `lookingUp` (a lookup is going;
+`hello` carries `lookup: {"service": "MusicBrainz", "available": bool}`: false where this computer has no way to look up,
+and then the window says so in plain words (`lookupFailure.notOnThisComputer`). The way out is the system's own: the
+Mac's URL loading; from Dec 15, 2026 WinHTTP on Windows and libsoup 3 on Linux, each opened when first needed
+(`DEPENDENCIES.md`, section 12). Before then Windows and Linux had none (Swift's networking there needs curl, which is
+not on the licence allowlist). It is false on Linux when libsoup 3 cannot be opened, and everywhere when
+`DECKIE_LOOKUP_OFF` is set, as the workflows that run tests set it so no test reaches MusicBrainz. `state` carries `lookingUp` (a lookup is going;
 requests that change something are refused with `busy`, except `lookup.stop`) and `discs` (the sources that are music
 CDs, which can be looked up as a disc).
 
