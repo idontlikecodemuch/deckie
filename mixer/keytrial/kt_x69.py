@@ -40,6 +40,14 @@ deciding nothing: the home note; each set apart; of the keys shown, at as many k
 fifth away; and the candidate against Apple on the songs Apple read (every song, and the candidate's surest 60
 percent against all of Apple's keys). If no arm reaches +0.3 there is no stack and the control stands.
 
+X71, added Dec 16 after four arms were screened and before the last two: none of the four moved the exact key,
+but three (M, E, S) gave more right keys among the keys shown. X71's stack is every arm whose screen has the
+keys shown at +0.3 points or better and the exact key not harmed, in one recipe on four seeds. Its measure is
+the tables' column "of the keys shown, as many as the control", against the control's four models: HELPS, HARMS
+or NOT SHOWN by the interval. Said beforehand: the arms were picked on these same clips with seeds 400 and 1,
+so a HELPS here is weaker evidence than X69's own measure would have been; seeds 2 and 3 are new, the songs
+are not.
+
   python kt_x69.py train <arms> <400|1|2|3> [--threads 1]   -> $DECKIE_KT_CACHE/x69_<arms>_<seed>.pt, .json (about 3 hours)
   python kt_x69.py read <arms> [--jobs 4]                    -> $DECKIE_KT_CACHE/x69_read_<arms>.npz
   python kt_x69.py tables                                    -> x69_six_changes_results.md
@@ -193,7 +201,7 @@ def main_tables():
     files = sorted(glob.glob(os.path.join(CACHE, "x69_read_*.npz"))); done = {os.path.basename(f)[9:-4]: np.load(f) for f in files}
     say("# Key trial X69: results (written by kt_x69.py tables)\n"); say("Arms: " + "; ".join(f"{a} {t}" for a, t in ARMS.items()) + ". A reader of several letters is those arms in one recipe.\n")
     say("| reader | seeds | exact key, 7,370 clips: control | reader | reader minus control (the measure) | verdict | home note | MTG | GiantSteps Key | GTZAN | F | of the keys shown, as many as the control | a fifth away: control, reader | validation, pass stopped at |\n|---|---|---:|---:|---|---|---|---|---|---|---|---|---|---|")
-    cand = None; screen = {}; rows = []
+    cand = None; screen = {}; sure = {}; rows = []
     for arms, Rd in done.items():
         have = [s for s in X.ORDER if f"{s}/F" in Rd.files]
         if all(s in have for s in SCREEN) and len(arms) == 1: rows.append((arms, Rd, list(SCREEN)))
@@ -205,11 +213,13 @@ def main_tables():
         r = X45.boot_ratio((ok & s2).astype(float), s2.astype(float), (cok & shown).astype(float), shown.astype(float)); v = "HELPS" if d[1] > 0 else "HARMS" if d[2] < 0 else "NOT SHOWN"
         say(f"| {arms} | {', '.join(seeds)} | {pc(cok)} | {pc(ok)} | {fmt(d)} | {v} | {fmt(X.boot(a % 12 == Y % 12, c % 12 == Y % 12))} | " + " | ".join(fmt(X.boot(ok[which == k], cok[which == k])) for k, _ in sets)
             + f" | {pc(ok[s2])} against {pc(cok[shown])}, {fmt(r)} | {pc(fifth(c, Y))}, {pc(fifth(a, Y))} | " + "; ".join(f"{100 * info[s]['validation_exact']:.1f}, {info[s]['stopped_at_pass']}" for s in seeds) + " |")
-        if len(seeds) == 2: screen[arms] = d[0]
+        if len(seeds) == 2: screen[arms] = d[0]; sure[arms] = (r[0], v)
         if len(seeds) == 4: cand = (arms, a, top, c)
     json.dump(screen, open(os.path.join(CACHE, "x69_screen.json"), "w")); joined = "".join(a for a in ARMS if screen.get(a, -9) >= JOIN)
+    joined2 = "".join(a for a in ARMS if a in sure and sure[a][0] >= JOIN and sure[a][1] != "HARMS"); json.dump({"arms": joined2, "screened": sorted(sure)}, open(os.path.join(CACHE, "x71_stack.json"), "w"))
     say(f"\nThe stack by the rule (every screened arm at +{JOIN} or better): {joined or 'none'}." + ("" if len(screen) == len(ARMS) else f" Screened so far: {', '.join(sorted(screen)) or 'none'}."))
-    if cand is not None and cand[0] != joined: cand = None
+    say(f"\nX71's stack by its rule (keys shown +{JOIN} or better in the screen, exact key not harmed): {joined2 or 'none'}.")
+    if cand is not None and cand[0] not in (joined, joined2): cand = None
     if cand is not None:                                              # the four-seed candidate against Apple, on the songs Apple read
         arms, a, top, c = cand; v2 = K63.fmakv2(); ap = {r["id"]: r["apple"] for r in csv.DictReader(open(os.path.join(kt.HERE, "x36_clips_fmak.tsv")), delimiter="\t")}
         def named(v):

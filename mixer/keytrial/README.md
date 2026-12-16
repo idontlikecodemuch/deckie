@@ -313,6 +313,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x67.py`, `x67_theory_reader_look.md` | key look X67 (no verdict): can a fifth mistake be spotted from Deckie's own probabilities, and can open chord sheets of chart songs (McGill Billboard, the Rock Corpus) tell home from its fifth; on the public sets neither helps: a rule aimed at fifths shows fewer of them and more of the worse mistakes, and a reader built on the sheets' chord counts is right on 52 percent and adds nothing beside Deckie |
 | `kt_x68.py`, `x68_own_library_surest_look.md` | key look X68 (no verdict): how right Deckie's surest keys are on the owner's library by how many songs are shown a key, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, no cut-off chosen, totals only); the shipped file's surest 70 percent of songs are 80.0 percent right (73.6 to 86.0), level with all of Apple's keys (79.8) and behind Apple on those same songs (84.4) |
 | `kt_x69.py` | key trial X69: six changes to how the key model is taught, two of them new (clips mixed with a second clip in the same key; four windows of a song scored together as the reader averages them) and four standard (averaged weights, softened labels, stretch tilt and mask, whitened input), each screened on two seeds against the control, then every arm +0.3 points or better stacked and trained on four seeds as the candidate; results to come |
+| (in `kt_x69.py`) | key trial X71: the arms of X69 that gave more right keys among the keys shown, in one recipe on four seeds; results to come |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -1973,3 +1974,16 @@ of Apple's keys.** The shipped file at 0.71 shows a key on 60.5 percent of the s
 are right (74.4 to 87.3); all of Apple's keys 79.8 (difference +1.3, -4.8 to +7.6); Apple on the songs shown
 87.0. Keys a fifth away among the keys shown: 2.2 percent, from 5.1 at 0.50. With 228 songs the interval is too
 wide to place it above 80.
+
+## Key trial X71: the changes that sharpened the keys shown, stacked (Dec 16, 2026)
+
+Planned after four of X69's six arms were screened and before the last two. None of the four moved the exact
+key (bags HARMS, the rest NOT SHOWN, so by X69's rule there is no stack yet), but mashups, averaged weights
+and softened labels each gave more right keys among the keys shown (+0.6, +0.4, +0.5 points at the control's
+share of songs). That is the measure the product leans on, so it gets its own test, fixed in `kt_x69.py`'s
+docstring: every arm with the keys shown at +0.3 or better in its screen and the exact key not harmed, in one
+recipe on four seeds, against the control's four models, by the tables' column for the keys shown. Said
+beforehand: the arms were picked on the same clips with two of the four seeds, so a HELPS here is weaker
+evidence than a fresh test would give.
+
+Results: to come.

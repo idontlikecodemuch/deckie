@@ -10,3 +10,5 @@ Arms: M mashups; B bags; E averaged weights; S softened labels; A stretch, tilt 
 | S | 400, 1 | 64.3 | 64.0 | -0.3 (-0.8 to +0.2) | NOT SHOWN | -0.0 (-0.5 to +0.5) | -1.3 (-2.9 to +0.4) | +1.5 (-0.2 to +3.3) | -0.1 (-1.7 to +1.4) | -0.3 (-0.9 to +0.3) | 72.5 against 72.0, +0.5 (-0.1 to +1.0) | 8.8, 9.2 | 71.3, 96; 72.9, 72 |
 
 The stack by the rule (every screened arm at +0.3 or better): none. Screened so far: B, E, M, S.
+
+X71's stack by its rule (keys shown +0.3 or better in the screen, exact key not harmed): MES.
