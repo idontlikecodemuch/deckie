@@ -312,6 +312,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x66.py`, `x66_own_library_mistakes_look.md` | key look X66 (no verdict): the kinds of mistakes Deckie and Apple make on the owner's library, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, totals only); more than half of the eleven-point gap is keys a fifth away (Deckie 9.6 percent of songs, Apple 3.5) |
 | `kt_x67.py`, `x67_theory_reader_look.md` | key look X67 (no verdict): can a fifth mistake be spotted from Deckie's own probabilities, and can open chord sheets of chart songs (McGill Billboard, the Rock Corpus) tell home from its fifth; on the public sets neither helps: a rule aimed at fifths shows fewer of them and more of the worse mistakes, and a reader built on the sheets' chord counts is right on 52 percent and adds nothing beside Deckie |
 | `kt_x68.py`, `x68_own_library_surest_look.md` | key look X68 (no verdict): how right Deckie's surest keys are on the owner's library by how many songs are shown a key, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, no cut-off chosen, totals only); the shipped file's surest 70 percent of songs are 80.0 percent right (73.6 to 86.0), level with all of Apple's keys (79.8) and behind Apple on those same songs (84.4) |
+| `kt_x69.py` | key trial X69: six changes to how the key model is taught, two of them new (clips mixed with a second clip in the same key; four windows of a song scored together as the reader averages them) and four standard (averaged weights, softened labels, stretch tilt and mask, whitened input), each screened on two seeds against the control, then every arm +0.3 points or better stacked and trained on four seeds as the candidate; results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1908,3 +1909,32 @@ The shipped file on the 228 songs:
 
 The shares and cut-offs above were read off the library after the fact and the intervals are six points either
 way, so no cut-off is chosen by this look. A rule would have its cut-off fixed on the public sets first.
+
+## Key trial X69: six changes to how the key model is taught (Dec 16, 2026)
+
+`kt_x69.py` (the arms, the screen, the rule for the stack and the measure fixed at its top before any training).
+The owner asked for the untried ideas to be run out before the key model is updated: at least five tests, at
+least two of them new. Each arm keeps the control's recipe and changes one thing; all but the last leave the
+model as shipped, so their files would drop into the reader that ships.
+
+| arm | what changes | kind |
+|---|---|---|
+| M mashups | half of the training clips are mixed with a second clip of the same mode, moved so the two share a key; the label is the shared key | new |
+| B bags | four windows of one song are scored together, averaged as the reader averages a song, and the song's label is asked of the average | new |
+| E averaged weights | the model kept is the running average of its weights, not the pass that scored best on 188 clips | standard, untried here |
+| S softened labels | a fifth of each label spread over the two keys a fifth away, the relative key and the other mode | published for key reading |
+| A stretch, tilt and mask | windows stretched in time, tilted toward bass or treble, a band silenced | standard, untried here |
+| W whitened input | each bin's mean over the window taken off before the model sees it | published for key reading |
+
+The screen: each arm on seeds 400 and 1 against the control's same two, exact key on the 7,370 clips (X60's
+measure); HELPS, HARMS or NOT SHOWN by the interval. The stack: every arm at +0.3 points or better, in one
+recipe on all four seeds, against the control's four and beside Apple on the songs Apple read. If no arm
+reaches +0.3 the control stands.
+
+```bash
+python kt_x69.py selftest
+python kt_x69.py train <arms> <400|1|2|3> --threads 1       # arms: letters of M B E S A W; about 3 hours each
+python kt_x69.py read <arms> && python kt_x69.py tables     # -> x69_six_changes_results.md
+```
+
+Results: to come.
