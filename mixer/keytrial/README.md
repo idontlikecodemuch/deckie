@@ -316,7 +316,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x69.py` | key trial X69: six changes to how the key model is taught, two of them new (clips mixed with a second clip in the same key; four windows of a song scored together as the reader averages them) and four standard (averaged weights, softened labels, stretch tilt and mask, whitened input), each screened on two seeds against the control; none reaches +0.3 on the exact key (bags and whitened input harm, the other four are not shown), so no stack and the control stands |
 | `x69_six_changes_results.md` | X69's and X71's tables |
 | (in `kt_x69.py`) | key trial X71: the arms of X69 that gave more right keys among the keys shown, in one recipe on four seeds; NOT SHOWN (-0.2 on the keys shown), the control stands |
-| `kt_x72.py` (and arm P in `kt_x69.py`) | key trial X72: made songs that follow pop's rules (the first 1,000 mixes of AAM, CC BY 4.0, each section's key written down by the program that made it), six spans in every training batch, four seeds against the control; results to come |
+| `kt_x72.py` (and arm P in `kt_x69.py`) | key trial X72: made songs that follow pop's rules (the first 1,000 mixes of AAM, CC BY 4.0, each section's key written down by the program that made it), six spans in every training batch, four seeds against the control; NOT SHOWN (-0.1), the control stands |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -2029,4 +2029,8 @@ python kt_x72.py feats --jobs 4 && python kt_x72.py look
 python kt_x69.py train P <400|1|2|3> --threads 1 && python kt_x69.py read P && python kt_x69.py tables
 ```
 
-Results: to come.
+Results (`x69_six_changes_results.md`): **NOT SHOWN; the control stands.** 992 of the songs gave 2,640
+single-key spans (35.9 hours, half of them minor). Four seeds: exact key 64.1 against the control's 64.2
+(-0.1, -0.6 to +0.4); keys a fifth away 8.8 against 8.8; of the keys shown 72.2 against 72.4. GiantSteps Key
+rises (+2.2, +0.3 to +4.0), the fresh songs lean down (-0.5), GTZAN, the set nearest to pop, does not move
+(+0.0). Made pop songs join the earlier made songs: heard, learned, and no help on real music.
