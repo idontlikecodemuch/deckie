@@ -61,7 +61,23 @@ Where a tester finds the mark: on a Mac, Deckie Desk menu > About Deckie Desk (`
 goes wrong"); on a PC, the READ ME's "If something goes wrong" and the bottom of the window's More menu (⋯); both are
 in `testflight/tester-notes.md`, "Telling us what you found".
 
-## The files to hand out: Build 6, made Dec 6, 2026
+## The files to hand out: Build 7 for Windows (Dec 16, 2026), Build 6 for the Mac and the iPad (Dec 6, 2026)
+
+Desk for Windows was rebuilt alone, so its number and mark differ from the Mac's (the exception D47 allows, written
+here). What it means for a tester: in Build 7, "Look up songs via MusicBrainz" works on a PC, where Build 6 said it was
+not built for that computer, and Desk keeps a log a tester can send back (the READ ME says where). On the Mac the
+lookup already worked in Build 6; the one other change that would reach it is the sentence shown when MusicBrainz
+cannot be reached. `BUILD` is 7, so the next iPad or Mac hand-out is 8 (D50). A real lookup from a real PC is still to
+be done by a person.
+
+| Program | File | Built from | Made | SHA-256 |
+|---|---|---|---|---|
+| Deckie Desk for Windows | `DeckieDesk_Windows_f48ea17.zip`, 139,508,176 bytes | `f48ea17`, by its build mark "Dec 16, 2026 (f48ea17)" | `pc-package` run 49718747758, all five checks green on `f48ea17` (`core-windows` on its second try: the set-recording test failed once with no song shown and no file made, and passed when run again; the cause is not known) | `cfbbbf7c4d01ee6d0a1e3493e0197380eeffc2ece73c1a07527726c021f6a1b8` |
+
+It was put in the shared Drive folder on Dec 16, 2026, and downloaded back as a visitor with the checksum above;
+`DeckieDesk_Windows_ddb5a02.zip` was moved out of the folder, not deleted. The Mac and iPad files below are current.
+
+### Build 6, made Dec 6, 2026 (its Windows file is no longer handed out)
 
 All three are Build 6. Both Desk files are built from one commit, `ddb5a02` (D47), the commit that raised `BUILD` to 6
 (D50); it carries the Booth small-window fix, merged as `dfd6529`. The iPad archive is from `9b7f488`, which differs
@@ -210,7 +226,7 @@ any commit since (except where a line says so):
 - On the Mac, the text-size button is read out by VoiceOver as "Insert Text", and the line "Your music never leaves
   this Mac." on the first screen is very low in contrast.
 - On Windows, in Build 6, the "Look up via MusicBrainz" buttons show, and say looking up is not built for this computer
-  yet. From Build 7 (merged Dec 15, 2026) Desk for Windows looks songs up through Windows' own networking (WinHTTP),
+  yet. From Build 7 (Dec 16, 2026) Desk for Windows looks songs up through Windows' own networking (WinHTTP),
   untried from a real PC until a person does it (`windows-first-test.md`, "Lookups").
 
 Seen in Build 6 on Dec 6, 2026 (the by-hand run on Windows and the use in the simulator above):
