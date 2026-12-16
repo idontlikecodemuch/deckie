@@ -315,7 +315,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x68.py`, `x68_own_library_surest_look.md` | key look X68 (no verdict): how right Deckie's surest keys are on the owner's library by how many songs are shown a key, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, no cut-off chosen, totals only); the shipped file's surest 70 percent of songs are 80.0 percent right (73.6 to 86.0), level with all of Apple's keys (79.8) and behind Apple on those same songs (84.4) |
 | `kt_x69.py` | key trial X69: six changes to how the key model is taught, two of them new (clips mixed with a second clip in the same key; four windows of a song scored together as the reader averages them) and four standard (averaged weights, softened labels, stretch tilt and mask, whitened input), each screened on two seeds against the control; none reaches +0.3 on the exact key (bags and whitened input harm, the other four are not shown), so no stack and the control stands |
 | `x69_six_changes_results.md` | X69's and X71's tables |
-| (in `kt_x69.py`) | key trial X71: the arms of X69 that gave more right keys among the keys shown, in one recipe on four seeds; results to come |
+| (in `kt_x69.py`) | key trial X71: the arms of X69 that gave more right keys among the keys shown, in one recipe on four seeds; NOT SHOWN (-0.2 on the keys shown), the control stands |
 | `kt_x72.py` (and arm P in `kt_x69.py`) | key trial X72: made songs that follow pop's rules (the first 1,000 mixes of AAM, CC BY 4.0, each section's key written down by the program that made it), six spans in every training batch, four seeds against the control; results to come |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -1996,7 +1996,11 @@ recipe on four seeds, against the control's four models, by the tables' column f
 beforehand: the arms were picked on the same clips with two of the four seeds, so a HELPS here is weaker
 evidence than a fresh test would give.
 
-Results: to come.
+Results (`x69_six_changes_results.md`): **NOT SHOWN; the control stands.** The stack (mashups, averaged weights,
+softened labels, stretch tilt and mask) on four seeds: of the keys shown 72.2 percent right against the
+control's 72.4 (-0.2, -0.7 to +0.4); exact key 64.2 against 64.2 (-0.1, -0.6 to +0.4). The gains each arm
+showed alone on two seeds did not add up and did not hold on four; they were most likely chance. One set
+moved: GiantSteps Key +2.5 (+1.0 to +4.1), with MTG -0.9.
 
 ## Key trial X72: made songs that follow pop's rules (Dec 16, 2026)
 
