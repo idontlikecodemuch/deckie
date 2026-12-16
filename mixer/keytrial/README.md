@@ -313,6 +313,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x67.py`, `x67_theory_reader_look.md` | key look X67 (no verdict): can a fifth mistake be spotted from Deckie's own probabilities, and can open chord sheets of chart songs (McGill Billboard, the Rock Corpus) tell home from its fifth; on the public sets neither helps: a rule aimed at fifths shows fewer of them and more of the worse mistakes, and a reader built on the sheets' chord counts is right on 52 percent and adds nothing beside Deckie |
 | `kt_x68.py`, `x68_own_library_surest_look.md` | key look X68 (no verdict): how right Deckie's surest keys are on the owner's library by how many songs are shown a key, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, no cut-off chosen, totals only); the shipped file's surest 70 percent of songs are 80.0 percent right (73.6 to 86.0), level with all of Apple's keys (79.8) and behind Apple on those same songs (84.4) |
 | `kt_x69.py` | key trial X69: six changes to how the key model is taught, two of them new (clips mixed with a second clip in the same key; four windows of a song scored together as the reader averages them) and four standard (averaged weights, softened labels, stretch tilt and mask, whitened input), each screened on two seeds against the control, then every arm +0.3 points or better stacked and trained on four seeds as the candidate; results to come |
+| `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; results to come |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1935,6 +1936,27 @@ reaches +0.3 the control stands.
 python kt_x69.py selftest
 python kt_x69.py train <arms> <400|1|2|3> --threads 1       # arms: letters of M B E S A W; about 3 hours each
 python kt_x69.py read <arms> && python kt_x69.py tables     # -> x69_six_changes_results.md
+```
+
+Results: to come.
+
+## Key trial X70: a stricter cut-off, so that four in five keys shown are right (Dec 16, 2026)
+
+`kt_x70.py` (the rule and the test fixed at its top before any fresh or library song is scored at the cut-off).
+Nothing is trained. A key is shown when its probability reaches a cut-off; today that is 0.50. The cut-off here
+is the lowest at which the keys shown on the 2,711 development clips (GTZAN, GiantSteps Key, MTG) are 80 percent
+right: 0.71 for the shipped file (48.7 percent of those clips shown), 0.69 for the control's four models (55.0).
+
+The test: on F (4,659 fresh songs, corrected sheet) the percent right among the keys shown, ABOVE, AT or BELOW
+80 by the interval; and the keys shown against all of Apple's keys on the songs Apple read, AHEAD, LEVEL or
+BEHIND. The same for the shipped file on the owner's library, one run on the owner's Mac, totals only. Known
+beforehand: X68 already showed the shipped file's surest 60 and 70 percent on the library (81.0 and 80.0 right)
+and the control's on F; the cut-off was chosen on neither.
+
+```bash
+python kt_x70.py dev        # the cut-offs, from the development clips
+python kt_x70.py tables     # F -> x70_cutoff_results.md
+python kt_x70.py own        # on the owner's Mac -> x70_own_library_results.md
 ```
 
 Results: to come.
