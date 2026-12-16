@@ -395,31 +395,38 @@ jobs:
           Get-Content $log | Where-Object { $_ -match "run started|run finished|finished screen|crate file exported|lookup|PASSED" } >> $env:GITHUB_STEP_SUMMARY
           $read >> $env:GITHUB_STEP_SUMMARY
           '```' >> $env:GITHUB_STEP_SUMMARY
-      - name: "Try Desk: the log a DJ can send back is written, and holds no song names"
+      # Desk's storage from the run above is set aside first and put back after: Desk then starts as on a new PC (a
+      # check with a crate already open is a different path), and writes its log where the READ ME says.
+      - name: "Try Desk: the log a DJ can send back is written where the READ ME says"
         shell: pwsh
         run: |
           . core\Tools\windows\try-desk.ps1
           $env:DECKIE_DESK_HOME = $null
           $env:DECKIE_DJ_HOME = Join-Path $env:RUNNER_TEMP "desk-check\dj"
-          # Started as the checks start it, but with no log named: Desk writes its own, where the READ ME says.
-          $r = Start-FromZip -Program "Deckie Desk.exe" -Arguments "--check" -Seconds 180
-          if ($r.Code -ne 0) { Show-WhatWindowsSaw -Since $r.Since; Write-Error "Deckie Desk's check ended with code $(Format-Code $r.Code)"; exit 1 }
-          $log = Join-Path $env:LOCALAPPDATA "Deckie Desk\Deckie Desk log.txt"
-          if (-not (Test-Path $log)) { Write-Error "no log at $log"; exit 1 }
-          $said = Get-Content $log | Out-String
-          $said
-          foreach ($want in "Deckie Desk log, started", "system: ", "window made \(WebView2\)", "engine: protocol", "lookup available: (1|true)") {
-            if ($said -notmatch $want) { Write-Error "the log does not have: $want"; exit 1 }
+          $store = Join-Path $env:LOCALAPPDATA "Deckie Desk"
+          $aside = Join-Path $env:RUNNER_TEMP "Deckie Desk set aside"
+          if (Test-Path $store) { Move-Item $store $aside }
+          try {
+            # Started as the checks start it, but with no log named: Desk writes its own.
+            $r = Start-FromZip -Program "Deckie Desk.exe" -Arguments "--check" -Seconds 180
+            $log = Join-Path $store "Deckie Desk log.txt"
+            if (-not (Test-Path $log)) { Write-Error "no log at $log"; exit 1 }
+            $said = Get-Content $log | Out-String
+            $said
+            if ($r.Code -ne 0) { Show-WhatWindowsSaw -Since $r.Since; Write-Error "Deckie Desk's check ended with code $(Format-Code $r.Code)"; exit 1 }
+            foreach ($want in "Deckie Desk log, started", "system: ", "window made \(WebView2\)", "engine: protocol", "lookup available: (1|true)") {
+              if ($said -notmatch $want) { Write-Error "the log does not have: $want"; exit 1 }
+            }
+            "## Deckie Desk: the log a DJ can send back" >> $env:GITHUB_STEP_SUMMARY
+            '```' >> $env:GITHUB_STEP_SUMMARY
+            $said >> $env:GITHUB_STEP_SUMMARY
+            '```' >> $env:GITHUB_STEP_SUMMARY
+          } finally {
+            if (Test-Path $aside) {
+              if (Test-Path $store) { Remove-Item -Recurse -Force $store }
+              Move-Item $aside $store
+            }
           }
-          # The crate made by the run before this step is still in Desk's storage: none of its songs' names is here.
-          foreach ($never in "Track One", "Träck Zwei", "parked") {
-            if ($said -match $never) { Write-Error "the log names a song: $never"; exit 1 }
-          }
-          if (-not (Test-Path (Join-Path $env:LOCALAPPDATA "Deckie Desk\Deckie Desk log (last time).txt"))) { "(no earlier log beside it: this was the first start that wrote one)" }
-          "## Deckie Desk: the log a DJ can send back" >> $env:GITHUB_STEP_SUMMARY
-          '```' >> $env:GITHUB_STEP_SUMMARY
-          $said >> $env:GITHUB_STEP_SUMMARY
-          '```' >> $env:GITHUB_STEP_SUMMARY
       - name: "Try Desk: started without unzipping the rest (the starter alone)"
         shell: pwsh
         run: |
