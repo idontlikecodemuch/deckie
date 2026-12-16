@@ -2004,9 +2004,10 @@ Results: to come.
 owner asked for a web search with unexpected turns. Four searches ran (open data, the papers of 2022 to 2026,
 what makers of DJ tools and patents do, and what listeners and theorists use to find home). What came back:
 
-- Papers agree with our own diagnostics: the ceiling is not the model's size or the number of labels (a model
-  1,400 times larger gains under two points; 1M songs against 60k adds 0.4). The best published reader (78
-  weighted on GiantSteps Key) was taught on some 394,000 mostly made songs.
+- Papers, as the search read them, agree with our own diagnostics: the ceiling is not the model's size or the
+  number of labels (a 330-million-parameter model scores 72.2 where a small one scores 70.6; 1M songs against
+  60k adds 0.4). The best published reader (78 weighted on GiantSteps Key) was taught on some 394,000 mostly
+  made songs.
 - Two experts agree on a pop song's key 98 percent of the time, so the pop fifth mistakes are not label noise.
 - On pop chord sheets, where a chord falls in the bar and in the loop tells home from its fifth (77 to 91
   percent); here bar position (X21), order (X23) and a bass branch (X22) were each tried and flat.
