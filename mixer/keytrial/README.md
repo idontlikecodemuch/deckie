@@ -313,7 +313,8 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x67.py`, `x67_theory_reader_look.md` | key look X67 (no verdict): can a fifth mistake be spotted from Deckie's own probabilities, and can open chord sheets of chart songs (McGill Billboard, the Rock Corpus) tell home from its fifth; on the public sets neither helps: a rule aimed at fifths shows fewer of them and more of the worse mistakes, and a reader built on the sheets' chord counts is right on 52 percent and adds nothing beside Deckie |
 | `kt_x68.py`, `x68_own_library_surest_look.md` | key look X68 (no verdict): how right Deckie's surest keys are on the owner's library by how many songs are shown a key, counted from X30's private sheets on the owner's Mac (no audio read, nothing trained or tuned, no cut-off chosen, totals only); the shipped file's surest 70 percent of songs are 80.0 percent right (73.6 to 86.0), level with all of Apple's keys (79.8) and behind Apple on those same songs (84.4) |
 | `kt_x69.py` | key trial X69: six changes to how the key model is taught, two of them new (clips mixed with a second clip in the same key; four windows of a song scored together as the reader averages them) and four standard (averaged weights, softened labels, stretch tilt and mask, whitened input), each screened on two seeds against the control, then every arm +0.3 points or better stacked and trained on four seeds as the candidate; results to come |
-| `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; library run to come |
+| `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
+| `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
 
 ## Protocol
@@ -1966,4 +1967,9 @@ read: 70.6. Keys a fifth away among the keys shown fall from 7.8 percent to 4.8.
 of Deckie's chosen half against every key Apple gives; on the very songs Deckie shows, Apple is right as often
 (84.0 against 83.5). And by the first labels, before the field's corrections, the shipped file is at 80 (79.1,
 77.5 to 80.7) and the control below it (77.5). At today's 0.50 both show about 77 percent of songs, 75 right.
-The library run is to come.
+
+On the owner's library (`x70_own_library_results.md`, one run on the Mac, 228 songs): **AT 80 and LEVEL with all
+of Apple's keys.** The shipped file at 0.71 shows a key on 60.5 percent of the songs and 81.2 percent of those
+are right (74.4 to 87.3); all of Apple's keys 79.8 (difference +1.3, -4.8 to +7.6); Apple on the songs shown
+87.0. Keys a fifth away among the keys shown: 2.2 percent, from 5.1 at 0.50. With 228 songs the interval is too
+wide to place it above 80.
