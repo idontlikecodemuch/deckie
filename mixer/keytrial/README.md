@@ -317,6 +317,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `x69_six_changes_results.md` | X69's and X71's tables |
 | (in `kt_x69.py`) | key trial X71: the arms of X69 that gave more right keys among the keys shown, in one recipe on four seeds; NOT SHOWN (-0.2 on the keys shown), the control stands |
 | `kt_x72.py` (and arm P in `kt_x69.py`) | key trial X72: made songs that follow pop's rules (the first 1,000 mixes of AAM, CC BY 4.0, each section's key written down by the program that made it), six spans in every training batch, four seeds against the control; NOT SHOWN (-0.1), the control stands |
+| `kt_x73.py` (and arms R and L in `kt_x69.py`) | key trial X73: the loop reader; the length of the music's repeating loop found from the spectrogram itself, and the model shown either a second plane in which only what repeats is left (R) or one averaged turn of the loop laid out the same whatever the tempo (L, a second reader beside the control); results to come |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -2034,3 +2035,28 @@ single-key spans (35.9 hours, half of them minor). Four seeds: exact key 64.1 ag
 (-0.1, -0.6 to +0.4); keys a fifth away 8.8 against 8.8; of the keys shown 72.2 against 72.4. GiantSteps Key
 rises (+2.2, +0.3 to +4.0), the fresh songs lean down (-0.5), GTZAN, the set nearest to pop, does not move
 (+0.0). Made pop songs join the earlier made songs: heard, learned, and no help on real music.
+
+## Key trial X73: the loop reader (Dec 17, 2026)
+
+`kt_x73.py` (the fold, the two candidates and the measures fixed at its top before any training). The owner
+chose this as the next build after X72. The search of Dec 16 found that on pop chord sheets a chord's place in
+the repeating loop tells home from its fifth (77 to 91 percent); bar position (X21), order (X23) and a bass
+branch (X22) were flat here, and none of them showed the model the loop.
+
+The loop's length needs no beat reader: music that repeats every P frames matches itself when slid by P. On
+100 GTZAN clips the fold finds loops of 2.6 to 11.5 seconds (middle 5.6) that match themselves 0.32 in the
+middle clip. Two candidates on seeds 400 and 1: **R**, a second input plane in which every frame is the
+average of the frames whole loops away, so chords and bass stay and the rest fades; **L**, the model shown only
+one averaged turn of the loop, 50 frames long whatever the tempo, as a second reader beside the control.
+
+Measures: exact key on the 7,370 clips. R against the control's same seeds. L by what it adds: the control's
+two with L's two, against the control's two with two ordinary models. A HELPS is confirmed on four seeds
+before anything is said to work.
+
+```bash
+python kt_x73.py selftest
+python kt_x69.py train <R|L> <400|1> --threads 1 && python kt_x69.py read <R|L> && python kt_x69.py tables
+python kt_x73.py tables        # -> x73_loop_reader_results.md
+```
+
+Results: to come.

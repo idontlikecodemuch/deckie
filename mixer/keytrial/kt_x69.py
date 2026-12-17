@@ -59,7 +59,7 @@ import numpy as np
 import kt, kt_x34 as X
 
 CACHE = X.CACHE; ARMS = {"M": "mashups", "B": "bags", "E": "averaged weights", "S": "softened labels", "A": "stretch, tilt and mask", "W": "whitened input"}
-EXTRA = {"P": "made pop songs (X72)"}; NAME = {**ARMS, **EXTRA}; SCREEN = ("400", "1"); MIX_SHARE, MIX_DB = 0.5, 6.0; BAG = 4; DECAY = 0.998; SOFT = 0.2; STRETCH_BY, TILT, MASK = 0.15, 0.6, (4, 16); JOIN = 0.3
+EXTRA = {"P": "made pop songs (X72)", "R": "the repeat plane (X73)", "L": "the loop alone (X73)"}; NAME = {**ARMS, **EXTRA}; SCREEN = ("400", "1"); MIX_SHARE, MIX_DB = 0.5, 6.0; BAG = 4; DECAY = 0.998; SOFT = 0.2; STRETCH_BY, TILT, MASK = 0.15, 0.6, (4, 16); JOIN = 0.3
 def pt(arms, seed): return os.path.join(CACHE, f"x69_{arms}_{seed}")
 
 def near():
@@ -92,6 +92,9 @@ def partner_shift(key, key2, lo, hi):
 
 def net(arms):
     import kt_cnn as C
+    if arms in ("R", "L"):
+        import kt_x73 as K73
+        return K73.net(arms)
     if "W" not in arms: return C.Net()
     class White(C.Net):
         def forward(self, x): return super().forward(x - x.mean(dim=2, keepdim=True))
@@ -167,7 +170,7 @@ def train(arms, seed, threads):
 def _read(job):
     arms, seed = job
     import torch, kt_cnn as C, kt_x4 as X4, kt_x35 as X35
-    torch.set_num_threads(1); m = net(arms); m.load_state_dict(torch.load(pt(arms, seed) + ".pt")); m.eval(); flat = None if "W" in arms else X4.folded(m)
+    torch.set_num_threads(1); m = net(arms); m.load_state_dict(torch.load(pt(arms, seed) + ".pt")); m.eval(); flat = None if any(c in arms for c in "WRL") else X4.folded(m)
     def whole(L126):                                                  # X4.shipped_scores' stretches, for a model the folded reader cannot hold
         n = L126.shape[0]; tot = np.zeros(24); ws = 0; a = 0
         with torch.no_grad():
