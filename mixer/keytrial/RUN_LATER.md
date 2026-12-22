@@ -1,29 +1,15 @@
 # Key model: what to run later, and what we know (Dec 22, 2026)
 
-One run waits for the owner's Mac. It gives totals only; no song, name or path leaves the Mac, nothing is trained on the
-library, and it changes nothing that ships. Runs A, B and C were made on Dec 22 (below).
+Nothing waits for the owner's Mac. Runs A, B, C and D were made on Dec 22; all gave totals only.
 
-## Run D: the chords and two neighbors together (X79; no drive, no audio read, about a minute)
-
-It reads the sheets runs B and C used. In the environment of run B, in a folder with this branch's scripts:
-
-```bash
-python kt_x79.py own
-```
-
-It writes `x79_own_library_results.md`. Then `tools/check-private.sh`, and commit only that file.
-
-**How to read it (fixed before the run).** The last line says READY TO BUILD if, on table A, the chords are above the
-shipped file on every song and the answers hold the right key on 80 percent or more. The songs are the same 228 as in
-runs B and C, so it says what a blend we may ship keeps of those gains; it is not new evidence for the chords.
-
-## What runs A, B and C said (228 songs)
+## What runs A, B, C and D said (228 songs)
 
 | Run | Question | Result | Word |
 |---|---|---|---|
 | A. X75 | Can the opening tell Deckie when to hide a key? | +0.0 (-5.1 to +2.9) | not shown; closed |
 | **B. X77** | Do the chords make the key right more often? | 72.8 against 68.9, **+3.9 (+0.4 to +7.5)**; Apple 79.8 | **HELPS** |
 | **C. X78** | When unsure, two neighboring keys? | an answer on **82.9** percent of songs against 60.5; it holds the right key on **83.6** against 81.2 | **WIN** |
+| **D. X79** | Chords and two keys together, in a blend that may ship? | one key 72.4 against 68.9, +3.5 (+0.0 to +7.0); an answer on **85.1** percent, holding the right key on **84.0** | **READY TO BUILD** |
 
 ## What we know so far
 
@@ -59,7 +45,12 @@ Percent of songs with the right key. Each row's own comparison is in its results
   fresh mixes: 85.5 percent of answers hold the right key on 82 percent of songs, and with the chords 87.6 on 88.
 - **The lean toward minor does not travel.** Fitted on one producer it cost 3 points on the free songs (X79).
 
+- **A second reader does not break the tie** (X81, a look): four more models, votes of the song's pieces and a specialist
+  trained on close calls each add one point or less. Only the opening helps, and only on the free songs.
+
 ## Not started
+
+- **Another version as a second photo.** Where the DJ holds two versions of a song, read both. Not sized yet.
 
 - **The listening check.** Deckie plays the home notes of its two or three likeliest keys under an unsure song and the
   DJ taps the one that fits. With a perfect ear and three choices, about 82 percent of the free songs would be right;
@@ -79,10 +70,10 @@ Percent of songs with the right key. Each row's own comparison is in its results
 2. Ship the tuning step for songs off concert pitch (X64): about +0.4.
 3. Where Apple's reader exists, use its agreement as a second opinion (X57).
 4. Show two neighboring keys when Deckie is unsure (X78): a WIN on the library. It needs a design for the screen.
-5. Build the chord reader into Deckie (X77, X79), if run D says ready. It learned only from CC BY 4.0 sets.
+5. Build the chord reader into Deckie (X77, X79): run D says ready. It learned only from CC BY 4.0 sets.
 
 ## If the cloud machine is gone
 
-Run D needs only the branch and the Mac. Making the bundle again needs everything under
+Making the bundle again needs everything under
 `README.md`'s data section and the commands of X34, X75 and X76, then `python kt_x77.py fit`; a remade file has another
 SHA-256 and would need its own test on the producer's tracks first.

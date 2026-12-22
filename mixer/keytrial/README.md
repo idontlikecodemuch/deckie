@@ -324,9 +324,10 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x76.py`, `x76_chord_order_results.md`, `x76_full_song_look.md` | key trial X76: the chords, read in order; a chord reader taught on 1,000 made songs with the chord known on every beat, and a home reader taught on open chord sheets with the chords in order, against the same reader with the order destroyed; no help by the plan |
 | `kt_x77.py`, `x77_producer_results.md`, `x77_own_library_results.md` | key trial X77: the song's opening and its chords beside the shipped reading, weights frozen on F, tested on X38's 265 tracks and on the owner's library; its trained numbers are in a file that is not committed; the chords HELP on the owner's library (+3.9, +0.4 to +7.5) after +2.3 on the 265 |
 | `kt_x78.py`, `x78_singer_results.md`, `x78_pairs_results.md` | key trial X78: ask the singer; the voice taken out of the mix and its tune followed, to settle a key against its fifth on F's 829 closest calls; NOT SHOWN, and no better than the shipped pick; beside it, two neighboring keys shown when one is unsure: a WIN on the owner's library |
-| `kt_x79.py`, `x79_free_songs_results.md` | key trial X79: the chord reader with a blend set only on songs that may be trained on, and two neighbors on top of it; the first blend HARMED (one producer's lean), the second, its lean set without labels, +1.9 on F as a look; the library to come |
+| `kt_x79.py`, `x79_free_songs_results.md`, `x79_own_library_results.md` | key trial X79: the chord reader with a blend set only on songs that may be trained on, and two neighbors on top of it; the first blend HARMED (one producer's lean), the second, its lean set without labels, +1.9 on F as a look and +3.5 (+0.0 to +7.0) on the owner's library: READY TO BUILD by its plan |
 | `kt_x80.py`, `x80_labels.tsv`, `x80_mixes_results.md` | key trial X80: a fresh test set, 135 full mixes by 54 makers who state the key; the chords +0.7 there, NOT SHOWN alone; for testing only, most are NonCommercial |
-| `RUN_LATER.md` | the run waiting for the owner's Mac, step by step, and what the last three said, with what is known and what is undecided (Dec 22, 2026) |
+| `kt_x81.py` | key look X81 (no verdict): a second reader to choose between two shown keys; nothing but the opening helps, and the opening is F's own habit |
+| `RUN_LATER.md` | what the last four runs on the owner's Mac said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -2225,7 +2226,10 @@ The lean was then set with no labels, so that the blend says minor as often as t
 it, a look and not a test: 68.1 on F against 66.1, +1.9 (+1.2 to +2.7), and on the half that did not choose the cuts an
 answer on 76.6 percent of songs, holding the right key on 83.3 (X78's rule: 74.8 and 81.7).
 
-Test 2, the owner's library: to come (Run D in `RUN_LATER.md`; about a minute, no drive).
+Test 2, the owner's library (`x79_own_library_results.md`, 228 songs, Dec 22): **READY TO BUILD by the plan.** One key on
+every song 72.4 against 68.9, +3.5 (+0.0 to +7.0; the interval touches zero, so by itself NOT SHOWN); Apple 79.8. With the rule an answer on 85.1
+percent of songs, holding the right key on 84.0 (X78's rule: 82.9 and 83.6; +2.2 of all songs, -1.8 to +6.1, NOT
+SHOWN). Inside its pairs the right key is one of the two 94.4 percent of the time. Apple's one key is right on 80.4 of the songs answered.
 
 ## Key trial X80: full mixes by many makers who state the key (Dec 22, 2026)
 
@@ -2248,3 +2252,21 @@ What is shown, on the 101 full keys: the shipped file at X70's cut 83.6 percent 
 92.9); X78's two neighbors 85.5 on 82 percent (75.3 to 94.1); X79's rule, chords and two neighbors, 87.6 on 88 percent (77.6 to
 95.8). A look after the verdict: as a share of all songs, X79's rule gives an answer holding the right key 6.9 points
 more often than X78's (+2.3 to +12.1).
+
+## Key look X81: a second reader for the tie (Dec 22, 2026)
+
+`kt_x81.py` (no verdict; no plan). On F, X79's rule shows a pair on 967 songs and the stated key is one of the two on 776. The
+first of the two is right on 69.1 percent of those. Which reader could choose better?
+
+| tie-breaker, fitted on F in ten folds | right | minus the blend's own first pick |
+|---|---:|---|
+| four more models of the same kind (a second read) | 68.8 | -0.3 (-1.4 to +1.0) |
+| votes of the song's pieces, and its ending | 69.2 | +0.1 (-1.0 to +1.3) |
+| a specialist trained only on these close calls, the song lined up on each key | 69.8 | +0.8 (-1.8 to +3.4) |
+| every reading but the opening | 70.1 | +1.0 (-1.0 to +3.1) |
+| the first 20 seconds | 74.4 | +5.3 (+2.3 to +8.1) |
+
+Only the opening helps, and it is F's habit: it lost ground on X38 (-0.8) and on the owner's library (-3.5). Six readers that hear the same
+recording are all wrong together on 12.5 percent of the pairs and all right on 33. The specialist is a small linear
+one on averaged pictures; a deep one with many more close calls was not tried. A tie-breaker should hear something else: the
+DJ's ear, another version of the song, or a model taught on one voice over different chords.
