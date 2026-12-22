@@ -30,7 +30,7 @@ it: 50 and 70 percent of songs shown, songs with a label other than Hooktheory's
 import os, sys, csv, json
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); SEED, DRAWS, CUT = 20261222, 10000, 0.71
-WEIGHTS = None        # constant, log-odds, opening's log-probability, opening agrees; from `fit`
+WEIGHTS = (0.6261, 0.5420, 0.5190, 0.2235)        # constant, log-odds, opening's log-probability, opening agrees; from `fit`
 
 def facts(P, first):
     """P: (n, 24) whole-song probabilities; first: (n, 24) the first piece's -> (n, 4)."""

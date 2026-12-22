@@ -319,7 +319,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x72.py` (and arm P in `kt_x69.py`) | key trial X72: made songs that follow pop's rules (the first 1,000 mixes of AAM, CC BY 4.0, each section's key written down by the program that made it), six spans in every training batch, four seeds against the control; NOT SHOWN (-0.1), the control stands |
 | `kt_x73.py` (and arms R and L in `kt_x69.py`) | key trial X73: the loop reader; the length of the music's repeating loop found from the spectrogram itself, and the model shown either a second plane in which only what repeats is left (R) or one averaged turn of the loop laid out the same whatever the tempo (L, a second reader beside the control); neither helps |
 | `x73_loop_reader_results.md` | X73's table for L as a second reader |
-| `kt_x74.py`, `x74_own_ear_results.md` | key trial X74: the model as its own ear; each of the three likeliest keys played under the song as a steady note or chord and the song read again (D), or the song lined up on each and compared with recordings of known key (N); and which 20 seconds tell the three apart best; results to come |
+| `kt_x74.py`, `x74_own_ear_results.md` | key trial X74: the model as its own ear; each of the three likeliest keys played under the song as a steady note or chord and the song read again (D), or the song lined up on each and compared with recordings of known key (N); and which 20 seconds tell the three apart best; neither ear helps |
 | `kt_x75.py`, `x75_opening_doubt_results.md`, `x75_own_library_results.md` | key trial X75: a song's opening as a reason to doubt; the key and probability left alone, and which keys are shown chosen by a score that also knows whether the first 20 seconds agree; fitted on F, tested once on the owner's library; results to come |
 | `kt_x76.py`, `x76_chord_order_results.md` | key trial X76: the chords, read in order; a chord reader taught on 1,000 made songs with the chord known on every beat, and a home reader taught on open chord sheets with the chords in order, against the same reader with the order destroyed; results to come |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
@@ -2085,7 +2085,13 @@ python kt_x74.py read dev && python kt_x74.py choose
 python kt_x74.py read F && python kt_x74.py tables        # -> x74_own_ear_results.md
 ```
 
-Results: to come.
+Results (`x74_own_ear_results.md`): **neither ear helps; the shipped order stands.** On F's 4,659 songs, the right
+key on every song: the shipped file's order 66.1; the sound 65.1, -1.1 (-1.6 to -0.5), HARMS; the picture 66.4,
++0.3 (-0.2 to +0.7), NOT SHOWN. The sound had gained 1.7 points on the development clips; it did so by calling more
+songs minor (F 53.7 percent against the shipped 49.2 and the labels' 48.6), X48's finding once more. The part of the
+song, a look on 1,713 unsure songs with the right key among the three: the opening alone puts the right one first on
+65.6 percent (the whole song 60.4), the second piece 54.6, the middle, the loudest and the ending 43 to 46. The
+opening's lead may be F's own (X63).
 
 ## Key trial X75: a song's opening as a reason to doubt (Dec 22, 2026)
 
@@ -2103,7 +2109,9 @@ python kt_x75.py own                                 # on the owner's Mac -> x75
 python kt_x75.py selftest
 ```
 
-Results: to come.
+The fit on F (`x75_opening_doubt_results.md`, 5-fold; it decides nothing): at as many keys as X70's cut-off shows,
+85.2 percent right against 83.5; at 70 percent of songs shown, 80.4 against 77.3. The weights are in `WEIGHTS`. The
+library's run is to come.
 
 ## Key trial X76: the chords, read in order (Dec 22, 2026)
 
