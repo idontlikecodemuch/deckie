@@ -1,6 +1,32 @@
 # Key model: what to run later, and what we know (Dec 22, 2026)
 
-Nothing waits for the owner's Mac. Runs A, B, C and D were made on Dec 22; all gave totals only.
+One run waits for the owner's Mac: Run E. It gives totals only; no song, name or path leaves the Mac, nothing is trained on
+the library, and it changes nothing that ships. Runs A, B, C and D were made on Dec 22 (below).
+
+## Run E: three questions at once (X82; needs the music drive)
+
+1. One key against Apple's at every share of songs shown, with and without the chords.
+2. A second photo: where the library holds another version of a song, does reading both help?
+3. The songs added on Dec 10, with the chords.
+
+In the environment of run B (the frozen bundle in place), in a folder with this branch's scripts:
+
+```bash
+python kt_x82.py count
+```
+
+This needs no drive. It says how many songs have another version and how many files the next step reads (at most
+three a song; run B read one a song).
+
+```bash
+python kt_x82.py own
+```
+
+It writes `x82_own_library_results.md` and can be started again where it stopped. Then `tools/check-private.sh`, and
+commit only that file.
+
+**How to read it (fixed before the run).** Only question 2 has a word: HELPS if the interval is above zero. With few
+songs it will be wide. 1 and 3 are looks.
 
 ## What runs A, B, C and D said (228 songs)
 
