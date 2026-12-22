@@ -319,6 +319,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x72.py` (and arm P in `kt_x69.py`) | key trial X72: made songs that follow pop's rules (the first 1,000 mixes of AAM, CC BY 4.0, each section's key written down by the program that made it), six spans in every training batch, four seeds against the control; NOT SHOWN (-0.1), the control stands |
 | `kt_x73.py` (and arms R and L in `kt_x69.py`) | key trial X73: the loop reader; the length of the music's repeating loop found from the spectrogram itself, and the model shown either a second plane in which only what repeats is left (R) or one averaged turn of the loop laid out the same whatever the tempo (L, a second reader beside the control); neither helps |
 | `x73_loop_reader_results.md` | X73's table for L as a second reader |
+| `kt_x74.py`, `x74_own_ear_results.md` | key trial X74: the model as its own ear; each of the three likeliest keys played under the song as a steady note or chord and the song read again (D), or the song lined up on each and compared with recordings of known key (N); and which 20 seconds tell the three apart best; results to come |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -2066,3 +2067,20 @@ control stands.** Seeds 400 and 1, 7,370 clips. R, the repeat plane: 63.7% again
 as a second reader beside the control: 64.1%, against 64.4% for the control with two ordinary models; the
 measure -0.3 (-0.7 to +0.1), NOT SHOWN. Neither moved the fifth-away errors down, which was the point of it.
 The reader finds the loop's length but not where it starts; no seeds 2 and 3 were trained, as nothing passed.
+
+## Key trial X74: the model as its own ear (Dec 22, 2026)
+
+`kt_x74.py` (the two ears, the rule and the test fixed at its top before any score). The owner asked whether a
+second run of the model could choose among the three likeliest keys the way a listener would, by trying each and
+keeping the one that fits. X28 (a second model on the song lined up on each candidate) and X48 (every other reader
+as a picker) did not beat the first reader's own order. Untried: playing each candidate's note or chord under the
+song and reading it again, and comparing the lined-up song with recordings of known key. Nothing is trained but the
+two or three weights of the rule, on the development clips; the test is F, once.
+
+```bash
+python kt_x74.py selftest
+python kt_x74.py read dev && python kt_x74.py choose
+python kt_x74.py read F && python kt_x74.py tables        # -> x74_own_ear_results.md
+```
+
+Results: to come.
