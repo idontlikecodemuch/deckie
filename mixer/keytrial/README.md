@@ -322,7 +322,8 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x74.py`, `x74_own_ear_results.md` | key trial X74: the model as its own ear; each of the three likeliest keys played under the song as a steady note or chord and the song read again (D), or the song lined up on each and compared with recordings of known key (N); and which 20 seconds tell the three apart best; neither ear helps |
 | `kt_x75.py`, `x75_opening_doubt_results.md`, `x75_own_library_results.md` | key trial X75: a song's opening as a reason to doubt; the key and probability left alone, and which keys are shown chosen by a score that also knows whether the first 20 seconds agree; fitted on F, tested once on the owner's library; results to come |
 | `kt_x76.py`, `x76_chord_order_results.md`, `x76_full_song_look.md` | key trial X76: the chords, read in order; a chord reader taught on 1,000 made songs with the chord known on every beat, and a home reader taught on open chord sheets with the chords in order, against the same reader with the order destroyed; no help by the plan |
-| `kt_x77.py`, `x77_producer_results.md`, `x77_own_library_results.md` | key trial X77: the song's opening and its chords beside the shipped reading, weights frozen on F, tested on X38's 265 tracks and on the owner's library; its trained numbers are in a file that is not committed; results to come |
+| `kt_x77.py`, `x77_producer_results.md`, `x77_own_library_results.md` | key trial X77: the song's opening and its chords beside the shipped reading, weights frozen on F, tested on X38's 265 tracks and on the owner's library; its trained numbers are in a file that is not committed; test 1 not shown, the library to come |
+| `RUN_LATER.md` | the two runs waiting for the owner's Mac, step by step, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -2156,4 +2157,10 @@ python kt_x77.py check                                 # on the owner's Mac: wha
 python kt_x77.py own && python kt_x77.py own-tables    # on the owner's Mac -> x77_own_library_results.md
 ```
 
-Results: to come.
+Test 1 (`x77_producer_results.md`; 265 tracks, the shipped file right on 71.3 percent): **NOT SHOWN.** The opening and
+the chords together, the measure, 72.5, +1.1 (-1.9 to +4.5). Of its parts the chords alone have 73.6, +2.3 (-0.0 to
++4.9), and the opening alone 70.6, -0.8 (-3.4 to +1.9): the opening's gain is F's own and the chords' may not be.
+After this and before any library song was read with it, test 2's measure was changed to the chords alone; the file's
+top says so.
+
+Test 2, the library: to come.

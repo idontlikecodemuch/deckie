@@ -24,6 +24,11 @@ and on the library Apple. About 265 and 228 songs give intervals of some four or
 is the likely word for a gain of two or three. One is not enough: the combination goes further only if test 2 says HELPS, or both
 tests lean the same way with neither below -1.
 
+CHANGED after test 1 and before any library song was read with this: test 1 gave CHORDS +2.3 (-0.0 to +4.9), OPENING
+-0.8 and the two together +1.1, so the opening is F's own habit, as X63 warned. Test 2's measure is therefore CHORDS;
+OPEN+CHORDS and OPENING stay in its table. The way on: CHORDS goes further if test 2 says HELPS, or if it is above
++1 there with the two tests pooled saying HELPS.
+
   python kt_x77.py fit                 weights on F, the bundle -> cache/x77_bundle.npz, its SHA-256
   python kt_x77.py producer            test 1 -> x77_producer_results.md
   python kt_x77.py check               on the owner's Mac: what `own` still needs, reading no music
@@ -73,7 +78,7 @@ def main_fit():
     for k in "HO": out.update({f"{k}/{q}": v.numpy() for q, v in torch.load(A.cache(f"x76_{k}.pt")).items()})
     np.savez(A.cache("x77_bundle.npz"), **out); print("sha256", hashlib.sha256(open(A.cache("x77_bundle.npz"), "rb").read()).hexdigest())
 
-def table(y, whole, first, ch, W, ap=None):
+def table(y, whole, first, ch, W, ap=None, measure="OPEN+CHORDS"):
     """-> lines, {arm: (difference, low, high)}."""
     import kt_x70 as K70
     n = len(y); a0 = whole.argmax(1); own = a0 == y; t0 = whole.max(1); k = int((t0 >= CUT).sum()); pc = lambda v: f"{100 * np.mean(v):.1f}"; f = lambda m: f"{m[0]:+.1f} ({m[1]:+.1f} to {m[2]:+.1f})"; res = {}
@@ -82,7 +87,7 @@ def table(y, whole, first, ch, W, ap=None):
     def shown(ok, s): rng = np.random.default_rng(A.SEED); g = lambda J: ok[J][D.surest(s[J], k)].mean() - own[J][D.surest(t0[J], k)].mean(); d = [g(rng.integers(0, n, n)) for _ in range(4000)]; return ok[D.surest(s, k)].mean(), (100 * g(np.arange(n)), 100 * np.percentile(d, 2.5), 100 * np.percentile(d, 97.5))
     for arm in ARMS:
         z = lsm(design(whole, first, ch, arm) @ W["w/" + arm]); a = z.argmax(1); ok = a == y; res[arm] = r = A.boot(ok.astype(float) - own); word = "HELPS" if r[1] > 0 else "HARMS" if r[2] < 0 else "NOT SHOWN"; s, d = shown(ok, z.max(1))
-        L.append(f"| {arm}{' (the measure)' if arm == 'OPEN+CHORDS' else ''} | {pc(ok)} | {f(r)} | {word} | {pc(K70.fifth(a, y))} | {100 * s:.1f} | {f(d)} |" + (f" {f(A.boot(ok.astype(float) - (ap == y)))} |" if ap is not None else ""))
+        L.append(f"| {arm}{' (the measure)' if arm == measure else ''} | {pc(ok)} | {f(r)} | {word} | {pc(K70.fifth(a, y))} | {100 * s:.1f} | {f(d)} |" + (f" {f(A.boot(ok.astype(float) - (ap == y)))} |" if ap is not None else ""))
     s, d = shown(own, D.facts(whole, first) @ np.array(D.WEIGHTS)); L += [f"| the shipped file's keys, chosen by X75's score | {pc(own)} | | | {pc(K70.fifth(a0, y))} | {100 * s:.1f} | {f(d)} |" + (" |" if ap is not None else ""), ""]; return L, res
 def _track(i):
     import kt_x38 as X38
@@ -130,8 +135,8 @@ def main_own_tables():
     every = [(s[0], s[4], s[5]) for s in X30.scored_songs()]; songs = [s for s in every if s[0] in first and s[0] in ch]; lists = {k: v[2] for k, v in X30.song_table(X30.load_matches(), "strict").items()}; L = ["# Key trial X77, test 2: the owner's library (written by kt_x77.py own-tables on the owner's Mac; totals only)", "", f"Weights frozen on F; nothing fitted here. {len(every) - len(songs)} of {len(every)} songs have no opening or chord reading and are left out.", ""]
     for title, sel in (("A. All the strict full-key songs (the measure)", songs), ("B. The songs with a label other than Hooktheory's", [s for s in songs if lists.get(s[0]) != ["Hooktheory"]])):
         kept = [i for i, _, _ in sel if i in deckie and X30.key_of_name(apple.get(i)) is not None and i in style]; T = X30.table_data(sel, deckie, apple, style); full = T["kind"] == "key"; assert len(kept) == len(T["y"]); ids = [i for i, m in zip(kept, full) if m]
-        t, r = table(T["y"][full], T["P"]["shipped"][full], np.array([first[i] for i in ids]), np.array([ch[i] for i in ids]), W, T["apple"][full]); L += [f"## {title}", ""] + t; word = word or r["OPEN+CHORDS"]
-    L.append(f"**Verdict by the plan: {'HELPS' if word[1] > 0 else 'HARMS' if word[2] < 0 else 'NOT SHOWN'}** (table A, OPEN+CHORDS).")
+        t, r = table(T["y"][full], T["P"]["shipped"][full], np.array([first[i] for i in ids]), np.array([ch[i] for i in ids]), W, T["apple"][full], "CHORDS"); L += [f"## {title}", ""] + t; word = word or r["CHORDS"]
+    L.append(f"**Verdict by the plan: {'HELPS' if word[1] > 0 else 'HARMS' if word[2] < 0 else 'NOT SHOWN'}** (table A, CHORDS).")
     open(os.path.join(HERE, "x77_own_library_results.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
 def selftest():
     rng = np.random.default_rng(3); n = 260; y = rng.integers(0, 24, n)
