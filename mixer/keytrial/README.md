@@ -328,7 +328,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x80.py`, `x80_labels.tsv`, `x80_mixes_results.md` | key trial X80: a fresh test set, 135 full mixes by 54 makers who state the key; the chords +0.7 there, NOT SHOWN alone; for testing only, most are NonCommercial |
 | `kt_x81.py` | key look X81 (no verdict): a second reader to choose between two shown keys; nothing but the opening helps, and the opening is F's own habit |
 | `kt_x82.py`, `x82_other_versions_results.md` | key trial X82: other versions of the same song as a second photo; on open mixes NOT SHOWN, and versions share a key too rarely to teach each other; the library part is Run E |
-| `kt_x83.py` | key trial X83: better ears for the chord reader, taught on three times the made songs and on real voices laid over them; planned |
+| `kt_x83.py`, `x83_better_ears_results.md` | key trial X83: better ears for the chord reader, taught on three times the made songs, or also on real voices laid over them; better on clips, NOT SHOWN on F (+0.1) |
 | `RUN_LATER.md` | the run waiting for the owner's Mac, and what the last four said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -2301,3 +2301,15 @@ F's 3,974 songs with an Apple key, one key on every song, X79's blend against Ap
 | 0.65 and over | 2,226 | 84.0 | 83.9 | about level | -4 |
 
 It is not one style: rock holds 37 percent of it, electronic 22, pop 11. X83 goes after the unsure songs through the chords.
+
+## Key trial X83: better ears for the chords (Dec 22, 2026)
+
+`kt_x83.py`, `x83_better_ears_results.md`. The chord reader taught again, on 2,700 made songs in place of 900 (M), and on the same with one
+of 553 CC BY solo voices laid over half of the windows (V). On the 2,711 development clips the chords alone find the key on
+50.5 percent (M), 48.4 (V) and 48.7 (X76's). M went to the test: on F, one key on every song, 68.1 against X79's 68.1,
++0.1 (-0.4 to +0.5): **NOT SHOWN**. On the unsure songs +0.4 (-1.2 to +2.1). Against Apple the picture is X79's: level up to 70
+percent of songs shown, 2.3 points behind on every song.
+
+What it says: M names 97.2 percent of the chords of held-out made songs, up from 95.5, and that bought nothing on real ones. More made
+music is not the way to the unsure songs. X79's chord reader stands and is the one to build. More human labels are not
+an obvious way either (X51: half of them taken away lowered nothing).

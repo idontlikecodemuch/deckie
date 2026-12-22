@@ -5,7 +5,7 @@ the library, and it changes nothing that ships. Runs A, B, C and D were made on 
 
 ## Run E: three questions at once (X82; needs the music drive)
 
-1. One key against Apple's at every share of songs shown, with and without the chords.
+1. One key against Apple's at every share of songs shown, with and without the chords, and where the gap lies.
 2. A second photo: where the library holds another version of a song, does reading both help?
 3. The songs added on Dec 10, with the chords.
 
@@ -75,6 +75,8 @@ Percent of songs with the right key. Each row's own comparison is in its results
   trained on close calls each add one point or less. Only the opening helps, and only on the free songs.
 
 - **Remixes cannot teach the key** (X82): another mix of the same voice has the labelled key 17 percent of the time.
+- **Better ears on made songs do not carry over** (X83): three times the made songs, F +0.1 (-0.4 to +0.5). Real voices laid over
+  them did not help either.
 - **The gap to Apple is in the unsure songs**: 90 percent of it on the quarter where Deckie gives its key less than 0.5.
 
 ## Not started

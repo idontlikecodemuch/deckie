@@ -24,7 +24,8 @@ TEST 2, the owner's library (`count`, `own`, on the owner's Mac; totals only). F
 other files in the crates with the same main artist and title (kt_x30's rules), another SHA-256, the three whose length
 differs most. Same rule, same measure, over songs. The same run answers two more questions, looks without a
 verdict: (a) one key against Apple's at every share of songs shown, with and without the chords; (b) the songs
-added on Dec 10, with the chords.
+added on Dec 10, with the chords. Added Dec 22 before the run: (c) where the gap to Apple's keys lies, by how sure the
+blend is and by kind of music.
 
 THE GATE. Teaching by versions (the next trial) starts only if in test 1 another version's key is the labelled one on
 half of them or more; below that the versions disagree too often to be each other's teacher.
@@ -128,6 +129,11 @@ def levels(y, whole, P, ap):
         for j in J: q = D75.surest(t[j], k); d1.append(ok[j][q].mean() - a[j][q].mean()); d2.append(ok[j][q].mean() - a[j].mean())
         g = lambda v, d: X.f((100 * v, 100 * np.percentile(d, 2.5), 100 * np.percentile(d, 97.5))); L.append(f"| {100 * s:.0f} | {pc(own[m0])} | {pc(ok[m])} | {pc(a[m])} | {g(ok[m].mean() - a[m].mean(), d1)} | {g(ok[m].mean() - a.mean(), d2)} |")
     return L + [""]
+def where(y, P, ap, kind):
+    ok, a, t = P.argmax(1) == y, ap == y, P.max(1); L = ["Where the gap lies, one key on every song, with the chords:", "", "| the songs | how many | Deckie | Apple | only Deckie right | only Apple right |", "|---|---:|---:|---:|---:|---:|"]
+    for nm, m in (("Deckie under 0.5 sure", t < .5), ("0.5 to 0.65", (t >= .5) & (t < .65)), ("0.65 and over", t >= .65), ("club music", kind == "club"), ("other music", kind == "other"), ("kind unclear", kind == "unclear")):
+        if m.any(): L.append(f"| {nm} | {m.sum()} | {pc(ok[m])} | {pc(a[m])} | {(ok & ~a & m).sum()} | {(a & ~ok & m).sum()} |")
+    m = a & ~ok; w = [relation(int(p), int(k)) for p, k in zip(P.argmax(1)[m], y[m])]; return L + ["", f"On the {m.sum()} songs only Apple has right, Deckie's key is: " + ", ".join(f"{k} {sum(x == k for x in w)}" for k in ("a fifth away", "the relative", "the other mode", "elsewhere")) + ".", ""]
 def sheet(p): return {r["song"]: r for r in csv.DictReader(open(p), delimiter="\t")} if os.path.exists(p) else {}
 def vec(r, h=""): return [float(r[f"{h}p{k}"]) for k in range(24)]
 def read_into(p, todo):
@@ -144,8 +150,8 @@ def read_into(p, todo):
             if n % 25 == 0: print(f"{n}/{len(todo)}", flush=True)
     print(f"{bad} of {len(todo)} files not read or not found"); return sheet(p), bad
 def main_own():
-    X30, deckie, apple, _, _ = G.own_songs(); d = G.own_dir(); ch = sheet(os.path.join(d, "chords.tsv")); roots = [r for r in X30.config()["roots"] if os.path.isdir(r)]; songs = [(s[0], s[5]) for s in X30.scored_songs() if s[4] == "key" and s[0] in ch and s[0] in deckie and X30.key_of_name(apple.get(s[0])) is not None]
-    ids = [i for i, _ in songs]; y = np.array([k for _, k in songs]); whole = np.array([deckie[i] for i in ids]); P = X.blend(whole, np.array([vec(ch[i]) for i in ids]), X.WEIGHTS); ap = np.array([X30.key_of_name(apple[i]) for i in ids]); L = ["# Key trial X82, test 2: the owner's library (written by kt_x82.py own on the owner's Mac; totals only)", "", "No number is fitted here.", "", "## A. One key against Apple's, at every share of songs shown (a look)", ""] + levels(y, whole, P, ap)
+    X30, deckie, apple, style, _ = G.own_songs(); d = G.own_dir(); ch = sheet(os.path.join(d, "chords.tsv")); roots = [r for r in X30.config()["roots"] if os.path.isdir(r)]; songs = [(s[0], s[5]) for s in X30.scored_songs() if s[4] == "key" and s[0] in ch and s[0] in deckie and X30.key_of_name(apple.get(s[0])) is not None]
+    ids = [i for i, _ in songs]; y = np.array([k for _, k in songs]); whole = np.array([deckie[i] for i in ids]); P = X.blend(whole, np.array([vec(ch[i]) for i in ids]), X.WEIGHTS); ap = np.array([X30.key_of_name(apple[i]) for i in ids]); L = ["# Key trial X82, test 2: the owner's library (written by kt_x82.py own on the owner's Mac; totals only)", "", "No number is fitted here.", "", "## A. One key against Apple's, at every share of songs shown (a look)", ""] + levels(y, whole, P, ap) + where(y, P, ap, np.array([X30.kind_of(*style[i]) if i in style else 'unclear' for i in ids]))
     if not roots: sys.exit("no audio root is connected (OWN/config.json, roots)")
     O = pairs_own(); find = lambda q: next((os.path.join(r, q["rel"]) for r in roots if os.path.exists(os.path.join(r, q["rel"]))), ""); todo = {q["sha256"][:16]: find(q) for i in ids for q, _ in O.get(i, [])}; S, bad = read_into(os.path.join(d, "x82_versions.tsv"), sorted(todo.items())); key = lambda r: X.blend(np.array([vec(r)]), np.array([vec(r, "c")]), X.WEIGHTS)[0]
     got = [[(key(S[q["sha256"][:16]]), far) for q, far in O.get(i, []) if q["sha256"][:16] in S] for i in ids]; L += ["## B. Another version of the same song (the measure)", "", f"{len(todo)} other versions wanted, {bad} not read or not found.", "", "| the songs | how many | the song alone, right | with its other versions, right | together minus alone | word | Apple |", "|---|---:|---:|---:|---|---|---:|"]
@@ -164,5 +170,5 @@ def main_own():
 def selftest():
     assert relation(0, 0) == "the same key" and relation(7, 0) == "a fifth away" and relation(21, 0) == "the relative" and relation(0, 21) == "the relative" and relation(12, 0) == "the other mode" and relation(2, 0) == "elsewhere"
     e = np.full(24, .01); a, b = e.copy(), e.copy(); a[[0, 7]] = .42, .36; b[[0, 7]] = .2, .58; assert a.argmax() == 0 and together(a, [b]).argmax() == 7 and np.allclose(together(a, []), a / a.sum()) and abs(together(a, [b, a]).sum() - 1) < 1e-9
-    rng = np.random.default_rng(1); y = rng.integers(0, 24, 120); mk = lambda q: np.array([(lambda p, k: (p + 2 * rng.random() * np.eye(24)[k]) / (p + 0).sum())(rng.dirichlet(np.ones(24)), k if rng.random() < q else (k + 7) % 12) for k in y]); L = levels(y, mk(.6), mk(.8), np.where(rng.random(120) < .7, y, 0)); assert len(L) == 5 + len(SHARES) and len({l.count("|") for l in L if l.startswith("|")}) == 1; print("\n".join(L)); print("selftest passes")
+    rng = np.random.default_rng(1); y = rng.integers(0, 24, 120); mk = lambda q: np.array([(lambda p, k: (p + 2 * rng.random() * np.eye(24)[k]) / (p + 0).sum())(rng.dirichlet(np.ones(24)), k if rng.random() < q else (k + 7) % 12) for k in y]); L = levels(y, mk(.6), mk(.8), np.where(rng.random(120) < .7, y, 0)); assert "how many" in where(y, mk(.8), y.copy(), np.array(["club", "other"] * 60))[2]; assert len(L) == 5 + len(SHARES) and len({l.count("|") for l in L if l.startswith("|")}) == 1; print("\n".join(L)); print("selftest passes")
 if __name__ == "__main__": {"sources": main_sources, "read": main_read, "tables": main_tables, "count": main_count, "own": main_own, "selftest": selftest}[(sys.argv[1:] or ["selftest"])[0]]()

@@ -2,6 +2,7 @@
 
 A plan, not a decision. Nothing here is built. The numbers behind it are key trials X77 to X79
 (`mixer/keytrial/README.md`); X79's plan ended READY TO BUILD on the owner's library.
+X83 tried to better the chord reader and did not, so X79's is the one to build.
 
 **What the DJ does: nothing.** Deckie reads the file and gives its answer. No listening check, no tap, no question.
 
