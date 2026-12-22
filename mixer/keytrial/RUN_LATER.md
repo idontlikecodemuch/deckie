@@ -132,6 +132,8 @@ Percent of songs with the right key. Each row's own comparison is in its results
 - **Swap the furniture.** One vocal over different chords: what stays put is home. The open vocals site ccMixter lists
   about 1,480 voice-only uploads and 4,401 remixes marked CC BY, which the repository's rules let us train on. Few state a key (80 of
   the voices), so the training would have to work without labels.
+  Deckie already names the home note of a clean solo voice on 80 percent of 69 such recordings (62 on the 32 not by one
+  prolific singer), so the voice does carry home.
 
 ## Decisions waiting for the owner
 

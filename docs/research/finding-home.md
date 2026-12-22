@@ -77,6 +77,19 @@ Ideas 1, 2 and 4 are key trial X78 (`mixer/keytrial/kt_x78.py`). Voice-separatio
 band about two times in three. So the divorce is real and common here, but the label mostly belongs to the band. Part of
 that may be the separator, which leaks and smears the voice.
 
+**Does a clean voice know home?** A look, not a trial: 69 voice-only recordings by 16 singers from the same site, each with
+one home note stated by the uploader, nothing separated. The throwaway script is not kept.
+
+| the home note, percent named right | all 69 | the one singer with most (37) | the other 15 singers (32) |
+|---|---:|---:|---:|
+| Deckie, reading the voice | 80 (69 to 88) | 95 | 62 (45 to 77) |
+| the note the tune works on | 43 | 51 | 34 |
+| the note it rests on | 46 | 65 | 25 |
+
+Chance is 8. So a voice with no band often gives its home away, though half the evidence is one singer, and
+counting working or resting notes finds far less than Deckie does. These songs were not picked for being hard and X78's were, so
+the gap does not say how much the separator loses. It does make idea 3 more plausible: the voice carries home by itself.
+
 ## Open questions
 
 - Where could this song stop?
