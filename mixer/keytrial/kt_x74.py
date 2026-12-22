@@ -31,6 +31,8 @@ THE PART OF THE SONG (a look, no verdict). For a person's ear, on F's unsure son
 how often each 20-second piece, read alone (X63's saved readings), ranks the right one first of the three: the opening,
 the second piece, the middle, the loudest, the ending, and the piece in which S is surest between the three. X63 found
 that F's openings are unusually telling and the owner's library's are not, so the opening's figure is F's own.
+Corrected before the tables ran: X63's saved readings are the control's four models' (X34), not the shipped file's, so
+the pieces take the control's lean and the whole song they are set against is the control's too (its pieces pooled).
 
   python kt_x74.py selftest
   python kt_x74.py read dev|F [--jobs 4]     # readings -> cache/x74_*.npz (F reads only the settings dev chose)
@@ -177,11 +179,11 @@ def main_tables():
         q[:, 12:] += LEAN(); a = np.expm1(np.load(X35.feat(str(F[i]["id"])))["L"].astype(np.float32)).sum(1); st = K63.cuts(len(a), 100); loud = [a[s:s + 100].mean() for s in st][:n]
         r = lsm(q[:, Z["cand"][i]]); s2 = np.sort(r, 1); at = [0, 1, n // 2, int(np.argmax(loud)), n - 1, int((s2[:, -1] - s2[:, -2]).argmax())]
         for nm, k in zip(names, at): hit.setdefault(nm, []).append(r[k].argmax() == h[i])
-        hit.setdefault(names[-1], []).append(h[i] == 0)
+        hit.setdefault(names[-1], []).append(lsm(q.mean(0))[Z["cand"][i]].argmax() == h[i])
     L += ["", f"The part of the song (a look): {len(hit[names[0]])} unsure songs with the right key among the three and at least four pieces; one 20-second piece read alone ranks the right key first of the three:", "", "| piece | right | against the whole song |", "|---|---:|---|"]
     for nm in names: v = np.array(hit[nm], float); m, lo, hi = boot(v - np.array(hit[names[-1]], float)); L.append(f"| {nm} | {100 * v.mean():.1f} | {'' if nm == names[-1] else f'{m:+.1f} ({lo:+.1f} to {hi:+.1f})'} |")
     open(os.path.join(HERE, "x74_own_ear_results.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
-def LEAN(): import kt_x10 as X10; return X10.published()[1]
+def LEAN(): import kt_x34 as X; return X.lean_of(1)
 
 def selftest():
     import kt_x4 as X4, kt_x10 as X10, kt_cnn as C, kt_extract as E

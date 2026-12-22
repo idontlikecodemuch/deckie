@@ -320,6 +320,8 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x73.py` (and arms R and L in `kt_x69.py`) | key trial X73: the loop reader; the length of the music's repeating loop found from the spectrogram itself, and the model shown either a second plane in which only what repeats is left (R) or one averaged turn of the loop laid out the same whatever the tempo (L, a second reader beside the control); neither helps |
 | `x73_loop_reader_results.md` | X73's table for L as a second reader |
 | `kt_x74.py`, `x74_own_ear_results.md` | key trial X74: the model as its own ear; each of the three likeliest keys played under the song as a steady note or chord and the song read again (D), or the song lined up on each and compared with recordings of known key (N); and which 20 seconds tell the three apart best; results to come |
+| `kt_x75.py`, `x75_opening_doubt_results.md`, `x75_own_library_results.md` | key trial X75: a song's opening as a reason to doubt; the key and probability left alone, and which keys are shown chosen by a score that also knows whether the first 20 seconds agree; fitted on F, tested once on the owner's library; results to come |
+| `kt_x76.py`, `x76_chord_order_results.md` | key trial X76: the chords, read in order; a chord reader taught on 1,000 made songs with the chord known on every beat, and a home reader taught on open chord sheets with the chords in order, against the same reader with the order destroyed; results to come |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -2081,6 +2083,40 @@ two or three weights of the rule, on the development clips; the test is F, once.
 python kt_x74.py selftest
 python kt_x74.py read dev && python kt_x74.py choose
 python kt_x74.py read F && python kt_x74.py tables        # -> x74_own_ear_results.md
+```
+
+Results: to come.
+
+## Key trial X75: a song's opening as a reason to doubt (Dec 22, 2026)
+
+`kt_x75.py` (the score and the test fixed at its top before the fit and before any library song is scored with it).
+X63 let a song's opening choose the key, which helped on F and not on the owner's library. Here the key is left alone
+and the opening only says how far to trust it. On F, where the score is fitted, that looks worth some ten more songs
+shown in a hundred at the same share right; F decides nothing, because F's openings are unusually telling. The test
+is the owner's library, once, from the private sheets X30 and X63 left on the Mac (no audio read, totals only). Known
+against it beforehand: X63's table there has songs whose opening and rest agree right on 77.0 percent, no better than
+the shipped file's own surest.
+
+```bash
+python kt_x75.py read && python kt_x75.py fit        # -> x75_opening_doubt_results.md; the weights go into WEIGHTS
+python kt_x75.py own                                 # on the owner's Mac -> x75_own_library_results.md
+python kt_x75.py selftest
+```
+
+Results: to come.
+
+## Key trial X76: the chords, read in order (Dec 22, 2026)
+
+`kt_x76.py` (the two readers, the control, the gates and the test fixed at its top before any training). X67 counted
+the chords it heard and lost to the shipped file. Here the chords are heard by a reader taught on full mixes with the
+chord known on every beat (AAM, CC BY 4.0) and read in order by a small network taught on open chord sheets (McGill
+Billboard, CC0; Rock Corpus, CC BY 4.0). The control is the same network with the order destroyed. The test is X74's:
+choosing among the shipped file's three likeliest keys on F.
+
+```bash
+python kt_x76.py selftest
+python kt_x76.py chords && python kt_x76.py order
+python kt_x76.py read dev && python kt_x76.py read F && python kt_x76.py tables   # after X74's readings
 ```
 
 Results: to come.
