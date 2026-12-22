@@ -74,6 +74,9 @@ Percent of songs with the right key. Each row's own comparison is in its results
 - **A second reader does not break the tie** (X81, a look): four more models, votes of the song's pieces and a specialist
   trained on close calls each add one point or less. Only the opening helps, and only on the free songs.
 
+- **Remixes cannot teach the key** (X82): another mix of the same voice has the labelled key 17 percent of the time.
+- **The gap to Apple is in the unsure songs**: 90 percent of it on the quarter where Deckie gives its key less than 0.5.
+
 ## Not started
 
 - **Another version as a second photo.** Where the DJ holds two versions of a song, read both. Not sized yet.

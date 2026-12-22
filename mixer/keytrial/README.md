@@ -327,7 +327,9 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x79.py`, `x79_free_songs_results.md`, `x79_own_library_results.md` | key trial X79: the chord reader with a blend set only on songs that may be trained on, and two neighbors on top of it; the first blend HARMED (one producer's lean), the second, its lean set without labels, +1.9 on F as a look and +3.5 (+0.0 to +7.0) on the owner's library: READY TO BUILD by its plan |
 | `kt_x80.py`, `x80_labels.tsv`, `x80_mixes_results.md` | key trial X80: a fresh test set, 135 full mixes by 54 makers who state the key; the chords +0.7 there, NOT SHOWN alone; for testing only, most are NonCommercial |
 | `kt_x81.py` | key look X81 (no verdict): a second reader to choose between two shown keys; nothing but the opening helps, and the opening is F's own habit |
-| `RUN_LATER.md` | what the last four runs on the owner's Mac said, with what is known and what is undecided (Dec 22, 2026) |
+| `kt_x82.py`, `x82_other_versions_results.md` | key trial X82: other versions of the same song as a second photo; on open mixes NOT SHOWN, and versions share a key too rarely to teach each other; the library part is Run E |
+| `kt_x83.py` | key trial X83: better ears for the chord reader, taught on three times the made songs and on real voices laid over them; planned |
+| `RUN_LATER.md` | the run waiting for the owner's Mac, and what the last four said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -2270,3 +2272,32 @@ Only the opening helps, and it is F's habit: it lost ground on X38 (-0.8) and on
 recording are all wrong together on 12.5 percent of the pairs and all right on 33. The specialist is a small linear
 one on averaged pictures; a deep one with many more close calls was not tried. A tie-breaker should hear something else: the
 DJ's ear, another version of the song, or a model taught on one voice over different chords.
+
+## Key trial X82: other versions of the same song (Dec 22, 2026)
+
+`kt_x82.py`, test 1 (`x82_other_versions_results.md`). X80's labelled mixes, each read together with up to four other
+mixes of the same voice, equal say. On the 76 mixes that have one: 76.3 against 73.7 alone, +2.6 (-7.9 to +13.4): **NOT
+SHOWN**. The voice alone added to the mix: -1.3 (-11.1 to +8.1), NOT SHOWN.
+
+**The versions do not share a key.** Another mix's key is the labelled one on 16.8 percent; the gate asked for 50, so teaching by
+versions does not start and the 4,401 CC BY remixes stay where they are. Checked after the verdict, because so low a number could be a
+mistake in the pairing: four pairs looked up again by hand were right; two other mixes of one voice share a key 27 percent of the
+time, and 46 percent where Deckie is sure of both. The labelled mixes may move more than most, since a maker who changes the
+key is likelier to write it down. In nine pairs of keys the versions chose the right one eight times where Deckie's first
+choice had five: too few to say anything.
+
+Test 2, versions in the owner's library, waits for the Mac (Run E). A DJ's versions of a song are mostly one recording edited, not
+a new song around an old voice, so test 1 does not answer it.
+
+## Where the gap to Apple is (Dec 22, 2026; a look)
+
+F's 3,974 songs with an Apple key, one key on every song, X79's blend against Apple: 68.3 and 70.6. By how sure the blend is:
+
+| the blend's own probability | songs | Deckie | Apple | difference | share of the gap |
+|---|---:|---:|---:|---|---:|
+| under 0.35 | 341 | 28.2 | 36.7 | -8.5 (-14.1 to -2.9) | 32 |
+| 0.35 to 0.5 | 700 | 45.7 | 53.3 | -7.6 (-11.3 to -4.0) | 58 |
+| 0.5 to 0.65 | 707 | 60.3 | 62.2 | -2.0 (-5.1 to +1.1) | 15 |
+| 0.65 and over | 2,226 | 84.0 | 83.9 | about level | -4 |
+
+It is not one style: rock holds 37 percent of it, electronic 22, pop 11. X83 goes after the unsure songs through the chords.
