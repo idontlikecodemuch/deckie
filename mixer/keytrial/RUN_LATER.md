@@ -40,10 +40,11 @@ Percent of songs with the right key. Each row's own comparison is in its results
 | X77: opening and chords, frozen (that test's measure) | 265 producer's tracks | 71.3 | 72.5 | not shown, +1.1 (-1.9 to +4.5) |
 | X77: opening, frozen | 265 producer's tracks | 71.3 | 70.6 | not shown, -0.8 (-3.4 to +1.9) |
 | **X77: chords, frozen** | 228 songs of the owner's library | 68.9 | **72.8** | **helps, +3.9 (+0.4 to +7.5)** |
+| X80: chords, a blend that may ship | 135 mixes by 54 makers | 73.3 | 74.1 | not shown, +0.7 (-2.5 to +4.3) |
 | X79 look: chords, a blend that may ship | 4,659 free songs | 66.1 | 68.1 | a lead only, +1.9 (+1.2 to +2.7) |
 | X78: the singer alone, taken out of the mix | 432 sung close calls between a key and its fifth | 68.8 | 67.6 | not shown |
 
-- **The chords work.** They held up on songs from two other sources, +3.0 pooled (about +0.9 to +5.1). The opening did
+- **The chords work, by a little.** Three tests on songs from other sources give +2.5 pooled (about +0.7 to +4.3, 628 songs). The opening did
   not: its gain is a habit of the free song set.
 - **The chords need whole songs.** On 30-second clips they add nothing.
 - **The biggest failure is the home note, not the notes.** In about two thirds of its mistakes Deckie's key shares at
@@ -54,7 +55,8 @@ Percent of songs with the right key. Each row's own comparison is in its results
   points to Deckie. In 64 percent of its fifth mistakes those clues point the wrong way too.
 - **The singer does not settle it either** (X78). Nor does the song's last note (`docs/research/finding-home.md`).
 - **Two neighbors when unsure work** (X78): on the library an answer on 82.9 percent of songs instead of 60.5, holding the
-  right key on 83.6 instead of 81.2. A pair says less than one key, so this is not the same kind of right.
+  right key on 83.6 instead of 81.2. A pair says less than one key, so this is not the same kind of right. On X80's
+  fresh mixes: 85.5 percent of answers hold the right key on 82 percent of songs, and with the chords 87.6 on 88.
 - **The lean toward minor does not travel.** Fitted on one producer it cost 3 points on the free songs (X79).
 
 ## Not started

@@ -325,6 +325,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x77.py`, `x77_producer_results.md`, `x77_own_library_results.md` | key trial X77: the song's opening and its chords beside the shipped reading, weights frozen on F, tested on X38's 265 tracks and on the owner's library; its trained numbers are in a file that is not committed; the chords HELP on the owner's library (+3.9, +0.4 to +7.5) after +2.3 on the 265 |
 | `kt_x78.py`, `x78_singer_results.md`, `x78_pairs_results.md` | key trial X78: ask the singer; the voice taken out of the mix and its tune followed, to settle a key against its fifth on F's 829 closest calls; NOT SHOWN, and no better than the shipped pick; beside it, two neighboring keys shown when one is unsure: a WIN on the owner's library |
 | `kt_x79.py`, `x79_free_songs_results.md` | key trial X79: the chord reader with a blend set only on songs that may be trained on, and two neighbors on top of it; the first blend HARMED (one producer's lean), the second, its lean set without labels, +1.9 on F as a look; the library to come |
+| `kt_x80.py`, `x80_labels.tsv`, `x80_mixes_results.md` | key trial X80: a fresh test set, 135 full mixes by 54 makers who state the key; the chords +0.7 there, NOT SHOWN alone; for testing only, most are NonCommercial |
 | `RUN_LATER.md` | the run waiting for the owner's Mac, step by step, and what the last three said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -2225,3 +2226,25 @@ it, a look and not a test: 68.1 on F against 66.1, +1.9 (+1.2 to +2.7), and on t
 answer on 76.6 percent of songs, holding the right key on 83.3 (X78's rule: 74.8 and 81.7).
 
 Test 2, the owner's library: to come (Run D in `RUN_LATER.md`; about a minute, no drive).
+
+## Key trial X80: full mixes by many makers who state the key (Dec 22, 2026)
+
+`kt_x80.py` (plan committed before any label was settled; `x80_labels.tsv` committed before any of the music was fetched).
+ccMixter's remixes whose text answers a search for a key were listed (1,706), those naming one home note picked by rule
+(260), and each one's words read by the assistant that ran this, with no reader's answer seen: 177 kept, 145 after a limit of ten a maker. One could not be
+fetched and nine could not be decoded, which leaves **135 mixes by 54 makers**, 101 with a full key. The music was
+deleted once read. Most of it is NonCommercial: for testing only, never for training.
+
+```bash
+python kt_x80.py catalog && python kt_x80.py candidates     # words only; then the labels are settled by reading
+python kt_x80.py read && python kt_x80.py tables            # -> x80_mixes_results.md
+```
+
+**NOT SHOWN** alone: X79's blend 74.1 against the shipped file's 73.3, +0.7 (-2.5 to +4.3, over makers); X77's blend the same.
+X77's blend over its three tests (X38, the library, this; 628 songs): +2.5 (about +0.7 to +4.3). So the chords' gain
+stands, smaller than on the library.
+
+What is shown, on the 101 full keys: the shipped file at X70's cut 83.6 percent right on 66 percent of songs (73.0 to
+92.9); X78's two neighbors 85.5 on 82 percent (75.3 to 94.1); X79's rule, chords and two neighbors, 87.6 on 88 percent (77.6 to
+95.8). A look after the verdict: as a share of all songs, X79's rule gives an answer holding the right key 6.9 points
+more often than X78's (+2.3 to +12.1).
