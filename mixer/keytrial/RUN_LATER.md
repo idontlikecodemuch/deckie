@@ -97,6 +97,7 @@ Percent of songs with the right key. Each row's own comparison is in its results
 | **X77: chords, frozen** | 265 producer's tracks | 71.3 | **73.6** | not shown, +2.3 (-0.0 to +4.9) |
 | X77: opening and chords, frozen (that test's measure) | 265 producer's tracks | 71.3 | 72.5 | not shown, +1.1 (-1.9 to +4.5) |
 | X77: opening, frozen | 265 producer's tracks | 71.3 | 70.6 | not shown, -0.8 (-3.4 to +1.9) |
+| X78: the singer alone, taken out of the mix | 432 sung close calls between a key and its fifth | 68.8 | 67.6 | not shown |
 
 - **The chords are the lead.** They held up on songs from another source. The opening did not: its gain is a habit of
   the free song set, as X63 found on the library.
@@ -107,6 +108,9 @@ Percent of songs with the right key. Each row's own comparison is in its results
 - **Making known clues louder does not help.** A look at 3,480 choices between a key and its fifth: the bass, the one
   note that differs and the bass's moves are each right 72 to 75 percent of the time alone, and each adds 0.1 to 0.2
   points to Deckie. In 64 percent of its fifth mistakes those clues point the wrong way too.
+- **The singer does not settle it either** (X78). Nor does the song's last note (`docs/research/finding-home.md`).
+- **Two neighbors when unsure look useful** (X78, a look on the free songs): an answer on 75 percent of songs instead of
+  52, holding the right key on 82 percent instead of 84.
 
 ## Not started
 
@@ -115,12 +119,17 @@ Percent of songs with the right key. Each row's own comparison is in its results
   with an ear right nine times in ten, about 78. It needs a small page and a few listeners. Which part of the song to
   play is open: the loudest part was the worst for the model, and the opening's lead may be the song set's own.
 
+- **Swap the furniture.** One vocal over different chords: what stays put is home. The open vocals site ccMixter lists
+  about 1,480 voice-only uploads and 4,401 remixes marked CC BY, which the repository's rules let us train on. Few state a key (80 of
+  the voices), so the training would have to work without labels.
+
 ## Decisions waiting for the owner
 
 1. Ship the stricter cut-off of 0.71 (X70): on the library a key on 60.5 percent of songs, 81.2 percent of them right,
    level with Apple's 79.8 on every song.
 2. Ship the tuning step for songs off concert pitch (X64): about +0.4.
 3. Where Apple's reader exists, use its agreement as a second opinion (X57).
+4. Show two neighboring keys when Deckie is unsure (X78). It has not been tried on the library.
 
 ## If the cloud machine is gone
 

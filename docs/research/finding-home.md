@@ -64,9 +64,21 @@ for a single voice does not carry to a full mix. Either pop does not end at home
 Ideas 1, 2 and 4 are key trial X78 (`mixer/keytrial/kt_x78.py`). Voice-separation weights have unsettled license terms
 [17], so X78 may judge the idea but nothing in it can ship as it stands.
 
+## What happened when we tried them
+
+| idea | what we saw | word |
+|---|---|---|
+| 1. Ask the singer | on 432 sung close calls the singer alone is right on 57.6 percent, the band on 66.4, Deckie on 68.8; adding the singer does not beat Deckie's own pick | not shown |
+| 2. The office or the house | the note the tune rests on is home in 22 percent and the fifth in 29; the note it works on, 20 and 28 | no better than counting |
+| 3. Swap the furniture | not tested. ccMixter lists about 1,480 voice-only uploads and 4,401 remixes marked CC BY, which our rules let us train on; about 80 of the voices state one home | possible |
+| 4. Show the street | an answer on 75 percent of songs instead of 52, holding the right key on 82 percent instead of 84 | useful, a look only |
+
+**Do singer and band agree?** On these close calls they differ on half the songs, and the stated key then follows the
+band about two times in three. So the divorce is real and common here, but the label mostly belongs to the band. Part of
+that may be the separator, which leaks and smears the voice.
+
 ## Open questions
 
-- Do the singer and the band agree on home, and when they do not, whom does the stated key follow?
 - Where could this song stop?
 - Does every song have one home? On our fifth mistakes with an Apple reading, Apple names the same "wrong" key 49 percent of
   the time and the stated key 36 percent. Some labels may be wrong, or have two fair answers. Only ears can say.

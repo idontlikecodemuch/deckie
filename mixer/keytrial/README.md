@@ -323,6 +323,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x75.py`, `x75_opening_doubt_results.md`, `x75_own_library_results.md` | key trial X75: a song's opening as a reason to doubt; the key and probability left alone, and which keys are shown chosen by a score that also knows whether the first 20 seconds agree; fitted on F, tested once on the owner's library; results to come |
 | `kt_x76.py`, `x76_chord_order_results.md`, `x76_full_song_look.md` | key trial X76: the chords, read in order; a chord reader taught on 1,000 made songs with the chord known on every beat, and a home reader taught on open chord sheets with the chords in order, against the same reader with the order destroyed; no help by the plan |
 | `kt_x77.py`, `x77_producer_results.md`, `x77_own_library_results.md` | key trial X77: the song's opening and its chords beside the shipped reading, weights frozen on F, tested on X38's 265 tracks and on the owner's library; its trained numbers are in a file that is not committed; test 1 not shown, the library to come |
+| `kt_x78.py`, `x78_singer_results.md`, `x78_pairs_results.md` | key trial X78: ask the singer; the voice taken out of the mix and its tune followed, to settle a key against its fifth on F's 829 closest calls; NOT SHOWN, and no better than the shipped pick; beside it, two neighboring keys shown when one is unsure (a look) |
 | `RUN_LATER.md` | the two runs waiting for the owner's Mac, step by step, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -2164,3 +2165,32 @@ After this and before any library song was read with it, test 2's measure was ch
 top says so.
 
 Test 2, the library: to come.
+
+## Key trial X78: ask the singer (Dec 22, 2026)
+
+`kt_x78.py` (plan committed before any full song was scored; the reasons are in `docs/research/finding-home.md`). The
+voice is taken out of the mix, its tune followed, and four clues read from it: the shipped file on the voice alone, the
+note the tune works on, the note it rests on, and the note its lines start on. The songs are F's 829 closest calls
+between a key and its fifth, where 258 of the 399 fifth mistakes are; 432 of them are sung enough to count.
+
+```bash
+python kt_x78.py read SRC DST && python kt_x78.py facts DST OUT && python kt_x78.py tables OUT   # -> x78_singer_results.md
+python kt_x78.py pairs                                                                           # -> x78_pairs_results.md
+```
+
+**NOT SHOWN.** The singer beside the shipped file's lead: +0.9 (-0.7 to +2.5), and the finer ruler went down (-7.7,
+-14.2 to -1.5). Alone the singer is right on 57.6 percent, the band on 66.4, the shipped file on 68.8. Where singer and
+band disagree, which is on half the songs, the stated key follows the singer 36 percent of the time.
+
+Two single clues read HELPS in the table (the voice +1.6, the starts +1.9). They are not leads: each is measured from
+the lead refitted on 432 songs, which itself fell to 66.7. Against the shipped file's own pick, a check made after the
+verdict, they are -0.5 (-3.5 to +2.5) and -0.2 (-3.2 to +2.8). No clue here beats the pick already made.
+
+The office and the house: on these songs the note the tune rests on is the home note in 22 percent and its fifth in 29;
+the note it works on, 20 and 28. Resting tells no more than working does. The voice comes from a separator, which leaks
+and smears, and the songs were picked for being hard, so this says the clue does not help Deckie, not that singers do
+not know.
+
+Two neighbors (`x78_pairs_results.md`; a look, not a verdict): a key where the file is sure (0.71) and the pick with
+its likeliest neighbor where it is not answers 75 percent of F's held-out half and holds the stated key on 82 percent of
+those; one key at 0.71 answers 52 percent, right on 84. A pair says less than a key.
