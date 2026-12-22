@@ -31,6 +31,7 @@ SHOWN. Beside it the same with C, songs under 0.71, and keys a fifth away.
   python kt_x76.py order                  O and C -> cache/x76_O.pt, x76_C.pt
   python kt_x76.py read dev|F [--jobs 4]  needs X74's readings of the same set
   python kt_x76.py tables                 -> x76_chord_order_results.md
+  python kt_x76.py look                   -> x76_full_song_look.md (after the verdict: weights fitted on F itself; needs x75_first.npz)
 """
 import os, sys, json, glob, time, zipfile
 import numpy as np
@@ -188,6 +189,18 @@ def main_tables():
         f = lambda Z, R: np.stack([np.take_along_axis(Z["p"], Z["cand"], 1), np.take_along_axis(R[:, j], Z["cand"], 1)], 2); g = hd >= 0; w = A.fit(f(Zd, Rd)[g], hd[g]); a = (f(Zf, Rf) @ w).argmax(1); ok = a == h; m, lo, hi = A.boot(ok.astype(float) - own); u = A.boot(ok[uns].astype(float) - own[uns])
         L.append(f"| {nm} | {w[0]:.2f}, {w[1]:.2f} | {pc(ok)} | {m:+.1f} ({lo:+.1f} to {hi:+.1f}) | {'HELPS' if lo > 0 else 'HARMS' if hi < 0 else 'NOT SHOWN'} | {pc(ok[uns])}, {u[0]:+.1f} ({u[1]:+.1f} to {u[2]:+.1f}) | {pc(K70.fifth(Zf['cand'][np.arange(len(y)), a], y))} |")
     open(os.path.join(HERE, "x76_chord_order_results.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
+def main_look():
+    """after the verdict, no plan: does O add anything on whole songs when the weights are F's own (10-fold)? All 24 keys open, one term for minor."""
+    import kt_x70 as K70
+    P, Y, _ = K70.public(); y = Y["F"]; p = np.log(P["S"]["F"] + 1e-9); R = np.load(cache("x76_F.npz"))["R"]; own = p.argmax(1) == y; first = np.log(np.load(cache("x75_first.npz"))["first"] + 1e-6); fo = np.random.default_rng(5).integers(0, 10, len(y))
+    D = {"chords in order (O)": R[:, 0], "chords counted (C)": R[:, 1], "the control's four key models": np.log(P["EC"]["F"] + 1e-9), "the first 20 seconds": first}; O, C, E, T = D; res = {}
+    L = ["# Key look X76: the chords on whole songs (written by kt_x76.py look; after the verdict, no plan)", "", "F, the weights fitted on F itself, 10-fold: a lead for a set of songs not seen yet, and no verdict.", "", "| read together | right on every song | minus the shipped file | a fifth away |", "|---|---:|---|---:|", f"| the shipped file | {100 * own.mean():.1f} | | {100 * K70.fifth(p.argmax(1), y).mean():.1f} |"]
+    for n in ([O], [C], [E], [E, O], [T], [T, O]):
+        X = np.stack([p] + [D[k] for k in n] + [np.broadcast_to((np.arange(24) >= 12).astype(float), p.shape)], 2); a = np.zeros(len(y), int)
+        for f in range(10): t = fo != f; a[~t] = (X[~t] @ A.fit(X[t], y[t])).argmax(1)
+        res[tuple(n)] = a == y; m = A.boot((a == y).astype(float) - own); L.append(f"| the shipped file, {', '.join(n)} | {100 * np.mean(a == y):.1f} | {m[0]:+.1f} ({m[1]:+.1f} to {m[2]:+.1f}) | {100 * K70.fifth(a, y).mean():.1f} |"); print(L[-1], flush=True)
+    d = lambda a, b: "{:+.1f} ({:+.1f} to {:+.1f})".format(*A.boot(res[a].astype(float) - res[b])); L += ["", f"O on top of the four key models {d((E, O), (E,))}; O on top of the opening {d((T, O), (T,))}; order over counting {d((O,), (C,))}."]
+    open(os.path.join(HERE, "x76_full_song_look.md"), "w").write("\n".join(L) + "\n"); print(L[-1])
 def selftest():
     import torch
     torch.manual_seed(0); m = Onet().eval(); x = torch.softmax(torch.randn(2, 40, 24), -1); r = torch.from_numpy(rot(x.numpy(), 3).copy())
@@ -199,4 +212,4 @@ def selftest():
     p = lsm(np.eye(24)[np.arange(24)] * 8.0); hear = Hear(p, np.arange(24), np.random.default_rng(0)); s = np.array([0, 0, 5, 19, 7]); assert (hear(s, 0).argmax(1) == s).all(); D = made(); print(len(D), "made songs with chords"); print("selftest passes")
 if __name__ == "__main__":
     a = sys.argv[1:] or ["selftest"]; opt = lambda k, d: int(a[a.index(k) + 1]) if k in a else d
-    {"selftest": selftest, "chords": lambda: main_chords(opt("--threads", 2)), "order": lambda: main_order(opt("--threads", 2)), "read": lambda: main_read(a[1], opt("--jobs", 4)), "tables": main_tables}[a[0]]()
+    {"selftest": selftest, "chords": lambda: main_chords(opt("--threads", 2)), "order": lambda: main_order(opt("--threads", 2)), "read": lambda: main_read(a[1], opt("--jobs", 4)), "tables": main_tables, "look": main_look}[a[0]]()
