@@ -36,7 +36,11 @@ PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 def get(u, tries=4):
     for k in range(tries):
         try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Referer": "http://ccmixter.org/"}), timeout=60).read()
-        except Exception: time.sleep(6 * (k + 1))
+        except Exception: time.sleep(2 + 6 * k)
+def page(api, q, off, n):
+    time.sleep(1)
+    try: return json.loads(get(api + f"f=json&limit={n}&offset={off}&{q}", 1).decode("utf-8", "replace"), strict=False)
+    except Exception: return None
 def main_catalog():
     """words only, five entries at a time with a pause between; resumes"""
     os.makedirs(D, exist_ok=True); C, dn = D + "catalog.jsonl", D + "pages.json"; P = set(map(tuple, json.load(open(dn)))) if os.path.exists(dn) else set(); api = "http://ccmixter.org/api/query?tags=remix&"
@@ -44,10 +48,10 @@ def main_catalog():
         tot = int(re.sub(r"\D", "", (get(api + "f=count&" + q) or b"0").decode()) or 0); print(nm, tot, flush=True)
         for off in range(0, tot, 5):
             if (nm, off) in P: continue
-            try: r = json.loads(get(api + f"f=json&limit=5&offset={off}&{q}").decode("utf-8", "replace"), strict=False)
-            except Exception: print("skipped", nm, off, flush=True); continue
+            r = page(api, q, off, 5)
+            if r is None: r = sum(((page(api, q, k, 1) or []) for k in range(off, min(off + 5, tot))), []); print("one by one", nm, off, len(r), flush=True)      # the site fails a whole page for one bad entry
             with open(C, "a") as fh: fh.writelines(json.dumps(x) + "\n" for x in r)
-            P.add((nm, off)); json.dump(sorted(P), open(dn, "w")); time.sleep(1.5)
+            P.add((nm, off)); json.dump(sorted(P), open(dn, "w"))
     print("CATALOG DONE", flush=True)
 
 def stated(s):
