@@ -55,11 +55,11 @@ def ask(q):
     try: return json.loads(b.decode("utf-8", "replace"), strict=False)
     except Exception: return None
 def listed(q, most):
-    """entries five at a time; one by one where the site fails a page"""
+    """entries ten at a time; one by one where the site fails a page. `remixes=` is the mixes made from an upload; `remixesof=`, used by mistake on the first try, is a person's"""
     out = []
-    for off in range(0, most, 5):
-        r = ask(f"{q}&limit=5&offset={off}"); r = sum(((ask(f"{q}&limit=1&offset={k}") or []) for k in range(off, off + 5)), []) if r is None else r; out += r
-        if len(r) < 5: break
+    for off in range(0, most, 10):
+        r = ask(f"{q}&limit=10&offset={off}"); r = sum(((ask(f"{q}&limit=1&offset={k}") or []) for k in range(off, off + 10)), []) if r is None else r; out += r
+        if len(r) < 10: break
     return out
 def main_sources():
     os.makedirs(V, exist_ok=True); p = V + "x82_versions.jsonl"; done = {json.loads(l)["mix"] for l in open(p)} if os.path.exists(p) else set(); small = lambda x: {"id": int(x["upload_id"]), "user": x["user_name"], "secs": T.seconds(x), "url": next((f["download_url"] for f in x.get("files") or [] if str(f.get("file_name", "")).lower().endswith(".mp3")), None)}
@@ -67,7 +67,7 @@ def main_sources():
         if i in done: continue
         voices = [x for x in listed(f"sources={i}", 20) if "acappella" in str(x.get("upload_tags")) or "acapella" in str(x.get("upload_tags"))]; sib = {}
         for v in voices[:3]:
-            for x in listed(f"remixesof={v['upload_id']}", 40):
+            for x in listed(f"remixes={v['upload_id']}", 40):
                 s = small(x)
                 if s["user"] != who and s["id"] != i and s["secs"] >= 60 and s["url"]: sib[s["id"]] = s
         one = {}
