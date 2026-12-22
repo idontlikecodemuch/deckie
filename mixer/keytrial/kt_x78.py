@@ -39,6 +39,13 @@ Idea 4's table (`pairs`) was looked at on all of F before this was committed: it
   python kt_x78.py dev OUT             the GTZAN look the clues were shaped on
   python kt_x78.py tables OUT          the verdict -> x78_singer_results.md
   python kt_x78.py pairs               idea 4 on F, from readings already held
+  python kt_x78.py own                 idea 4 on the owner's Mac -> x78_own_library_results.md (totals only, no audio read)
+
+IDEA 4 ON THE LIBRARY, fixed Dec 22 before any library song was looked at this way. X30's strict full-key songs, from the
+sheets X30 left on the Mac. Shown: one key where the shipped file gives it 0.71 (X70); else the pick and its likeliest
+neighbor (fifth or relative) where the two together reach 0.715, the cut F's half chose for 80; else nothing. It is a
+WIN if the answers hold the right key on at least 80 percent of the songs answered and at least ten points more songs
+get an answer than with one key alone. The intervals say how sure that is; the cuts are not changed after looking.
 """
 import os, sys, glob, types, warnings
 import numpy as np
@@ -186,6 +193,26 @@ def main_pairs():
     r = np.argsort(-p[n, a]); m = r[:int(.747 * len(y))]; L += ["", f"For scale: one key on the surest 75 percent of songs would be right on {100 * np.mean((a == y)[m]):.1f}. A pair says less than a key, so the two are not the same kind of right."]
     open(os.path.join(HERE, "x78_pairs_results.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
 
+ONE, TWO = .71, .715
+def shown(P):
+    """24 probabilities a song -> the pick, its likeliest neighbor, one key shown, two keys shown"""
+    n = np.arange(len(P)); a, b, _, _ = neighbors(np.log(np.maximum(P, 1e-9))); rel = np.where(a < 12, (a + 9) % 12 + 12, (a % 12 + 3) % 12); q = np.where(P[n, rel] > P[n, b], rel, b); one = P[n, a] >= ONE
+    return a, q, one, ~one & (P[n, a] + P[n, q] >= TWO)
+def pair_rows(y, P, ap):
+    a, q, one, two = shown(P); ans = one | two; hold = np.where(one, a == y, (a == y) | (q == y)); J = np.random.default_rng(1).integers(0, len(y), (10000, len(y))); iv = lambda f: "%.1f to %.1f" % tuple(np.nanpercentile([100 * f(j) for j in J], [2.5, 97.5]))
+    pct = lambda m, o: 100 * o[m].mean() if m.any() else float("nan"); r = ap == y; near = np.array([(k == h) or (k // 12 == h // 12 and (k - h) % 12 in (5, 7)) or (k // 12 != h // 12 and (k % 12 + (9 if k < 12 else 3)) % 12 == h % 12) for k, h in zip(ap, y)])
+    L = ["| what is shown | songs with an answer | the answer holds the right key | interval | Apple's one key right on those songs |", "|---|---:|---:|---|---:|"]
+    for nm, m, o in (("one key at 0.71", one, a == y), ("one key, or two neighbors at 0.715 (the measure)", ans, hold), ("of those, the pairs alone", two, hold)): L.append(f"| {nm} | {100 * m.mean():.1f} | {pct(m, o):.1f} | {iv(lambda j: o[j][m[j]].mean() if m[j].any() else np.nan)} | {pct(m, r):.1f} |")
+    L += ["", f"For scale, on every song: Deckie's one key right on {100 * np.mean(a == y):.1f}, Apple's on {100 * r.mean():.1f}; Apple's key is the right one, its fifth or its relative on {100 * near.mean():.1f}."]
+    return L, pct(ans, hold) >= 80 and 100 * (ans.mean() - one.mean()) >= 10
+def main_own():
+    import csv, json, kt_x30 as X30
+    own = X30.own(); rd = lambda f: csv.DictReader(open(os.path.join(own, f)), delimiter="\t"); deckie = {r["song"]: [float(r[f"p{k}"]) for k in range(24)] for r in rd("deckie.tsv")}; apple = {r["song"]: r["apple"] for r in rd("apple.tsv")}; style = json.load(open(os.path.join(own, "style.json")))
+    songs = [(s[0], s[4], s[5]) for s in X30.scored_songs()]; lists = {k: v[2] for k, v in X30.song_table(X30.load_matches(), "strict").items()}; L = ["# Key trial X78: two neighbors when unsure, on the owner's library (written by kt_x78.py own on the owner's Mac; totals only)", ""]; win = None
+    for title, sel in (("A. All the strict full-key songs (the measure)", songs), ("B. The songs with a label other than Hooktheory's", [s for s in songs if lists.get(s[0]) != ["Hooktheory"]])):
+        D = X30.table_data(sel, deckie, apple, style); k = D["kind"] == "key"; R, w = pair_rows(D["y"][k], np.asarray(D["P"]["shipped"][k], float), D["apple"][k]); L += [f"## {title}", "", f"{k.sum()} songs.", ""] + R + [""]; win = w if win is None else win
+    L.append(f"**By the plan: {'a WIN' if win else 'NOT a win'}** (table A, second row)."); open(os.path.join(HERE, "x78_own_library_results.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
+
 def main_read(src, dst, jobs=4):
     from multiprocessing import Pool
     os.makedirs(dst, exist_ok=True); js = [(f, os.path.join(dst, os.path.splitext(os.path.basename(f))[0] + ".npz")) for f in sorted(glob.glob(os.path.join(src, "**", "*"), recursive=True)) if f.lower().endswith((".mp3", ".wav"))]
@@ -203,7 +230,9 @@ def selftest():
     t, br, sec = tune_facts(np.array(f), np.array(c)); assert t[0].argmax() == 7 and t[1].argmax() == 0 and br == 8, (t, br)
     p = np.full((2, 24), -9.); p[0, 0], p[0, 7], p[1, 19], p[1, 12] = -.1, -1, -.1, -1; a, b, lo, hi = neighbors(p); assert list(a) == [0, 19] and list(b) == [7, 12] and list(lo) == [0, 12] and list(hi) == [7, 19]
     r = np.random.default_rng(0); t = (r.random(600) < .5).astype(float); x = t * 2 - 1 + r.normal(0, 1, 600); assert np.mean((folds([x], np.zeros(600), t) > 0) == t) > .78
+    P = np.full((3, 24), .001); P[0, 0], P[1, 0], P[1, 7], P[2, 0], P[2, 7] = .9, .4, .4, .3, .3; a, q, one, two = shown(P); assert list(one) == [True, False, False] and list(two) == [False, True, False] and q[1] == 7
+    R, w = pair_rows(np.array([0, 7, 3]), P, np.array([0, 9 + 12, 3])); assert "| 66.7 | 100.0 |" in R[3] and w and R[-1].endswith("on 66.7."), R
     print("selftest passed")
 
 if __name__ == "__main__":
-    a = sys.argv[1:] or ["selftest"]; {"read": main_read, "facts": main_facts, "dev": main_dev, "tables": main_tables, "pairs": main_pairs, "selftest": selftest}[a[0]](*a[1:])
+    a = sys.argv[1:] or ["selftest"]; {"read": main_read, "facts": main_facts, "dev": main_dev, "tables": main_tables, "pairs": main_pairs, "own": main_own, "selftest": selftest}[a[0]](*a[1:])

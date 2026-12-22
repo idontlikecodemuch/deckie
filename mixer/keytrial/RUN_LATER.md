@@ -1,12 +1,13 @@
 # Key model: what to run later, and what we know (Dec 22, 2026)
 
-Two runs wait for the owner's Mac. Both give totals only; no song, name or path leaves the Mac, and nothing is
+Three runs wait for the owner's Mac. All give totals only; no song, name or path leaves the Mac, and nothing is
 trained on the library. Neither changes what ships.
 
 | Run | Question | Needs | Time |
 |---|---|---|---|
 | **A. X75** | Can a song's opening tell Deckie when to hide a key? | The Mac. **No music drive**: it reads sheets saved by earlier runs | About a minute |
 | **B. X77** | Do the song's chords make the key right more often? | The Mac, **the music drive**, and the file `x77_bundle.npz` | Not timed on the Mac; it can be stopped and started again |
+| **C. X78** | When unsure, is it worth showing two neighboring keys? | The Mac. **No music drive** | About a minute |
 
 ## Before you start (once)
 
@@ -43,6 +44,14 @@ python kt_x75.py own
 It writes `x75_own_library_results.md`. Expect little: on the producer's 265 tracks the same score was worth +0.5
 (-3.1 to +3.6).
 
+## Run C: two neighbors when unsure (no drive)
+
+```bash
+python kt_x78.py own
+```
+
+It writes `x78_own_library_results.md`.
+
 ## Run B: the chords (drive connected)
 
 1. See what is missing. This reads no music.
@@ -69,7 +78,7 @@ python kt_x77.py own
 python kt_x77.py own-tables
 ```
 
-It writes `x77_own_library_results.md`. Then, for both runs, `tools/check-private.sh`, and commit only the two
+It writes `x77_own_library_results.md`. Then, for all runs, `tools/check-private.sh`, and commit only the
 results files.
 
 ## How to read the results (fixed before the runs)
@@ -78,6 +87,7 @@ results files.
 |---|---|---|
 | A | Table A, first row, "difference" | the verdict is HELPS |
 | B | Table A, the CHORDS row, "minus the shipped file" | the verdict is HELPS; or it is above +1 and, joined with the producer's test (+2.3), the interval is above 0 |
+| C | Table A, second row | the last line says WIN: the answers hold the right key on 80 percent or more, and at least ten points more songs get one |
 
 The library has 228 songs that count, so an interval is four or five points either way. NOT SHOWN means too few songs to say, not
 that it failed. Each run is made once; the weights are not changed after looking. If B goes further, the next step is
@@ -133,6 +143,6 @@ Percent of songs with the right key. Each row's own comparison is in its results
 
 ## If the cloud machine is gone
 
-Runs A and B need only the branch, the bundle and the Mac. Making the bundle again needs everything under
+Runs A, B and C need only the branch, the bundle and the Mac. Making the bundle again needs everything under
 `README.md`'s data section and the commands of X34, X75 and X76, then `python kt_x77.py fit`; a remade file has another
 SHA-256 and would need its own test on the producer's tracks first.
