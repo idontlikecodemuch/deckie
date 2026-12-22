@@ -26,8 +26,8 @@ tried was taken from the blended mix, so we have been asking the whole party whe
 | Producers | declare it: Ableton Live stores a scale on each clip [10], and Splice can filter sounds to the project's | a label on the box |
 | DJ software | names one key; a miss by a fifth was scored "harmonically forgivable" in a 2014 comparison [11] | next door is close enough |
 
-No maker's own account of how its software chooses between fifths turned up, and no study that reads keys from a voice
-separated from its backing turned up in these few searches.
+No maker's own account of how its software chooses between fifths turned up in these few searches, and no study that reads
+keys from a voice separated from its backing.
 
 ## The pictures they use
 
