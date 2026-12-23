@@ -60,7 +60,12 @@ Percent of songs with the right key. Each row's own comparison is in its results
 - **As many minor songs as major ones** (X84): F +0.1 (-0.3 to +0.5). The lean was already doing that work. The relative is a mistake about home, as a
   fifth is: the same notes, another house.
 
+- **The last two chords as a tie-breaker** (X85): right on 58.5 where Deckie's first pick is right on 70.9.
+
 ## Not started
+
+- **The first chord on the owner's library.** F +4.3 with a say chosen there, X80's mixes +2.2 (-3.1 to +7.0), X38 +0.0. Not worth a run of its own; it can
+  ride along, totals only, with the next run the build needs. The rule stays X85's: a say of 0.5, weights from the chord sheets.
 
 - **The listening check.** Deckie plays the home notes of its two or three likeliest keys under an unsure song and the
   DJ taps the one that fits. With a perfect ear and three choices, about 82 percent of the free songs would be right;

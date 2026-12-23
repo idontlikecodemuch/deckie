@@ -330,6 +330,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x82.py`, `x82_other_versions_results.md`, `x82_own_library_results.md` | key trial X82: other versions of the same song as a second photo; NOT SHOWN on open mixes and on the owner's library; and one key against Apple's on the library at every share of songs shown |
 | `kt_x83.py`, `x83_better_ears_results.md` | key trial X83: better ears for the chord reader, taught on three times the made songs, or also on real voices laid over them; better on clips, NOT SHOWN on F (+0.1) |
 | `kt_x84.py`, `x84_minor_songs_results.md` | key trial X84: the chord-order reader taught on as many minor chord sheets as major ones; it no longer needs a lean, NOT SHOWN on F (+0.1) |
+| `kt_x85.py`, `x85_endings_look.md`, `x85_mixes_results.md` | key look X85: a song's last two chords do not break a tie between two keys; its first chord does on F (+4.3 on every song) and is NOT SHOWN on X80's mixes (+2.2) or X38 (+0.0) |
 | `RUN_LATER.md` | what the last five runs on the owner's Mac said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -2344,3 +2345,15 @@ The mistakes did not move: the relative 6.7 percent before and after, the other 
 mistake about major or minor so much as about home: C major and A minor have the same seven notes. Of the 28 library songs only Apple
 has right, 20 are that kind (the relative 11, a fifth 9) and 6 are true major or minor (the same home, the other mode).
 On the development clips, 30 seconds each, no blend reaches the shipped file alone (63.3): the chords need a whole song.
+
+## Key look X85: how a song ends, and how it begins (Dec 23, 2026)
+
+`kt_x85.py`, `x85_endings_look.md`, `x85_mixes_results.md`. The owner's idea: compare the last two chords with the two shown keys and break the tie.
+On F's 776 pairs the last chord is one key's home chord on 51.3 percent and is right on 58.5 of them, where Deckie's first pick is right on 70.9.
+A key and its relative have the same six plain chords, so fitting chords to notes says nothing there. The last chord is
+home on 36.8 percent of F and on 50 to 55 percent of the open chord sheets: songs fade, or stop in the middle of a loop.
+
+The first chord is home on 59.1 percent of F and 70 to 72 of the sheets. Given a say of 0.5 beside X79's blend, with weights from the
+sheets alone, every song on F goes from 68.1 to 72.3, +4.3 (+3.3 to +5.2); the say was chosen on F. Elsewhere: X38 +0.0 (-3.4 to +3.4); X80's 135
+mixes, fixed before they were fetched, 76.3 against 74.1, +2.2 (-3.1 to +7.0), **NOT SHOWN**. Openings also failed twice on
+the owner's library (X63, X77). So most of the gain is F's own habit until a set that is not F says otherwise.
