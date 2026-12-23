@@ -1,6 +1,29 @@
 # Key model: what to run later, and what we know (Dec 22, 2026)
 
-Nothing waits for the owner's Mac. Runs A to D were made on Dec 22 and Run E on Dec 23; all gave totals only.
+One run waits for the owner's Mac: Run F. Runs A to D were made on Dec 22 and Run E on Dec 23; all gave totals only.
+
+## Run F: does the first chord help on the library? (X87; needs the music drive)
+
+In the environment of Run E (`DECKIE_KT_CACHE` set as in its second attempt), with this branch's scripts:
+
+```bash
+python kt_x87.py selftest
+```
+
+```bash
+python kt_x87.py read --jobs 3
+```
+
+It reads the 228 songs and keeps their chords in the private folder. It can be started again where it stopped.
+
+```bash
+python kt_x87.py own
+```
+
+It writes `x87_own_library_results.md`, totals only. Then `tools/check-private.sh`, and commit only that file.
+
+**How to read it (fixed before the run).** One word: HELPS if the interval is above zero, and then the first chord goes into the build. Anything
+else closes it. With 228 songs a gain under about 4 points will not show.
 
 ## What runs A to E said (228 songs)
 
@@ -61,11 +84,9 @@ Percent of songs with the right key. Each row's own comparison is in its results
   fifth is: the same notes, another house.
 
 - **The last two chords as a tie-breaker** (X85): right on 58.5 where Deckie's first pick is right on 70.9.
+- **The song beside two pure pictures of home** (X86): the closer is right on 60 of 100 close calls, Deckie's first pick on 69.
 
 ## Not started
-
-- **The first chord on the owner's library.** F +4.3 with a say chosen there, X80's mixes +2.2 (-3.1 to +7.0), X38 +0.0. Not worth a run of its own; it can
-  ride along, totals only, with the next run the build needs. The rule stays X85's: a say of 0.5, weights from the chord sheets.
 
 - **The listening check.** Deckie plays the home notes of its two or three likeliest keys under an unsure song and the
   DJ taps the one that fits. With a perfect ear and three choices, about 82 percent of the free songs would be right;

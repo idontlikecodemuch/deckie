@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Key look X86 (no verdict, nothing ships): the song's picture beside two pure pictures. The owner's idea: when Deckie is
+torn between two keys, make a pure picture of each home, set the song's whole picture beside both, and take the closer.
+
+THE THREE PICTURES. The song's is its average spectrogram, moved so the key asked about has its home note on A (kt_x74.lined), once
+for each of the two keys. The pure ones are made by rule from tones and go through Deckie's own picture maker, moved alike:
+  chord   the home chord alone, with its bass
+  key     home, fourth, home, fifth, home: the clips the owner heard, all seven notes with home weighing most
+CLOSENESS, four ways: the whole picture; the picture folded to twelve notes; the lowest two octaves (the bass); and the model's own
+eyes, the last inner layer of the shipped file on each picture. Each is a correlation; for the last, the average
+song's view is taken out first, as those numbers do not center on zero.
+ON: F's songs where X79's rule shows a pair that holds the label (looked at freely), and X38's the same way. Alone, and beside
+Deckie's own lead with weights fitted in ten folds on the same songs.
+  python kt_x86.py read x38        X38's lined-up pictures (F's are X74's)
+  python kt_x86.py tables          -> x86_pure_pictures_look.md
+"""
+import os, sys
+import numpy as np
+import kt_x74 as A, kt_x78 as K, kt_x79 as X, kt_x85 as V
+HERE = os.path.dirname(os.path.abspath(__file__)); pc = V.pc
+
+def play(kind, mode):
+    """the pure sound of a key whose home is A, as the clips were made"""
+    import kt_extract as E
+    third = 4 if mode == 0 else 3; hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    def note(m, s, g): t = np.arange(int(E.SR * s)) / E.SR; return g * sum(np.sin(2 * np.pi * hz(m) * k * t) * a * np.exp(-t * (.8 + .5 * k)) for k, a in ((1, 1), (2, .45), (3, .22), (4, .1), (5, .05)))
+    def chord(r): return note(r - 12, 1.3, .5) + sum(note(r + i, 1.3, .2) for i in (0, third, 7)) + note(r + 12, 1.3, .3)
+    y = np.concatenate([chord(45 + d) for d in ((0,) if kind == "chord" else (0, 5, 0, 7, 0, 0))]); return (y / np.abs(y).max()).astype(np.float32)
+def pure(kind):
+    """-> the two modes' average picture (2, 126) and the model's inner view (2, 96), home on A"""
+    import kt_extract as E, kt_cnn as C, kt_x10 as X10
+    L = [np.concatenate([E.logspec(play(kind, m))] * 4).astype(np.float32) for m in (0, 1)]; B = [C.crop(l) for l in L]; flat = X10.published()[0]; return np.array([b.mean(0) for b in B]), np.array([A.net(b[None], flat)[1][0] for b in B])
+def fold12(S): return np.stack([S[..., [b for b in range(126) if b // 2 % 12 == p]].sum(-1) for p in range(12)], -1)
+def corr(a, b): a = a - a.mean(-1, keepdims=True); b = b - b.mean(-1, keepdims=True); return (a * b).sum(-1) / (np.linalg.norm(a, axis=-1) * np.linalg.norm(b, axis=-1) + 1e-9)
+def closeness(S, I, mode, mid):
+    """a song's pictures lined up on one key, that key's mode -> {way: closeness to that key's pure picture}"""
+    out = {}
+    for kind in ("chord", "key"):
+        p, q = pure(kind); out |= {f"{kind}, whole picture": corr(S, p[mode]), f"{kind}, twelve notes": corr(fold12(S), fold12(p)[mode]), f"{kind}, bass": corr(S[:, :48], p[mode][:, :48]), f"{kind}, the model's eyes": corr(I - mid, q[mode] - mid)}
+    return out
+def _x38(p): return A._one((p, []))
+def main_read():
+    import kt_x38 as X38
+    from multiprocessing import Pool
+    with Pool(4) as pool: R = pool.map(_x38, [X38.feat(t["id"]) for t in X38.tracks()], chunksize=4)
+    np.savez(A.cache("x86_x38.npz"), cand=np.array([r[1] for r in R]), spectrum=np.array([r[3] for r in R]), inner=np.array([r[4] for r in R])); print(len(R), "read")
+def main_tables():
+    import kt_x35 as X35, kt_x38 as X38, kt_x63 as K63
+    v2 = K63.fmakv2(); Z8 = np.load(A.cache("x79_x38.npz")); D = (("F, free songs", np.array([v2[str(s["id"])] for s in X35.have()]), X.blend(np.load(A.cache("x75_first.npz"))["whole"], np.load(A.cache("x76_F.npz"))["R"][:, 0], X.WEIGHTS), "x74_F.npz"), ("X38, one producer's tracks", np.array([t["key"] for t in X38.tracks()]), X.blend(Z8["whole"], Z8["chords"], X.WEIGHTS), "x86_x38.npz")); L = ["# Key look X86: the song's picture beside two pure pictures (written by kt_x86.py tables)"]
+    for nm, y, P, file in D:
+        z = np.load(A.cache(file)); n = np.arange(len(y)); a, q, _, _ = K.shown(P); two = (P[n, a] < X.CUTS[0]) & (P[n, a] + P[n, q] >= X.CUTS[1]) & ((y == a) | (y == q)); pa, pq = z["cand"] == a[:, None], z["cand"] == q[:, None]; I = two & pa.any(1) & pq.any(1); t = y == a; mid = z["inner"].reshape(-1, 96).mean(0); ca = closeness(z["spectrum"][n, pa.argmax(1)].astype(float), z["inner"][n, pa.argmax(1)], a // 12, mid); cq = closeness(z["spectrum"][n, pq.argmax(1)].astype(float), z["inner"][n, pq.argmax(1)], q // 12, mid); rel = a // 12 != q // 12
+        base = np.c_[np.log(P[n, a]) - np.log(P[n, q]), (q - a) % 12 == 7, (q - a) % 12 == 5, (a < 12) & (q >= 12), (a >= 12) & (q < 12)].astype(float); fold = np.random.default_rng(5).integers(0, 10, len(y))
+        def both(vs):
+            G = np.c_[base, vs]; G[:, 5:] /= G[I, 5:].std(0) + 1e-9; s = np.zeros(len(y))
+            for k in range(10): s[fold == k] = G[fold == k] @ V.fit(G[I & (fold != k)], t[I & (fold != k)] * 1.)
+            return X.f(A.boot((((s > 0) == t) * 1. - t)[I]))
+        L += ["", f"## {nm}", "", f"{two.sum()} pairs, {I.sum()} with both keys lined up; Deckie's first pick is right on {pc(t[I])} (fifths {pc(t[I & ~rel])}, relatives {pc(t[I & rel])}).", "", "| the pure picture, and how it is compared | the closer one is right | fifths | relatives | with Deckie's lead, minus the first pick |", "|---|---:|---:|---:|---|"]; dv = {k: ca[k] - cq[k] for k in ca}
+        for k, v in dv.items(): ok = (v > 0) == t; L.append(f"| {k} | {pc(ok[I])} | {pc(ok[I & ~rel])} | {pc(ok[I & rel])} | {both(v[:, None])} |")
+        L.append(f"| all eight together | | | | {both(np.stack(list(dv.values()), 1))} |"); L.append(f"| Deckie's lead alone, refitted | | | | {both(np.zeros((len(y), 0)))} |")
+    open(os.path.join(HERE, "x86_pure_pictures_look.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
+if __name__ == "__main__": {"read": main_read, "tables": main_tables}[(sys.argv[1:] or ["tables"])[0]]()
