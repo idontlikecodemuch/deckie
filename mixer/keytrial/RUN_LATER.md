@@ -57,9 +57,10 @@ Percent of songs with the right key. Each row's own comparison is in its results
   That is the free songs. On the library it is spread over sure and unsure songs alike, and 26 of the 28 songs only Apple has right are
   near misses: a fifth away 9, the relative 11, the other mode 6.
 
-## Not started
+- **As many minor songs as major ones** (X84): F +0.1 (-0.3 to +0.5). The lean was already doing that work. The relative is a mistake about home, as a
+  fifth is: the same notes, another house.
 
-- **Major or minor.** It is in 17 of the 28 songs only Apple has right, and in most of the gap on the free songs. The work so far went into fifths.
+## Not started
 
 - **The listening check.** Deckie plays the home notes of its two or three likeliest keys under an unsure song and the
   DJ taps the one that fits. With a perfect ear and three choices, about 82 percent of the free songs would be right;

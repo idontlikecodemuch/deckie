@@ -329,6 +329,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x81.py` | key look X81 (no verdict): a second reader to choose between two shown keys; nothing but the opening helps, and the opening is F's own habit |
 | `kt_x82.py`, `x82_other_versions_results.md`, `x82_own_library_results.md` | key trial X82: other versions of the same song as a second photo; NOT SHOWN on open mixes and on the owner's library; and one key against Apple's on the library at every share of songs shown |
 | `kt_x83.py`, `x83_better_ears_results.md` | key trial X83: better ears for the chord reader, taught on three times the made songs, or also on real voices laid over them; better on clips, NOT SHOWN on F (+0.1) |
+| `kt_x84.py`, `x84_minor_songs_results.md` | key trial X84: the chord-order reader taught on as many minor chord sheets as major ones; it no longer needs a lean, NOT SHOWN on F (+0.1) |
 | `RUN_LATER.md` | what the last five runs on the owner's Mac said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -2330,3 +2331,16 @@ From `x82_own_library_results.md`, one key, 228 songs. Level with Apple up to 40
   songs shown. A softer measure than the right key: a pick chosen by a key a fifth off can be two steps from the truth.
 - The 21 full-key songs added on Dec 10: right on 12 now, 14 with the chords, 13 for Apple. X79's rule answers on 12 and holds the right key on
   9.
+
+## Key trial X84: as many minor songs as major ones (Dec 23, 2026)
+
+`kt_x84.py`, `x84_minor_songs_results.md`. X76's order reader learned from chord sheets of which 16 percent are minor, and X79's lean of 0.68 covers for
+it. Taught again with a minor sheet in half of the draws, three seeds: on held-out sheets minor songs 66.0 right against 54.9, major 77.5 against
+82.0; on the development clips the blend 63.0 against 62.3, so it went to the test. On F, one key on every song: 68.2 against X79's 68.1, +0.1 (-0.3
+to +0.5): **NOT SHOWN**.
+
+What it says. The balanced reader's own lean came out at 0.02, so the lean had been standing in for the missing minor songs, and did it as well.
+The mistakes did not move: the relative 6.7 percent before and after, the other mode 3.4 and 3.4, a fifth 9.2 and 9.1. The relative is not a
+mistake about major or minor so much as about home: C major and A minor have the same seven notes. Of the 28 library songs only Apple
+has right, 20 are that kind (the relative 11, a fifth 9) and 6 are true major or minor (the same home, the other mode).
+On the development clips, 30 seconds each, no blend reaches the shipped file alone (63.3): the chords need a whole song.
