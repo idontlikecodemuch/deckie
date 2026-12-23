@@ -56,7 +56,7 @@ def main_tables():
     v2 = K63.fmakv2(); y = np.array([v2[str(s["id"])] for s in X35.have()]); z = np.load(A.cache("x89_F.npz")); w, h = z["whole"], z["chords"]; pc = lambda v: f"{100 * np.mean(v):.1f}"
     assert np.abs(w[:, 0] - np.load(A.cache("x75_first.npz"))["whole"]).max() < 1e-3 and np.abs(h[:, 0] - np.load(A.cache("x76_F.npz"))["R"][:, 0]).max() < 1e-2      # the plain reading is the known one
     ok = np.array([(X.blend(w[:, i], h[:, i], X.WEIGHTS).argmax(1) == y) for i in range(4)], float); own = np.array([w[:, i].argmax(1) == y for i in range(4)], float)
-    c = np.roll(W.fold12(np.load(A.cache("x86_mean_F.npz"))["S"].astype(float)), 9, axis=1); quiet = (-c).argsort(1).argsort(1)[np.arange(len(y)), y % 12] > 3
+    c = np.load(A.cache("x86_notes_F.npz"))["c"]; quiet = (-c).argsort(1).argsort(1)[np.arange(len(y)), y % 12] > 3
     L = ["# Key trial X89: the picture cleaned before Deckie reads it (written by kt_x89.py tables)", "", f"F, {len(y)} songs, one key on every song. {quiet.sum()} of them have a home note that is not among the four loudest.", "", "| the picture | the build (with the chords) | minus plain (98.3 percent interval) | verdict | the shipped file alone | home not among the four loudest |", "|---|---:|---|---|---:|---:|", f"| plain | {pc(ok[0])} | | | {pc(own[0])} | {pc(ok[0][quiet])} |"]
     for i, nm in enumerate(WAYS, 1): r = boot3(ok[i] - ok[0]); L.append(f"| {nm} | {pc(ok[i])} | {X.f(r)} | **{X.word(r)}** | {pc(own[i])} | {pc(ok[i][quiet])} |")
     open(os.path.join(HERE, "x89_cleaned_picture_results.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))

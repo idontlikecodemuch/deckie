@@ -13,7 +13,7 @@ ON: F's songs where X79's rule shows a pair that holds the label (looked at free
 Deckie's own lead with weights fitted in ten folds on the same songs.
   python kt_x86.py read x38        X38's lined-up pictures (F's are X74's)
   python kt_x86.py tables          -> x86_pure_pictures_look.md
-  python kt_x86.py read F          every song's own average picture, not moved to any key (for bar)
+  python kt_x86.py read F          every song's twelve notes at its own tuning (for bar and home; needs kt_x88.py read)
   python kt_x86.py home            how loud the home note is, right and wrong -> x86_quiet_home_look.md
   python kt_x86.py bar             the picture squashed to one bar of twelve notes, on every song of F -> x86_one_bar_look.md
 """
@@ -45,14 +45,19 @@ def closeness(S, I, mode, mid):
         p, q = pure(kind); out |= {f"{kind}, whole picture": corr(S, p[mode]), f"{kind}, twelve notes": corr(fold12(S), fold12(p)[mode]), f"{kind}, bass": corr(S[:, :48], p[mode][:, :48]), f"{kind}, the model's eyes": corr(I - mid, q[mode] - mid)}
     return out
 def _x38(p): return A._one((p, []))
-def _mean(p):
+def _notes(j):
+    """a song's twelve notes, C first: the picture at the song's own tuning (X64's rule), only the rows that sit on a note, each above the middle of the
+    octave around it. Corrected Dec 23: folding two rows a note from the untuned picture gave a flat song's notes to the note below"""
     import kt_cnn as C
-    return C.crop(np.load(p)["L"].astype(np.float32)).mean(0)
+    L = C.crop(np.load(j)["L"].astype(np.float32)); w = np.lib.stride_tricks.sliding_window_view(np.pad(L, ((0, 0), (6, 6)), mode="edge"), 13, axis=1); m = np.maximum(L - np.partition(w, 6, axis=2)[:, :, 6], 0).mean(0)
+    return np.roll(m[0:120:2].reshape(5, 12).sum(0), 9)
 def main_read():
     import kt_x38 as X38
     from multiprocessing import Pool
     if "F" in sys.argv:
-        with Pool(4) as pool: np.savez(A.cache("x86_mean_F.npz"), S=np.array(pool.map(_mean, A.paths("F"), chunksize=32)))
+        import kt_x35 as X35, kt_x64 as T
+        r = np.load(A.cache("x88_F.npz"))["r"]; ps = [os.path.join(T.OUT, f"{s['id']}.npz") if q >= T.CONC else X35.feat(str(s["id"])) for s, q in zip(X35.have(), r)]
+        with Pool(4) as pool: np.savez(A.cache("x86_notes_F.npz"), c=np.array(pool.map(_notes, ps, chunksize=32)))
         return print("F read")
     with Pool(4) as pool: R = pool.map(_x38, [X38.feat(t["id"]) for t in X38.tracks()], chunksize=4)
     np.savez(A.cache("x86_x38.npz"), cand=np.array([r[1] for r in R]), spectrum=np.array([r[3] for r in R]), inner=np.array([r[4] for r in R])); print(len(R), "read")
@@ -73,7 +78,7 @@ def main_tables():
 def main_bar():
     """all time gone: the closest pure key, and a small reader taught on F's own bars in ten folds (a ceiling, never to ship)"""
     import torch, kt_x35 as X35, kt_x63 as K63
-    v2 = K63.fmakv2(); y = np.array([v2[str(s["id"])] for s in X35.have()]); n = np.arange(len(y)); w = np.load(A.cache("x75_first.npz"))["whole"]; P = X.blend(w, np.load(A.cache("x76_F.npz"))["R"][:, 0], X.WEIGHTS); ch = np.roll(fold12(np.load(A.cache("x86_mean_F.npz"))["S"].astype(float)), 9, axis=1);      # slot 0 is A; the first run took bars lined up on Deckie's own pick, which told the reader that pick
+    v2 = K63.fmakv2(); y = np.array([v2[str(s["id"])] for s in X35.have()]); n = np.arange(len(y)); w = np.load(A.cache("x75_first.npz"))["whole"]; P = X.blend(w, np.load(A.cache("x76_F.npz"))["R"][:, 0], X.WEIGHTS); ch = np.load(A.cache("x86_notes_F.npz"))["c"].astype(float);      # C first
     L = ["# Key look X86: the song squashed into one bar (written by kt_x86.py bar)", "", f"F, {len(y)} songs, one key on every song. The bar is the song's average picture folded to twelve notes.", "", "| reader | right |", "|---|---:|"]
     for kind, nm in (("chord", "the closest of 24 pure home chords"), ("key", "the closest of 24 pure keys")): p = fold12(pure(kind)[0]); L.append(f"| {nm} | {pc(np.stack([corr(ch, np.roll(p[k // 12], k % 12)[None]) for k in range(24)], 1).argmax(1) == y)} |")
     V1 = torch.tensor((ch - ch.mean(1, keepdims=True)) / ch.std(1, keepdims=True), dtype=torch.float32); R = torch.stack([torch.roll(V1, -k, 1) for k in range(12)], 1); Y = torch.tensor(y); fold = np.random.default_rng(5).integers(0, 10, len(y)); LP = torch.tensor(np.log(P + 1e-12), dtype=torch.float32); B, J = np.zeros((len(y), 24)), np.zeros((len(y), 24))
@@ -87,17 +92,19 @@ def main_bar():
     L += [f"| a small reader taught on these songs' bars, ten folds | {pc(B.argmax(1) == y)} |", f"| the shipped file | {pc(w.argmax(1) == y)} |", f"| X79's blend | {pc(t)} |", f"| X79's blend corrected by that small reader | {pc(b)}, {X.f(A.boot(b * 1. - t))} |", "", f"On the {I.sum()} close calls the first pick is right on {pc(t[I])}, the taught bar on {pc(tie(B))}, both together on {pc(tie(J))}, {X.f(A.boot(tie(J) * 1. - t[I]))}."]
     open(os.path.join(HERE, "x86_one_bar_look.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
 def main_home():
-    """after the owner asked for ten songs' bars side by side (Dec 23): is home quiet when Deckie is wrong? A look; nothing is chosen from it"""
-    import kt_x35 as X35, kt_x63 as K63, kt_x82 as Y
-    v2 = K63.fmakv2(); y = np.array([v2[str(s["id"])] for s in X35.have()]); P = X.blend(np.load(A.cache("x75_first.npz"))["whole"], np.load(A.cache("x76_F.npz"))["R"][:, 0], X.WEIGHTS); a = P.argmax(1); n = np.arange(len(y)); ok = a == y; sure = P.max(1); pc = lambda v: f"{100 * np.mean(v):.1f}"
-    c = np.roll(fold12(np.load(A.cache("x86_mean_F.npz"))["S"].astype(float)), 9, axis=1); rk = (-c).argsort(1).argsort(1); home, own = rk[n, y % 12], rk[n, a % 12]
-    L = ["# Key look X86: is home quiet when Deckie is wrong? (written by kt_x86.py home)", "", f"F, {len(y)} songs, the corrected sheet, X79's blend right on {pc(ok)}. The song's twelve notes from five whole octaves, ranked by loudness.", "", "| the right key's home note is | songs | Deckie right |", "|---|---:|---:|"]
-    for nm, m in [("the loudest", home == 0), ("second", home == 1), ("third", home == 2), ("fourth", home == 3), ("fifth", home == 4), ("sixth or lower", home > 4)]: L.append(f"| {nm} | {m.sum()} | {pc(ok[m])} |")
-    rel = np.array([Y.relation(int(u), int(v)) for u, v in zip(a, y)]); w = ~ok & (a % 12 != y % 12); up = c[n, a % 12] > c[n, y % 12]; L += ["", f"Where Deckie names another home ({w.sum()} songs), the home it names is louder than the right one on {pc(up[w])}: relatives {pc(up[rel == 'the relative'])}, fifths {pc(up[rel == 'a fifth away'])}.", "", "Can the app use it? It never knows the right home, only its own pick. At the same sureness, a pick that is the loudest note is no safer:", "", "| Deckie's sureness | its pick is the loudest note: right (songs) | is not: right (songs) |", "|---|---:|---:|"]
-    for lo, hi in ((0, .5), (.5, .7), (.7, .85), (.85, 1.01)): q = (sure >= lo) & (sure < hi); L.append(f"| {lo} to {min(hi, 1)} | {pc(ok[q & (own == 0)])} ({(q & (own == 0)).sum()}) | {pc(ok[q & (own > 0)])} ({(q & (own > 0)).sum()}) |")
-    z = np.load(A.cache("x74_F.npz")); z = {k: z[k] for k in ("spectrum", "inner", "cand")}; mid = z["inner"].reshape(-1, 96).mean(0); top = np.argsort(-sure)[:300]; top = [i for i in top if y[i] == a[i] and y[i] in z["cand"][i]]; hit = {}
-    top = np.array(top); m = z["cand"].shape[1]; g = closeness(z["spectrum"][top].astype(float).reshape(-1, z["spectrum"].shape[-1]), z["inner"][top].reshape(-1, 96), z["cand"][top].reshape(-1).astype(int) // 12, mid)
-    for k in ("chord, twelve notes", "key, twelve notes"): hit[k] = z["cand"][top, np.asarray(g[k]).reshape(-1, m).argmax(1)] == y[top]
-    L += ["", f"The match itself works: on the {len(top)} right ones of Deckie's 300 surest songs, the closest of three candidates is the right key on {pc(hit['chord, twelve notes'])} by the home chord and {pc(hit['key, twelve notes'])} by the whole key."]
+    """after the owner asked for ten songs' bars side by side (Dec 23): is home quiet when Deckie is wrong, is the label right there, and what does say home? A look"""
+    import csv, kt, kt_x35 as X35, kt_x63 as K63, kt_x76 as Q
+    ids = [str(s["id"]) for s in X35.have()]; v2 = K63.fmakv2(); y = np.array([v2[i] for i in ids]); P = X.blend(np.load(A.cache("x75_first.npz"))["whole"], np.load(A.cache("x76_F.npz"))["R"][:, 0], X.WEIGHTS); a = P.argmax(1); n = np.arange(len(y)); ok = a == y; pc = lambda v: f"{100 * np.mean(v):.1f}"
+    ap = {z["id"]: kt.key_of(z["apple"]) if z["apple"] else None for z in csv.DictReader(open(os.path.join(HERE, "x36_clips_fmak.tsv")), delimiter="\t")}; b = np.array([-1 if ap.get(i) is None else ap[i] for i in ids]); g = b >= 0; al = b == y
+    c = np.load(A.cache("x86_notes_F.npz"))["c"].astype(float); home = (-c).argsort(1).argsort(1)[n, y % 12]; seven = np.array([k if k < 12 else (k % 12 + 3) % 12 for k in range(24)]); M = np.array([[(p - k) % 12 in (0, 2, 4, 5, 7, 9, 11) for p in range(12)] for k in range(12)], float); F = c / c.sum(1, keepdims=True) @ M.T; lab = F[n, seven[y]]; trail = F.max(1) - lab; step = (F.argmax(1) - seven[y]) % 12
+    L = ["# Key look X86: is home quiet when Deckie is wrong? (written by kt_x86.py home)", "", f"F, {len(y)} songs, the corrected sheet, X79's blend right on {pc(ok)}. Each song's twelve notes at its own tuning, ranked by loudness.", "", "| the labelled key's home note is | songs | Deckie right | Apple right | both name one other key |", "|---|---:|---:|---:|---:|"]
+    for nm, m in [("the loudest", home == 0), ("second", home == 1), ("third", home == 2), ("fourth", home == 3), ("fifth", home == 4), ("sixth or lower", home > 4)]: L.append(f"| {nm} | {m.sum()} | {pc(ok[m])} | {pc(al[m & g])} | {pc(((a == b) & ~ok)[m & g])} |")
+    bad, q = trail > .15, home > 3; L += ["", "## Is the label right there?", "", f"Judged by the notes alone, no reader asked: on {bad.sum()} songs ({pc(bad)} percent) the labelled key's seven notes hold at least 15 points less of the sound than the best seven do; {(bad & q).sum()} of them are among the {q.sum()} whose home is not in the four loudest. Deckie is right on {pc(ok[bad])} percent of them, Apple on {pc(al[bad & g])}; on the rest of F, {pc(ok[~bad & g])} and {pc(al[~bad & g])}.",
+      f"The notes sit a half step below the label on {(bad & (step == 11)).sum()} of them, a half step above on {(bad & (step == 1)).sum()}, six half steps away on {(bad & (step == 6)).sum()}.", "", "## What does say home?", "", "| songs | how many | Deckie names home | Apple | the first chord is home | the last chord is |", "|---|---:|---:|---:|---:|---:|"]
+    r = V.heard("F"); f0, f1 = (np.array([s[j] % 12 if s else -1 for s in r]) for j in (0, -1)); fit = trail <= .05
+    for nm, m in ((f"F, home not in the four loudest, the label fits the notes", q & fit), ("F, home in the four loudest, the label fits", ~q & fit)): L.append(f"| {nm} | {m.sum()} | {pc(a[m] % 12 == y[m] % 12)} | {pc(b[m & g] % 12 == y[m & g] % 12)} | {pc(f0[m] == y[m] % 12)} | {pc(f1[m] == y[m] % 12)} |")
+    w = []
+    for _, s, k in Q.sheets(): s = s[s >= 0]; t = np.bincount(s, minlength=24); v = np.array([sum(t[z] for z in range(24) if (p - z) % 12 in ((0, 4, 7) if z < 12 else (0, 3, 7))) for p in range(12)]); w.append(((v > v[0]).sum() > 3, s[0] % 12 == 0, s[-1] % 12 == 0))
+    w = np.array(w); L.append(f"| the open chord sheets, home not among the four most played notes | {w[:, 0].sum()} of {len(w)} | | | {pc(w[w[:, 0], 1])} | {pc(w[w[:, 0], 2])} |"); L.append(f"| the open chord sheets, the rest | {(~w[:, 0]).sum()} | | | {pc(w[~w[:, 0], 1])} | {pc(w[~w[:, 0], 2])} |")
     open(os.path.join(HERE, "x86_quiet_home_look.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
 if __name__ == "__main__": {"read": main_read, "tables": main_tables, "bar": main_bar, "home": main_home}[(sys.argv[1:] or ["tables"])[0]]()
