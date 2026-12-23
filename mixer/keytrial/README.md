@@ -333,6 +333,8 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x85.py`, `x85_endings_look.md`, `x85_mixes_results.md` | key look X85: a song's last two chords do not break a tie between two keys; its first chord does on F (+4.3 on every song) and is NOT SHOWN on X80's mixes (+2.2) or X38 (+0.0) |
 | `kt_x86.py`, `x86_pure_pictures_look.md`, `x86_one_bar_look.md` | key look X86: the song's picture beside a pure picture of each of two homes; the closer is right on 60 percent of close calls where Deckie's first pick is right on 69 |
 | `kt_x87.py`, `x87_open_sets.md`, `x87_own_library_results.md` | key trial X87: a song's first chord on the owner's library, frozen: +0.9, NOT SHOWN, closed (Run F) |
+| `kt_x88.py`, `x88_tuning_in_the_build_results.md` | key trial X88: the song tuned first, inside the build: +0.2, not shown; +2.9 on songs 20 cents or more off |
+| `kt_x89.py`, `x89_cleaned_picture_results.md` | key trial X89: loud and one-off sounds taken out of the picture, three ways: none helps, one harms |
 | `RUN_LATER.md` | what the last five runs on the owner's Mac said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -2402,3 +2404,11 @@ relative major. So the lean toward minor is not what makes them there. Right, a 
 clear) had been read only with the control's models. Read with the file that ships and the chord reader, on F: 68.3 against 68.1, +0.2 (-0.1 to +0.6),
 **NOT SHOWN** on all songs. On the 343 songs 20 cents or more off it is +2.9 (-0.3 to +6.1). The owner wants it, it does no harm, and it is in the build plan.
 Today's app tunes only its older, untrained reader (`NoteChroma.swift`), not the learned one.
+
+## Key trial X89: loud and one-off sounds taken out of the picture (Dec 23, 2026)
+
+`kt_x89.py`, `x89_cleaned_picture_results.md`. The owner's question: should a scream, a drum or a bass drop come out before Deckie reads? X14 had taken the drums out
+in training, with no gain. Three ways at reading time, fixed first, on F: every moment held to the song's middle loudness, -0.0 (-0.3 to +0.3), **NOT SHOWN**; each note held
+to its own usual top, -0.3 (-0.6 to +0.0), **NOT SHOWN**; only what comes back elsewhere in the song kept, -0.8 (-1.4 to -0.2), **HARMS**. The songs whose
+home is among the eight quieter notes do not gain either (29.3 plain; 29.7, 29.2, 27.4). On a made-up loop all three do remove a scream and a drum hit, so the
+cleaning works; such sounds are just not what makes Deckie wrong. The harm may mean that things that happen once carry some of the key; that was not tested.

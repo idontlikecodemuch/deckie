@@ -62,6 +62,7 @@ Percent of songs with the right key. Each row's own comparison is in its results
   fifth is: the same notes, another house.
 
 - **The last two chords as a tie-breaker** (X85): right on 58.5 where Deckie's first pick is right on 70.9.
+- **Loud and one-off sounds taken out of the picture** (X89; drums in training, X14): no gain; keeping only what repeats harms, -0.8.
 - **The song beside two pure pictures of home** (X86): the closer is right on 60 of 100 close calls, Deckie's first pick on 69.
 
 ## Not started
