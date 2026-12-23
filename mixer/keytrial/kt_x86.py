@@ -14,6 +14,7 @@ Deckie's own lead with weights fitted in ten folds on the same songs.
   python kt_x86.py read x38        X38's lined-up pictures (F's are X74's)
   python kt_x86.py tables          -> x86_pure_pictures_look.md
   python kt_x86.py read F          every song's own average picture, not moved to any key (for bar)
+  python kt_x86.py home            how loud the home note is, right and wrong -> x86_quiet_home_look.md
   python kt_x86.py bar             the picture squashed to one bar of twelve notes, on every song of F -> x86_one_bar_look.md
 """
 import os, sys
@@ -85,4 +86,18 @@ def main_bar():
     a, q, _, _ = K.shown(P); t = a == y; I = (P[n, a] < X.CUTS[0]) & (P[n, a] + P[n, q] >= X.CUTS[1]) & (t | (y == q)); b = J.argmax(1) == y; tie = lambda M: ((M[n, a] > M[n, q]) == t)[I]
     L += [f"| a small reader taught on these songs' bars, ten folds | {pc(B.argmax(1) == y)} |", f"| the shipped file | {pc(w.argmax(1) == y)} |", f"| X79's blend | {pc(t)} |", f"| X79's blend corrected by that small reader | {pc(b)}, {X.f(A.boot(b * 1. - t))} |", "", f"On the {I.sum()} close calls the first pick is right on {pc(t[I])}, the taught bar on {pc(tie(B))}, both together on {pc(tie(J))}, {X.f(A.boot(tie(J) * 1. - t[I]))}."]
     open(os.path.join(HERE, "x86_one_bar_look.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
-if __name__ == "__main__": {"read": main_read, "tables": main_tables, "bar": main_bar}[(sys.argv[1:] or ["tables"])[0]]()
+def main_home():
+    """after the owner asked for ten songs' bars side by side (Dec 23): is home quiet when Deckie is wrong? A look; nothing is chosen from it"""
+    import kt_x35 as X35, kt_x63 as K63, kt_x82 as Y
+    v2 = K63.fmakv2(); y = np.array([v2[str(s["id"])] for s in X35.have()]); P = X.blend(np.load(A.cache("x75_first.npz"))["whole"], np.load(A.cache("x76_F.npz"))["R"][:, 0], X.WEIGHTS); a = P.argmax(1); n = np.arange(len(y)); ok = a == y; sure = P.max(1); pc = lambda v: f"{100 * np.mean(v):.1f}"
+    c = np.roll(fold12(np.load(A.cache("x86_mean_F.npz"))["S"].astype(float)), 9, axis=1); rk = (-c).argsort(1).argsort(1); home, own = rk[n, y % 12], rk[n, a % 12]
+    L = ["# Key look X86: is home quiet when Deckie is wrong? (written by kt_x86.py home)", "", f"F, {len(y)} songs, the corrected sheet, X79's blend right on {pc(ok)}. The song's twelve notes from five whole octaves, ranked by loudness.", "", "| the right key's home note is | songs | Deckie right |", "|---|---:|---:|"]
+    for nm, m in [("the loudest", home == 0), ("second", home == 1), ("third", home == 2), ("fourth", home == 3), ("fifth", home == 4), ("sixth or lower", home > 4)]: L.append(f"| {nm} | {m.sum()} | {pc(ok[m])} |")
+    rel = np.array([Y.relation(int(u), int(v)) for u, v in zip(a, y)]); w = ~ok & (a % 12 != y % 12); up = c[n, a % 12] > c[n, y % 12]; L += ["", f"Where Deckie names another home ({w.sum()} songs), the home it names is louder than the right one on {pc(up[w])}: relatives {pc(up[rel == 'the relative'])}, fifths {pc(up[rel == 'a fifth away'])}.", "", "Can the app use it? It never knows the right home, only its own pick. At the same sureness, a pick that is the loudest note is no safer:", "", "| Deckie's sureness | its pick is the loudest note: right (songs) | is not: right (songs) |", "|---|---:|---:|"]
+    for lo, hi in ((0, .5), (.5, .7), (.7, .85), (.85, 1.01)): q = (sure >= lo) & (sure < hi); L.append(f"| {lo} to {min(hi, 1)} | {pc(ok[q & (own == 0)])} ({(q & (own == 0)).sum()}) | {pc(ok[q & (own > 0)])} ({(q & (own > 0)).sum()}) |")
+    z = np.load(A.cache("x74_F.npz")); mid = z["inner"].reshape(-1, 96).mean(0); top = np.argsort(-sure)[:300]; top = [i for i in top if y[i] == a[i] and y[i] in z["cand"][i]]; hit = {}
+    for i in top:
+        for k, v in {k: [closeness(z["spectrum"][i, j].astype(float)[None], z["inner"][i, j][None], np.array([int(q) // 12]), mid)[k][0] for j, q in enumerate(z["cand"][i])] for k in ("chord, twelve notes", "key, twelve notes")}.items(): hit.setdefault(k, []).append(z["cand"][i][int(np.argmax(v))] == y[i])
+    L += ["", f"The match itself works: on the {len(top)} right ones of Deckie's 300 surest songs, the closest of three candidates is the right key on {pc(hit['chord, twelve notes'])} by the home chord and {pc(hit['key, twelve notes'])} by the whole key."]
+    open(os.path.join(HERE, "x86_quiet_home_look.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
+if __name__ == "__main__": {"read": main_read, "tables": main_tables, "bar": main_bar, "home": main_home}[(sys.argv[1:] or ["tables"])[0]]()
