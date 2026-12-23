@@ -2385,3 +2385,7 @@ A look at the same tables, after the fact. X79's blend is right, a fifth away or
 mistake is the relative, 27 songs, and 24 of them are among the 164 songs whose only label is Hooktheory's; on the 64 with another label
 it is 3 (one-sided chance 0.025). Apple's whole lead is there too: 135 against 118 of the 164, and 47 against 47 of the 64. The two
 groups differ in their songs as well as in who labelled them, so this does not say the labels are wrong; Apple agrees with them.
+
+The broader set does not repeat that cluster. On the 3,974 songs of F that Apple read, the relative is 6.6 percent of X79's answers and 6.0 of Apple's
+(a fifth 9.0 against 7.7), and it goes both ways: 113 of 2,043 major songs called the relative minor, 148 of 1,931 minor songs called the
+relative major. So the lean toward minor is not what makes them there. Right, a fifth away or the relative: 83.8 against 84.3.
