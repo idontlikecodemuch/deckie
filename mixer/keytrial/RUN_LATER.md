@@ -1,31 +1,8 @@
 # Key model: what to run later, and what we know (Dec 22, 2026)
 
-One run waits for the owner's Mac: Run F. Runs A to D were made on Dec 22 and Run E on Dec 23; all gave totals only.
+Nothing waits for the owner's Mac. Runs A to D were made on Dec 22 and Runs E and F on Dec 23; all gave totals only.
 
-## Run F: does the first chord help on the library? (X87; needs the music drive)
-
-In the environment of Run E (`DECKIE_KT_CACHE` set as in its second attempt), with this branch's scripts:
-
-```bash
-python kt_x87.py selftest
-```
-
-```bash
-python kt_x87.py read --jobs 3
-```
-
-It reads the 228 songs and keeps their chords in the private folder. It can be started again where it stopped.
-
-```bash
-python kt_x87.py own
-```
-
-It writes `x87_own_library_results.md`, totals only. Then `tools/check-private.sh`, and commit only that file.
-
-**How to read it (fixed before the run).** One word: HELPS if the interval is above zero, and then the first chord goes into the build. Anything
-else closes it. With 228 songs a gain under about 4 points will not show.
-
-## What runs A to E said (228 songs)
+## What runs A to F said (228 songs)
 
 | Run | Question | Result | Word |
 |---|---|---|---|
@@ -35,6 +12,7 @@ else closes it. With 228 songs a gain under about 4 points will not show.
 | **D. X79** | Chords and two keys together, in a blend that may ship? | one key 72.4 against 68.9, +3.5 (+0.0 to +7.0); an answer on **85.1** percent, holding the right key on **84.0** | **READY TO BUILD** |
 | E. X82 | Does another version of a song help? | 126 songs have one: +0.8 (-1.6 to +4.0) | not shown; closed |
 | E. X82, a look | One key with the chords against Apple's | level up to 40 percent of songs shown; 72.4 against 79.8 on every song | behind |
+| F. X87 | Does the first chord help? | 73.2 against 72.4, +0.9 (-3.9 to +5.7); Apple 79.8 | not shown; closed |
 
 ## What we know so far
 
@@ -87,6 +65,10 @@ Percent of songs with the right key. Each row's own comparison is in its results
 - **The song beside two pure pictures of home** (X86): the closer is right on 60 of 100 close calls, Deckie's first pick on 69.
 
 ## Not started
+
+- **Which way the relatives go on the library.** 27 of Deckie's 63 mistakes there name the relative key, 24 of them on the 164 songs only Hooktheory
+  labels, which is also where all of Apple's lead is (135 against 118; 47 against 47 on the other 64). A look, totals only, from
+  sheets already on the Mac, no drive: are they major songs called minor, or the reverse? It may point at a cause; nothing may be tuned on it.
 
 - **The listening check.** Deckie plays the home notes of its two or three likeliest keys under an unsure song and the
   DJ taps the one that fits. With a perfect ear and three choices, about 82 percent of the free songs would be right;
