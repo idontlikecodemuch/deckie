@@ -2365,13 +2365,18 @@ the owner's library (X63, X77). So most of the gain is F's own habit until a set
 `kt_x86.py`, `x86_pure_pictures_look.md`. The owner's idea: when two keys tie, set the song's whole picture beside a pure picture of each home and take
 the closer. Eight ways: the home chord or a whole key played by rule; the whole picture, twelve notes, the bass, or the model's
 own inner view. On F's 754 close calls the closer picture is right on 54.5 to 59.9 percent, Deckie's first pick on 68.7, and no way
-adds to Deckie's lead (all eight together -0.8, -2.5 to +0.9). It is not a fault in the match: both made clips come out right all eight ways, and of three
-candidates it finds the key on 99 percent of the songs Deckie is surest of. A close call is a song that looks like both.
+adds to Deckie's lead (all eight together -1.1, -2.8 to +0.7). It is not a fault in the match: both made clips come out right all eight ways, and of three
+candidates it finds the key on 95 to 97 percent of the songs Deckie is surest of. A close call is a song that looks like both.
 
 Squashed into one bar of twelve notes (`x86_one_bar_look.md`), all time gone: the closest pure home chord is right on 45.5 percent of all F, and a small
 reader taught on F's own bars on 62.0, against 66.1 for the shipped file and 68.1 for X79's blend. So most of what Deckie knows is in
 the bar. Correcting X79's blend with that reader gives +0.6 (-0.2 to +1.3) and +0.4 (-2.3 to +3.0) on the close calls, not shown: Deckie already has what the bar holds.
 (Corrected Dec 23: the first run folded five octaves and three notes, and lined every bar up on Deckie's own pick, which gave the taught reader that pick and made its first number, 64.6, too high.)
+
+**Home is quiet when Deckie is wrong** (`kt_x86.py home`, `x86_quiet_home_look.md`; seen by eye on ten songs' bars, then counted on all of F). Deckie is right
+on 86.3 percent of the songs whose home is the loudest note and on 23.6 of those where five or more notes are louder. On 71 percent of its wrong
+homes, the note it names is the louder one. The app cannot use this directly, since it knows only its own pick: at the same sureness, a pick
+that is the loudest note is right no more often. It says where the hard songs are: the 670 of 4,659 whose home is among the seven quieter notes.
 
 ## Key trial X87: the first chord on the owner's library (Dec 23, 2026)
 
@@ -2390,3 +2395,10 @@ groups differ in their songs as well as in who labelled them, so this does not s
 The broader set does not repeat that cluster. On the 3,974 songs of F that Apple read, the relative is 6.6 percent of X79's answers and 6.0 of Apple's
 (a fifth 9.0 against 7.7), and it goes both ways: 113 of 2,043 major songs called the relative minor, 148 of 1,931 minor songs called the
 relative major. So the lean toward minor is not what makes them there. Right, a fifth away or the relative: 83.8 against 84.3.
+
+## Key trial X88: the song tuned first, inside the build (Dec 23, 2026)
+
+`kt_x88.py`, `x88_tuning_in_the_build_results.md`. X64's rule (measure the song's distance from A = 440, move the note grid to match where the estimate is
+clear) had been read only with the control's models. Read with the file that ships and the chord reader, on F: 68.3 against 68.1, +0.2 (-0.1 to +0.6),
+**NOT SHOWN** on all songs. On the 343 songs 20 cents or more off it is +2.9 (-0.3 to +6.1). The owner wants it, it does no harm, and it is in the build plan.
+Today's app tunes only its older, untrained reader (`NoteChroma.swift`), not the learned one.

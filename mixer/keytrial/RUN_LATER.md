@@ -85,7 +85,8 @@ Percent of songs with the right key. Each row's own comparison is in its results
 
 1. Ship the stricter cut-off of 0.71 (X70): on the library a key on 60.5 percent of songs, 81.2 percent of them right,
    level with Apple's 79.8 on every song.
-2. Ship the tuning step for songs off concert pitch (X64): about +0.4.
+2. Decided Dec 23, 2026: tune each song before it is read (X64). It is step 2 of `docs/product/two-keys-plan.md`. Inside the build it is
+   worth +0.2 on all songs, not shown, and +2.9 on the 7 in 100 that are 20 cents or more off (X88).
 3. Where Apple's reader exists, use its agreement as a second opinion (X57).
 4. Show two neighboring keys when Deckie is unsure (X78): a WIN on the library. It needs a design for the screen.
 5. Build the chord reader into Deckie (X77, X79): run D says ready. It learned only from CC BY 4.0 sets.
