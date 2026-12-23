@@ -2364,13 +2364,14 @@ the owner's library (X63, X77). So most of the gain is F's own habit until a set
 
 `kt_x86.py`, `x86_pure_pictures_look.md`. The owner's idea: when two keys tie, set the song's whole picture beside a pure picture of each home and take
 the closer. Eight ways: the home chord or a whole key played by rule; the whole picture, twelve notes, the bass, or the model's
-own inner view. On F's 754 close calls the closer picture is right on 54.5 to 60.2 percent, Deckie's first pick on 68.7, and no way
+own inner view. On F's 754 close calls the closer picture is right on 54.5 to 59.9 percent, Deckie's first pick on 68.7, and no way
 adds to Deckie's lead (all eight together -0.8, -2.5 to +0.9). It is not a fault in the match: both made clips come out right all eight ways, and of three
 candidates it finds the key on 99 percent of the songs Deckie is surest of. A close call is a song that looks like both.
 
-Squashed into one bar of twelve notes (`x86_one_bar_look.md`), all time gone: the closest pure home chord is right on 55.9 percent of all F, and a small
-reader taught on F's own bars on 64.6, against 66.1 for the shipped file and 68.1 for X79's blend. So most of what Deckie knows is in
-the bar. Correcting X79's blend with that reader gives +0.3 (-0.5 to +1.0), and nothing on the close calls: Deckie already has what the bar holds.
+Squashed into one bar of twelve notes (`x86_one_bar_look.md`), all time gone: the closest pure home chord is right on 45.5 percent of all F, and a small
+reader taught on F's own bars on 62.0, against 66.1 for the shipped file and 68.1 for X79's blend. So most of what Deckie knows is in
+the bar. Correcting X79's blend with that reader gives +0.6 (-0.2 to +1.3) and +0.4 (-2.3 to +3.0) on the close calls, not shown: Deckie already has what the bar holds.
+(Corrected Dec 23: the first run folded five octaves and three notes, and lined every bar up on Deckie's own pick, which gave the taught reader that pick and made its first number, 64.6, too high.)
 
 ## Key trial X87: the first chord on the owner's library (Dec 23, 2026)
 

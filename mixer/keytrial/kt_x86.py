@@ -13,6 +13,7 @@ ON: F's songs where X79's rule shows a pair that holds the label (looked at free
 Deckie's own lead with weights fitted in ten folds on the same songs.
   python kt_x86.py read x38        X38's lined-up pictures (F's are X74's)
   python kt_x86.py tables          -> x86_pure_pictures_look.md
+  python kt_x86.py read F          every song's own average picture, not moved to any key (for bar)
   python kt_x86.py bar             the picture squashed to one bar of twelve notes, on every song of F -> x86_one_bar_look.md
 """
 import os, sys
@@ -31,7 +32,10 @@ def pure(kind):
     """-> the two modes' average picture (2, 126) and the model's inner view (2, 96), home on A"""
     import kt_extract as E, kt_cnn as C, kt_x10 as X10
     L = [np.concatenate([E.logspec(play(kind, m))] * 4).astype(np.float32) for m in (0, 1)]; B = [C.crop(l) for l in L]; flat = X10.published()[0]; return np.array([b.mean(0) for b in B]), np.array([A.net(b[None], flat)[1][0] for b in B])
-def fold12(S): return np.stack([S[..., [b for b in range(126) if b // 2 % 12 == p]].sum(-1) for p in range(12)], -1)
+def fold12(S):
+    """twelve notes from five whole octaves. Corrected Dec 23: the first run summed all 126 bins, five octaves and three notes, so the
+    note the picture was lined up on and the two above it counted six times and the others five"""
+    return np.stack([S[..., [b for b in range(120) if b // 2 % 12 == p]].sum(-1) for p in range(12)], -1)
 def corr(a, b): a = a - a.mean(-1, keepdims=True); b = b - b.mean(-1, keepdims=True); return (a * b).sum(-1) / (np.linalg.norm(a, axis=-1) * np.linalg.norm(b, axis=-1) + 1e-9)
 def closeness(S, I, mode, mid):
     """a song's pictures lined up on one key, that key's mode -> {way: closeness to that key's pure picture}"""
@@ -40,9 +44,15 @@ def closeness(S, I, mode, mid):
         p, q = pure(kind); out |= {f"{kind}, whole picture": corr(S, p[mode]), f"{kind}, twelve notes": corr(fold12(S), fold12(p)[mode]), f"{kind}, bass": corr(S[:, :48], p[mode][:, :48]), f"{kind}, the model's eyes": corr(I - mid, q[mode] - mid)}
     return out
 def _x38(p): return A._one((p, []))
+def _mean(p):
+    import kt_cnn as C
+    return C.crop(np.load(p)["L"].astype(np.float32)).mean(0)
 def main_read():
     import kt_x38 as X38
     from multiprocessing import Pool
+    if "F" in sys.argv:
+        with Pool(4) as pool: np.savez(A.cache("x86_mean_F.npz"), S=np.array(pool.map(_mean, A.paths("F"), chunksize=32)))
+        return print("F read")
     with Pool(4) as pool: R = pool.map(_x38, [X38.feat(t["id"]) for t in X38.tracks()], chunksize=4)
     np.savez(A.cache("x86_x38.npz"), cand=np.array([r[1] for r in R]), spectrum=np.array([r[3] for r in R]), inner=np.array([r[4] for r in R])); print(len(R), "read")
 def main_tables():
@@ -62,7 +72,8 @@ def main_tables():
 def main_bar():
     """all time gone: the closest pure key, and a small reader taught on F's own bars in ten folds (a ceiling, never to ship)"""
     import torch, kt_x35 as X35, kt_x63 as K63
-    v2 = K63.fmakv2(); y = np.array([v2[str(s["id"])] for s in X35.have()]); n = np.arange(len(y)); w = np.load(A.cache("x75_first.npz"))["whole"]; P = X.blend(w, np.load(A.cache("x76_F.npz"))["R"][:, 0], X.WEIGHTS); z = np.load(A.cache("x74_F.npz")); f = fold12(z["spectrum"][:, 0].astype(float)); ch = np.stack([np.roll(f[i], z["cand"][i, 0] % 12) for i in n]); L = ["# Key look X86: the song squashed into one bar (written by kt_x86.py bar)", "", f"F, {len(y)} songs, one key on every song. The bar is the song's average picture folded to twelve notes.", "", "| reader | right |", "|---|---:|"]
+    v2 = K63.fmakv2(); y = np.array([v2[str(s["id"])] for s in X35.have()]); n = np.arange(len(y)); w = np.load(A.cache("x75_first.npz"))["whole"]; P = X.blend(w, np.load(A.cache("x76_F.npz"))["R"][:, 0], X.WEIGHTS); ch = np.roll(fold12(np.load(A.cache("x86_mean_F.npz"))["S"].astype(float)), 9, axis=1);      # slot 0 is A; the first run took bars lined up on Deckie's own pick, which told the reader that pick
+    L = ["# Key look X86: the song squashed into one bar (written by kt_x86.py bar)", "", f"F, {len(y)} songs, one key on every song. The bar is the song's average picture folded to twelve notes.", "", "| reader | right |", "|---|---:|"]
     for kind, nm in (("chord", "the closest of 24 pure home chords"), ("key", "the closest of 24 pure keys")): p = fold12(pure(kind)[0]); L.append(f"| {nm} | {pc(np.stack([corr(ch, np.roll(p[k // 12], k % 12)[None]) for k in range(24)], 1).argmax(1) == y)} |")
     V1 = torch.tensor((ch - ch.mean(1, keepdims=True)) / ch.std(1, keepdims=True), dtype=torch.float32); R = torch.stack([torch.roll(V1, -k, 1) for k in range(12)], 1); Y = torch.tensor(y); fold = np.random.default_rng(5).integers(0, 10, len(y)); LP = torch.tensor(np.log(P + 1e-12), dtype=torch.float32); B, J = np.zeros((len(y), 24)), np.zeros((len(y), 24))
     for g in range(10):
