@@ -1,34 +1,8 @@
 # Key model: what to run later, and what we know (Dec 22, 2026)
 
-One run waits for the owner's Mac: Run E. It gives totals only; no song, name or path leaves the Mac, nothing is trained on
-the library, and it changes nothing that ships. Runs A, B, C and D were made on Dec 22 (below).
+Nothing waits for the owner's Mac. Runs A to D were made on Dec 22 and Run E on Dec 23; all gave totals only.
 
-## Run E: three questions at once (X82; needs the music drive)
-
-1. One key against Apple's at every share of songs shown, with and without the chords, and where the gap lies.
-2. A second photo: where the library holds another version of a song, does reading both help?
-3. The songs added on Dec 10, with the chords.
-
-In the environment of run B (the frozen bundle in place), in a folder with this branch's scripts:
-
-```bash
-python kt_x82.py count
-```
-
-This needs no drive. It says how many songs have another version and how many files the next step reads (at most
-three a song; run B read one a song).
-
-```bash
-python kt_x82.py own
-```
-
-It writes `x82_own_library_results.md` and can be started again where it stopped. Then `tools/check-private.sh`, and
-commit only that file.
-
-**How to read it (fixed before the run).** Only question 2 has a word: HELPS if the interval is above zero. With few
-songs it will be wide. 1 and 3 are looks.
-
-## What runs A, B, C and D said (228 songs)
+## What runs A to E said (228 songs)
 
 | Run | Question | Result | Word |
 |---|---|---|---|
@@ -36,6 +10,8 @@ songs it will be wide. 1 and 3 are looks.
 | **B. X77** | Do the chords make the key right more often? | 72.8 against 68.9, **+3.9 (+0.4 to +7.5)**; Apple 79.8 | **HELPS** |
 | **C. X78** | When unsure, two neighboring keys? | an answer on **82.9** percent of songs against 60.5; it holds the right key on **83.6** against 81.2 | **WIN** |
 | **D. X79** | Chords and two keys together, in a blend that may ship? | one key 72.4 against 68.9, +3.5 (+0.0 to +7.0); an answer on **85.1** percent, holding the right key on **84.0** | **READY TO BUILD** |
+| E. X82 | Does another version of a song help? | 126 songs have one: +0.8 (-1.6 to +4.0) | not shown; closed |
+| E. X82, a look | One key with the chords against Apple's | level up to 40 percent of songs shown; 72.4 against 79.8 on every song | behind |
 
 ## What we know so far
 
@@ -78,10 +54,12 @@ Percent of songs with the right key. Each row's own comparison is in its results
 - **Better ears on made songs do not carry over** (X83): three times the made songs, F +0.1 (-0.4 to +0.5). Real voices laid over
   them did not help either.
 - **The gap to Apple is in the unsure songs**: 90 percent of it on the quarter where Deckie gives its key less than 0.5.
+  That is the free songs. On the library it is spread over sure and unsure songs alike, and 26 of the 28 songs only Apple has right are
+  near misses: a fifth away 9, the relative 11, the other mode 6.
 
 ## Not started
 
-- **Another version as a second photo.** Where the DJ holds two versions of a song, read both. Not sized yet.
+- **Major or minor.** It is in 17 of the 28 songs only Apple has right, and in most of the gap on the free songs. The work so far went into fifths.
 
 - **The listening check.** Deckie plays the home notes of its two or three likeliest keys under an unsure song and the
   DJ taps the one that fits. With a perfect ear and three choices, about 82 percent of the free songs would be right;

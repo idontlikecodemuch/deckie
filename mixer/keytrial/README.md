@@ -327,9 +327,9 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x79.py`, `x79_free_songs_results.md`, `x79_own_library_results.md` | key trial X79: the chord reader with a blend set only on songs that may be trained on, and two neighbors on top of it; the first blend HARMED (one producer's lean), the second, its lean set without labels, +1.9 on F as a look and +3.5 (+0.0 to +7.0) on the owner's library: READY TO BUILD by its plan |
 | `kt_x80.py`, `x80_labels.tsv`, `x80_mixes_results.md` | key trial X80: a fresh test set, 135 full mixes by 54 makers who state the key; the chords +0.7 there, NOT SHOWN alone; for testing only, most are NonCommercial |
 | `kt_x81.py` | key look X81 (no verdict): a second reader to choose between two shown keys; nothing but the opening helps, and the opening is F's own habit |
-| `kt_x82.py`, `x82_other_versions_results.md` | key trial X82: other versions of the same song as a second photo; on open mixes NOT SHOWN, and versions share a key too rarely to teach each other; the library part is Run E |
+| `kt_x82.py`, `x82_other_versions_results.md`, `x82_own_library_results.md` | key trial X82: other versions of the same song as a second photo; NOT SHOWN on open mixes and on the owner's library; and one key against Apple's on the library at every share of songs shown |
 | `kt_x83.py`, `x83_better_ears_results.md` | key trial X83: better ears for the chord reader, taught on three times the made songs, or also on real voices laid over them; better on clips, NOT SHOWN on F (+0.1) |
-| `RUN_LATER.md` | the run waiting for the owner's Mac, and what the last four said, with what is known and what is undecided (Dec 22, 2026) |
+| `RUN_LATER.md` | what the last five runs on the owner's Mac said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
 | `*.tsv` | per-clip keys and per-reader scores (clip ids and keys only; no audio, no artist names) |
@@ -2286,8 +2286,10 @@ time, and 46 percent where Deckie is sure of both. The labelled mixes may move m
 key is likelier to write it down. In nine pairs of keys the versions chose the right one eight times where Deckie's first
 choice had five: too few to say anything.
 
-Test 2, versions in the owner's library, waits for the Mac (Run E). A DJ's versions of a song are mostly one recording edited, not
-a new song around an old voice, so test 1 does not answer it.
+Test 2, the owner's library (`x82_own_library_results.md`, Dec 23). 126 of the 228 songs have another version: 73.0 right with it against
+72.2 alone, +0.8 (-1.6 to +4.0): **NOT SHOWN**; on the 26 whose length differs by 10 seconds or more, no change. These versions do share the
+key far more often (70.9 percent have the labelled one, about as often as Deckie is right at all), so they are prints of one photo and
+repeat its mistakes. Closed.
 
 ## Where the gap to Apple is (Dec 22, 2026; a look)
 
@@ -2313,3 +2315,18 @@ percent of songs shown, 2.3 points behind on every song.
 What it says: M names 97.2 percent of the chords of held-out made songs, up from 95.5, and that bought nothing on real ones. More made
 music is not the way to the unsure songs. X79's chord reader stands and is the one to build. More human labels are not
 an obvious way either (X51: half of them taken away lowered nothing).
+
+## The owner's library against Apple, with the chords (Run E, Dec 23, 2026; a look)
+
+From `x82_own_library_results.md`, one key, 228 songs. Level with Apple up to 40 percent of songs shown (86.8 and 86.8); behind from there: 84.2 and
+87.7 at 50 percent, 80.3 and 85.4 at 60, 76.4 and 84.1 at 80, 72.4 and 79.8 on every song (-7.5, -12.7 to -2.2).
+
+- **The gap is not only in the unsure songs here**, as it was on F. Of the net 17 songs, 4 are where the blend gives under 0.5, 5 between 0.5
+  and 0.65, and 8 at 0.65 and over.
+- **The misses are near misses.** On the 28 songs only Apple has right, Deckie's key is a fifth away on 9, the relative on 11, the
+  other mode on 6 and elsewhere on 2. Major against minor is in 17 of the 28. On F the mode is right on 81.9 percent with the chords, 83.7 for Apple: 1.8 of
+  the 2.3 points between them. One lean more or less toward minor does not close it (best +0.1).
+- On F, a key that is right, a fifth away or the relative: 83.8 with the chords, 84.3 for Apple, -0.5 (standard error 0.5), and level at every share of
+  songs shown. A softer measure than the right key: a pick chosen by a key a fifth off can be two steps from the truth.
+- The 21 full-key songs added on Dec 10: right on 12 now, 14 with the chords, 13 for Apple. X79's rule answers on 12 and holds the right key on
+  9.
