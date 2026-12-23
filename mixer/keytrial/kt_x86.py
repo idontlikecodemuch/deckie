@@ -13,6 +13,7 @@ ON: F's songs where X79's rule shows a pair that holds the label (looked at free
 Deckie's own lead with weights fitted in ten folds on the same songs.
   python kt_x86.py read x38        X38's lined-up pictures (F's are X74's)
   python kt_x86.py tables          -> x86_pure_pictures_look.md
+  python kt_x86.py bar             the picture squashed to one bar of twelve notes, on every song of F -> x86_one_bar_look.md
 """
 import os, sys
 import numpy as np
@@ -58,4 +59,19 @@ def main_tables():
         for k, v in dv.items(): ok = (v > 0) == t; L.append(f"| {k} | {pc(ok[I])} | {pc(ok[I & ~rel])} | {pc(ok[I & rel])} | {both(v[:, None])} |")
         L.append(f"| all eight together | | | | {both(np.stack(list(dv.values()), 1))} |"); L.append(f"| Deckie's lead alone, refitted | | | | {both(np.zeros((len(y), 0)))} |")
     open(os.path.join(HERE, "x86_pure_pictures_look.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
-if __name__ == "__main__": {"read": main_read, "tables": main_tables}[(sys.argv[1:] or ["tables"])[0]]()
+def main_bar():
+    """all time gone: the closest pure key, and a small reader taught on F's own bars in ten folds (a ceiling, never to ship)"""
+    import torch, kt_x35 as X35, kt_x63 as K63
+    v2 = K63.fmakv2(); y = np.array([v2[str(s["id"])] for s in X35.have()]); n = np.arange(len(y)); w = np.load(A.cache("x75_first.npz"))["whole"]; P = X.blend(w, np.load(A.cache("x76_F.npz"))["R"][:, 0], X.WEIGHTS); z = np.load(A.cache("x74_F.npz")); f = fold12(z["spectrum"][:, 0].astype(float)); ch = np.stack([np.roll(f[i], z["cand"][i, 0] % 12) for i in n]); L = ["# Key look X86: the song squashed into one bar (written by kt_x86.py bar)", "", f"F, {len(y)} songs, one key on every song. The bar is the song's average picture folded to twelve notes.", "", "| reader | right |", "|---|---:|"]
+    for kind, nm in (("chord", "the closest of 24 pure home chords"), ("key", "the closest of 24 pure keys")): p = fold12(pure(kind)[0]); L.append(f"| {nm} | {pc(np.stack([corr(ch, np.roll(p[k // 12], k % 12)[None]) for k in range(24)], 1).argmax(1) == y)} |")
+    V1 = torch.tensor((ch - ch.mean(1, keepdims=True)) / ch.std(1, keepdims=True), dtype=torch.float32); R = torch.stack([torch.roll(V1, -k, 1) for k in range(12)], 1); Y = torch.tensor(y); fold = np.random.default_rng(5).integers(0, 10, len(y)); LP = torch.tensor(np.log(P + 1e-12), dtype=torch.float32); B, J = np.zeros((len(y), 24)), np.zeros((len(y), 24))
+    for g in range(10):
+        tr, te = torch.tensor(np.flatnonzero(fold != g)), np.flatnonzero(fold == g)
+        for out, use in ((B, 0.), (J, 1.)):
+            torch.manual_seed(0); m = torch.nn.Sequential(torch.nn.Linear(12, 32), torch.nn.ELU(), torch.nn.Linear(32, 2)); o = torch.optim.Adam(m.parameters(), lr=.01, weight_decay=1e-3); say = lambda i: use * LP[i] + m(R[i]).permute(0, 2, 1).reshape(len(i), 24)
+            for _ in range(250): l = torch.nn.functional.cross_entropy(say(tr), Y[tr]); o.zero_grad(); l.backward(); o.step()
+            with torch.no_grad(): out[te] = say(torch.tensor(te)).numpy()
+    a, q, _, _ = K.shown(P); t = a == y; I = (P[n, a] < X.CUTS[0]) & (P[n, a] + P[n, q] >= X.CUTS[1]) & (t | (y == q)); b = J.argmax(1) == y; tie = lambda M: ((M[n, a] > M[n, q]) == t)[I]
+    L += [f"| a small reader taught on these songs' bars, ten folds | {pc(B.argmax(1) == y)} |", f"| the shipped file | {pc(w.argmax(1) == y)} |", f"| X79's blend | {pc(t)} |", f"| X79's blend corrected by that small reader | {pc(b)}, {X.f(A.boot(b * 1. - t))} |", "", f"On the {I.sum()} close calls the first pick is right on {pc(t[I])}, the taught bar on {pc(tie(B))}, both together on {pc(tie(J))}, {X.f(A.boot(tie(J) * 1. - t[I]))}."]
+    open(os.path.join(HERE, "x86_one_bar_look.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
+if __name__ == "__main__": {"read": main_read, "tables": main_tables, "bar": main_bar}[(sys.argv[1:] or ["tables"])[0]]()

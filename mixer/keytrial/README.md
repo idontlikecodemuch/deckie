@@ -331,7 +331,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x83.py`, `x83_better_ears_results.md` | key trial X83: better ears for the chord reader, taught on three times the made songs, or also on real voices laid over them; better on clips, NOT SHOWN on F (+0.1) |
 | `kt_x84.py`, `x84_minor_songs_results.md` | key trial X84: the chord-order reader taught on as many minor chord sheets as major ones; it no longer needs a lean, NOT SHOWN on F (+0.1) |
 | `kt_x85.py`, `x85_endings_look.md`, `x85_mixes_results.md` | key look X85: a song's last two chords do not break a tie between two keys; its first chord does on F (+4.3 on every song) and is NOT SHOWN on X80's mixes (+2.2) or X38 (+0.0) |
-| `kt_x86.py`, `x86_pure_pictures_look.md` | key look X86: the song's picture beside a pure picture of each of two homes; the closer is right on 60 percent of close calls where Deckie's first pick is right on 69 |
+| `kt_x86.py`, `x86_pure_pictures_look.md`, `x86_one_bar_look.md` | key look X86: the song's picture beside a pure picture of each of two homes; the closer is right on 60 percent of close calls where Deckie's first pick is right on 69 |
 | `kt_x87.py`, `x87_open_sets.md` | key trial X87: a song's first chord on the owner's library, frozen; waits for the Mac (Run F) |
 | `RUN_LATER.md` | what the last five runs on the owner's Mac said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
@@ -2367,6 +2367,10 @@ the closer. Eight ways: the home chord or a whole key played by rule; the whole 
 own inner view. On F's 754 close calls the closer picture is right on 54.5 to 60.2 percent, Deckie's first pick on 68.7, and no way
 adds to Deckie's lead (all eight together -0.8, -2.5 to +0.9). It is not a fault in the match: both made clips come out right all eight ways, and of three
 candidates it finds the key on 99 percent of the songs Deckie is surest of. A close call is a song that looks like both.
+
+Squashed into one bar of twelve notes (`x86_one_bar_look.md`), all time gone: the closest pure home chord is right on 55.9 percent of all F, and a small
+reader taught on F's own bars on 64.6, against 66.1 for the shipped file and 68.1 for X79's blend. So most of what Deckie knows is in
+the bar. Correcting X79's blend with that reader gives +0.3 (-0.5 to +1.0), and nothing on the close calls: Deckie already has what the bar holds.
 
 ## Key trial X87: the first chord on the owner's library (Dec 23, 2026; waits for the Mac)
 
