@@ -335,6 +335,9 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x87.py`, `x87_open_sets.md`, `x87_own_library_results.md` | key trial X87: a song's first chord on the owner's library, frozen: +0.9, NOT SHOWN, closed (Run F) |
 | `kt_x88.py`, `x88_tuning_in_the_build_results.md` | key trial X88: the song tuned first, inside the build: +0.2, not shown; +2.9 on songs 20 cents or more off |
 | `kt_x89.py`, `x89_cleaned_picture_results.md` | key trial X89: loud and one-off sounds taken out of the picture, three ways: none helps, one harms |
+| `kt_x90.py`, `x90_drift_look.md` | key trial X90: tuning that follows the song; 2.0 percent of songs move 20 cents or more, under the plan's bar, stopped |
+| `kt_x91.py`, `x91_section_starts_results.md` | key trial X91: the chord at section starts: harms on songs it had not met (-1.0) |
+| `kt_x92.py`, `x92_twelve_numbers_results.md` | key trial X92: a second opinion from a song's twelve notes, learned from open songs only: not shown (-0.2) |
 | `RUN_LATER.md` | what the last five runs on the owner's Mac said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -2370,15 +2373,22 @@ own inner view. On F's 754 close calls the closer picture is right on 54.5 to 59
 adds to Deckie's lead (all eight together -1.1, -2.8 to +0.7). It is not a fault in the match: both made clips come out right all eight ways, and of three
 candidates it finds the key on 95 to 97 percent of the songs Deckie is surest of. A close call is a song that looks like both.
 
-Squashed into one bar of twelve notes (`x86_one_bar_look.md`), all time gone: the closest pure home chord is right on 45.5 percent of all F, and a small
-reader taught on F's own bars on 62.0, against 66.1 for the shipped file and 68.1 for X79's blend. So most of what Deckie knows is in
-the bar. Correcting X79's blend with that reader gives +0.6 (-0.2 to +1.3) and +0.4 (-2.3 to +3.0) on the close calls, not shown: Deckie already has what the bar holds.
-(Corrected Dec 23: the first run folded five octaves and three notes, and lined every bar up on Deckie's own pick, which gave the taught reader that pick and made its first number, 64.6, too high.)
+Squashed into one bar of twelve notes (`x86_one_bar_look.md`), all time gone: the closest pure home chord is right on 57.3 percent of all F, and a small
+reader taught on F's own bars on 65.6, against 66.1 for the shipped file and 68.1 for X79's blend. So nearly all the model knows is in the bar. Correcting
+X79's blend with that reader gives +0.8 (+0.1 to +1.5); it learned from F itself, so X92 asks again with one that did not.
+(Corrected twice on Dec 23. The first run lined every bar up on Deckie's own pick, which told the reader that pick. The second folded two rows a note from the
+untuned picture, which gives a flat song's notes to the note below. The bars are now folded at each song's own tuning, from the rows that sit on a note.)
 
-**Home is quiet when Deckie is wrong** (`kt_x86.py home`, `x86_quiet_home_look.md`; seen by eye on ten songs' bars, then counted on all of F). Deckie is right
-on 86.3 percent of the songs whose home is the loudest note and on 23.6 of those where five or more notes are louder. On 71 percent of its wrong
-homes, the note it names is the louder one. The app cannot use this directly, since it knows only its own pick: at the same sureness, a pick
-that is the loudest note is right no more often. It says where the hard songs are: the 670 of 4,659 whose home is among the seven quieter notes.
+**Home is quiet when Deckie is wrong** (`kt_x86.py home`, `x86_quiet_home_look.md`; seen by eye on ten songs' bars, then counted on F). Deckie is right on 86.3 percent of
+the songs whose home is the loudest note and on 5.5 of those where five or more notes are louder. Two causes, found apart:
+
+- **The label is wrong.** Judged by the notes alone, on 212 songs (4.6 percent) the labelled key's seven notes hold at least 15 points less of the sound than the best
+  seven do. 166 of them are among the 576 with a quiet home. Deckie is right on 1.9 percent of the 212 and Apple on 2.2, and both most often name one same other
+  key. The notes sit a half step below the label on 69 and a half step above on 14; why is not known. Without the 212, Deckie is right on
+  71.4 percent of F and Apple on 73.8: both rise, the gap stays.
+- **The song hardly plays its home.** On the 287 with a quiet home whose label fits the notes, Deckie names home on 16.4 percent, Apple on 29.6, and the first chord is home on
+  47.7. The open chord sheets, marked by musicians, say the same: home is as rare on 61 of 1,178 songs, and the first chord is home on 45.9
+  percent of those. So what tells home there is where the song starts, not how much is played. It is X85's clue, which did not carry to the owner's library (X87).
 
 ## Key trial X87: the first chord on the owner's library (Dec 23, 2026)
 
@@ -2410,5 +2420,24 @@ Today's app tunes only its older, untrained reader (`NoteChroma.swift`), not the
 `kt_x89.py`, `x89_cleaned_picture_results.md`. The owner's question: should a scream, a drum or a bass drop come out before Deckie reads? X14 had taken the drums out
 in training, with no gain. Three ways at reading time, fixed first, on F: every moment held to the song's middle loudness, -0.0 (-0.3 to +0.3), **NOT SHOWN**; each note held
 to its own usual top, -0.3 (-0.6 to +0.0), **NOT SHOWN**; only what comes back elsewhere in the song kept, -0.8 (-1.4 to -0.2), **HARMS**. The songs whose
-home is among the eight quieter notes do not gain either (29.3 plain; 29.7, 29.2, 27.4). On a made-up loop all three do remove a scream and a drum hit, so the
+home is among the eight quieter notes do not gain either (9.4 plain; 9.5, 9.2, 8.5). On a made-up loop all three do remove a scream and a drum hit, so the
 cleaning works; such sounds are just not what makes Deckie wrong. The harm may mean that things that happen once carry some of the key; that was not tested.
+
+## Key trial X90: tuning that follows the song (Dec 23, 2026)
+
+`kt_x90.py`, `x90_drift_look.md`. X64 and X88 measure one offset for a whole song. Should it follow a song whose pitch moves? On 400 songs of F drawn at random, the offset taken from the 20
+seconds around each moment spans 20 cents or more on 2.0 percent, and 50 or more on none. The plan's bar was 3 percent, so the trial stops: one offset a song is enough. The rule
+works (on made songs that slide 80 cents it follows within 0.1 cent) if a set ever needs it.
+
+## Key trial X91: the chord at section starts (Dec 23, 2026)
+
+`kt_x91.py`, `x91_section_starts_results.md`. If the first chord says home, does the chord that lands when a new section starts? On the 287 quiet songs it is home on 25 percent, against
+11 at random moments. A small say, picked on half of F, gave +0.7 (-0.0 to +1.5) on the other half and +2.3 (0.0 to +4.9) on X38. Frozen and asked of songs it
+had not met, 2,711 development clips and X80's 135 mixes: -1.0 (-1.8 to -0.3), **HARMS**. The clips carry that (-1.1; the mixes +0.7, -1.5 to +3.7), and on the mixes random moments did as well. Closed.
+
+## Key trial X92: a second opinion from twelve numbers (Dec 23, 2026)
+
+`kt_x92.py`, `x92_twelve_numbers_results.md`. X86's one-bar reader learned from F itself and added +0.8 there. Here a reader of the same twelve notes learned only from songs a shipped model
+may learn from (371 readable FMAK songs under open licences and X38's 265), its shape, say and lean chosen on those. Eight hidden numbers were taken; held out, it is right on 73.6 percent of
+X38, where X79's blend gets 71.7. On F, asked once: alone 63.8 against 66.1 for the shipped file, and beside X79's blend -0.2 (-0.6 to +0.2), **NOT SHOWN**. So X86's +0.8 was F's
+own habit. A reader this small comes within about two points of the shipped file, which says how much of a key is in the bar, and that Deckie already has it. Closed.

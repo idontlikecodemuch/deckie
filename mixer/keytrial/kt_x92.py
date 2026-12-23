@@ -6,7 +6,7 @@ taught on F's own songs in ten folds are right on 65.6 percent of F, the shipped
 (`x86_one_bar_look.md`). That reader learned F's own habits, so it proves nothing and may not ship. This trial teaches one on songs a shipped model may
 learn from, and asks F once.
 
-THE SONGS IT LEARNS FROM: the 373 FMAK songs under CC BY, CC0 or public domain (their audio, tuned by X64's rule) and X38's 265 producer tracks (CC BY, CC0; only their plain
+THE SONGS IT LEARNS FROM: the 373 FMAK songs (371 could be read) under CC BY, CC0 or public domain (their audio, tuned by X64's rule) and X38's 265 producer tracks (CC BY, CC0; only their plain
 pictures are kept, and they are made in tune). Whole songs, human keys.
 
 THE READER, every home read by the same numbers. Input: the twelve notes, or those and the twelve of the bass alone (below 220 Hz). Shape: straight to major and minor,
@@ -35,12 +35,14 @@ def bars(L):
 def _file(p): return bars(np.load(p)["L"])
 def _audio(p):
     import key_parity as KP, kt_extract as KE
-    y, _ = KP.load44(p); S = T.spectra(y); d, r = T.tuning(S); return bars(np.log1p(S @ (T.bank(d) if r >= T.CONC else KE.filterbank()).T))
+    try: y, _ = KP.load44(p)
+    except Exception as e: return print(os.path.basename(p), type(e).__name__, flush=True)                      # broken files, left out as kt_x79.py left them out
+    S = T.spectra(y); d, r = T.tuning(S); return bars(np.log1p(S @ (T.bank(d) if r >= T.CONC else KE.filterbank()).T))
 def main_bars(jobs):
     from multiprocessing import Pool
     import kt_ship as KS, kt_x35 as X35, kt_x38 as X38
     U = KS.fmak_usable(); f = sorted(U); D = X38.tracks(); z = np.load(A.cache("x88_F.npz"))["r"]; F = [os.path.join(T.OUT, f"{s['id']}.npz") if q >= T.CONC else X35.feat(str(s["id"])) for s, q in zip(X35.have(), z)]
-    with Pool(jobs) as p: a = p.map(_audio, [U[i]["path"] for i in f], chunksize=4); b = p.map(_file, [X38.feat(t["id"]) for t in D], chunksize=8); c = p.map(_file, F, chunksize=32)
+    with Pool(jobs) as p: a = p.map(_audio, [U[i]["path"] for i in f], chunksize=4); keep = [k for k, v in enumerate(a) if v is not None]; f, a = [f[k] for k in keep], [a[k] for k in keep]; b = p.map(_file, [X38.feat(t["id"]) for t in D], chunksize=8); c = p.map(_file, F, chunksize=32)
     np.savez(A.cache("x92_open.npz"), c=np.array(a + b), y=np.array([U[i]["key"] for i in f] + [t["key"] for t in D]), own=np.r_[np.zeros(len(f)), np.ones(len(D))]); np.savez(A.cache("x92_F.npz"), c=np.array(c)); print(len(a), len(b), len(c))
 def turn(c, bass):
     """(songs, 24) -> (songs, 12 homes, inputs), each bar with mean 0 and spread 1"""
