@@ -27,7 +27,8 @@ and Apple read the same sound.
      Oct 27 (stage1-results.md 1e); the same windows with a rule like Deckie's (two keys a step apart explain at least g more windows
      than one, g the least that flags no more songs left alone than Deckie does). AHEAD, BEHIND or LEVEL (interval holds 0).
   95 percent intervals by bootstrap over songs. Beside it, deciding nothing: each kind of song alone, share of the time right, by Deckie's
-  confidence, labels that are not Hooktheory's, and how often each reader shows a change on the songs whose labels say the key changes.
+  confidence, labels that are not Hooktheory's, and how often each reader shows a change on the songs whose labels say the key changes and on
+  the seven of October's test (stage1-results.md 1c), if their list is on the Mac.
 REAL CHANGES WITH TIMED KEYS. Schubert's Winterreise, 24 songs in two recordings (Zenodo 10839767, CC BY 3.0), keys through time by three
 experts: the share of time right, over songs. Art songs, not dance music: a look. Nothing is fitted on it or on the library.
 
@@ -35,7 +36,7 @@ experts: the share of time right, over songs. Art songs, not dance music: a look
   python kt_x93.py check                 on the owner's Mac: is everything there?
   python kt_x93.py read [--jobs 3]       on the owner's Mac, with the music drive: Deckie's scores; resumes
   python kt_x93.py apple                 on the owner's Mac, with the drive and the simulator: Apple's keys; resumes
-  python kt_x93.py own                   on the owner's Mac -> x93_own_library_results.md, totals only
+  python kt_x93.py own                   on the owner's Mac -> x93_own_library_results.md, totals only; the changes shown stay in the private folder
   python kt_x93.py selftest
 """
 import os, sys, csv, json, time, glob, io, zipfile, hashlib, subprocess
@@ -122,7 +123,8 @@ def cost(a, b):
     return 0 if d == 0 or (la == lb and d == 1) or a % 12 == b % 12 else d + (la != lb)
 def october(wins, song):
     """[(start, key)] every 10 s, the song's key -> [(from second, key)]; a change is put at the middle of the first window that has it"""
-    out = [(0., song)]; run = []
+    song = song if song is not None else next((k for _, k in wins if k is not None), None); out = [(0., song)]; run = []
+    if song is None: return out
     for t, k in wins:
         c = 0 if k is None else cost(k, out[-1][1])
         if c == 0: run = []; continue
@@ -156,6 +158,14 @@ def changing():
         if r == "strict" and s["id"] not in used and notes.get((e["list"], e["artist"], e["title"]), "") in ("the key changes", "the tonic changes", "the sections differ"):
             p = next((q for q in (os.path.join(z, s["rel"]) for z in roots) if os.path.exists(q) and os.path.getsize(q) == s["bytes"]), None); out[s["id"]] = p
     return out
+def october_songs():
+    """the seven songs of Oct 27's test (stage1-results.md 1c; five of them change key), if the lab's private list is here: {id: path}"""
+    import kt_x30 as X30
+    try:
+        sys.path.insert(0, os.path.dirname(HERE)); from labdata import LAB
+        pool = {r["id"]: r["path"] for r in json.load(open(os.path.join(LAB, "pool.json")))}; ids = [r[0] for r in json.load(open(os.path.join(LAB, "key_change_tests.json")))]
+    except (Exception, SystemExit): return {}
+    return {i: next((q for q in (os.path.join(z, pool[i]) for z in X30.config()["roots"]) if os.path.exists(q)), None) for i in ids if i in pool}
 def winter_zip():
     p = next((q for q in (os.path.join(os.environ.get("DECKIE_KT_DATA", ""), "winter", "w.zip"), os.path.join(home(), "winter.zip") if os.path.isdir(os.path.dirname(G.own_dir())) else "") if q and os.path.exists(q)), None)
     if p is None: p = os.path.join(home(), "winter.zip"); subprocess.run(["curl", "-sSL", "--retry", "3", "-o", p + ".part", ZIP], check=True); os.replace(p + ".part", p)
@@ -202,9 +212,9 @@ def lists():
     """-> the 228 songs' and the changing songs' files that are there, how many are not"""
     import kt_x30 as X30
     loc = X30.located(); full = {s: loc.get(s) for s, _ in wanted()}; other = changing(); ok = lambda d: {s: p for s, p in d.items() if p and os.path.exists(p)}
-    return ok(full), ok(other), len(full) - len(ok(full)), len(other) - len(ok(other))
+    oct_ = {"oct" + i: p for i, p in october_songs().items()}; other = {**other, **oct_}; return ok(full), ok(other), len(full) - len(ok(full)), len(other) - len(ok(other))
 def main_read(jobs):
-    d = home(); full, other, g1, g2 = lists(); print(f"{len(full)} full-key songs found, {g1} not; {len(other)} songs whose label says the key changes found, {g2} not", flush=True)
+    d = home(); full, other, g1, g2 = lists(); print(f"{len(full)} full-key songs found, {g1} not; {len(other)} songs that change by their label or October's test found, {g2} not", flush=True)
     if not full: sys.exit("no song was found (is the music drive connected?); nothing read")
     zp = winter_zip(); J = [(s, ("file", p), os.path.join(d, f"song_{s}.npz"), True) for s, p in full.items()] + [(s, ("file", p), os.path.join(d, f"other_{s}.npz"), False) for s, p in other.items()] + [(w, ("zip", zp, w), os.path.join(d, f"winter_{w}.npz"), False) for w in winter_names(zipfile.ZipFile(zp))]
     bad = read_all(J, jobs); print(f"READ DONE: {sum(os.path.exists(j[2]) for j in J)} of {len(J)} held; not read: {bad or 'none'}")
@@ -300,11 +310,22 @@ def tables(R, miss, alarms, g):
     if m.sum() >= 10: L += ["", f"The {m.sum()} songs with a label other than Hooktheory's, 91 to 9: Deckie in the moment {pc(mix(end, 'rule')[m])}, one key {pc(mix(end, 'one')[m])}, Apple at its best {pc(mix(end, best)[m])}."]
     return L
 def others(d):
-    fs = glob.glob(os.path.join(d, "other_*.npz")); a = []; o = []
-    for f in fs:
-        z = np.load(f); a.append(len(shown(z["k"], z["h"])[0]) > 1); s = "o_" + os.path.basename(f)[6:-4]; w, k = heard(os.path.join(d, "windows", s + ".keywin.json")), heard(os.path.join(d, "whole", s + ".keywin.json"))
-        if w and k: o.append(len(october(w, k[0][1])) > 1)
-    return ["", "## Songs whose label says the key changes (a look; the labels do not say when)", "", f"{len(fs)} songs. A change is shown by Deckie on {sum(a)}, by Apple's windows with October's rule on {sum(o)} of {len(o)}."]
+    """the songs known to change: totals for the results; which song shows what, for the owner's ear, stays in the private folder"""
+    L = ["", "## Songs known to change key (a look; nobody has written down when)", ""]; rows = []; name = lambda k: ("C C# D D# E F F# G G# A A# B".split()[k % 12] + ("m" if k >= 12 else "")) if k is not None else "-"
+    for q, what in (("other_", "songs whose label says the key changes"), ("other_oct", "songs of October's test, five of which change")):
+        a, o, one = [], [], []
+        for f in sorted(glob.glob(os.path.join(d, q + "*.npz"))):
+            i = os.path.basename(f)[6:-4]
+            if q == "other_" and i.startswith("oct"): continue
+            z = np.load(f); ps = shown(z["k"], z["h"])[0]; a.append(len(ps) > 1); w, k = heard(os.path.join(d, "windows", f"o_{i}.keywin.json")), heard(os.path.join(d, "whole", f"o_{i}.keywin.json")); w = october(w, k[0][1]) if w and k else None
+            if w: o.append(len(w) > 1)
+            rows.append([i, " ".join(f"{int(x * CELL) // 60}:{int(x * CELL) % 60:02d} {name(v)}" for x, _, v in ps), " ".join(f"{int(t) // 60}:{int(t) % 60:02d} {name(v)}" for t, v in w or [])])
+        L.append(f"- {len(a)} {what}: a change shown by Deckie on {sum(a)}, by Apple's windows with October's rule on {sum(o)} of {len(o)}.")
+    for f in sorted(glob.glob(os.path.join(d, "song_*.npz"))):
+        z = np.load(f); ps = shown(z["k"], z["h"])[0]
+        if len(ps) > 1: rows.append([os.path.basename(f)[5:-4], " ".join(f"{int(x * CELL) // 60}:{int(x * CELL) % 60:02d} {name(v)}" for x, _, v in ps), ""])
+    with open(os.path.join(d, "changes_shown.tsv"), "w", newline="") as fh: w = csv.writer(fh, delimiter="\t", lineterminator="\n"); w.writerow(["song", "deckie", "apple"]); w.writerows(rows)
+    return L
 def winter_lines(d, apple):
     z = zipfile.ZipFile(winter_zip()); by = {}; heads = ["rule", "one"] + (["a_one", "a_oct", "raw"] if apple else []); two = 0; names = [n for n in winter_names(z) if os.path.exists(os.path.join(d, f"winter_{n}.npz"))]
     for n in names:
@@ -313,7 +334,7 @@ def winter_lines(d, apple):
             w, k = heard(os.path.join(d, "windows", f"w_{n}.keywin.json")), heard(os.path.join(d, "whole", f"w_{n}.keywin.json"))
             if not w or not k: continue
             K.update(a_one=along([(0, k[0][1])], c), a_oct=along(october(w, k[0][1]), c), raw=along([(0, w[0][1])] + [(t + WIN / 2 - HOP / 2, v if v is not None else -1) for t, v in w[1:]], c))
-        ok = T >= 0; m = np.array([T[i][ok[i]] for i in range(3) if ok[i].any()], dtype=object); most = np.mean([max(np.mean(v.astype(int) == u) for u in set(v)) for v in m]); by.setdefault(n[:13], []).append([np.mean([(K[w] == T[i])[ok[i]].mean() for i in range(3)]) for w in heads] + [most])
+        ok = T >= 0; m = np.array([T[i][ok[i]] for i in range(3) if ok[i].any()], dtype=object); most = np.mean([max(np.mean(v.astype(int) == u) for u in set(v)) for v in m]); by.setdefault(n[:16], []).append([np.mean([(K[w] == T[i])[ok[i]].mean() for i in range(3)]) for w in heads] + [most])
     V = np.array([np.mean(v, 0) for _, v in sorted(by.items())]); nm = {**dict(WAYS), "raw": "Apple's windows as they are"}
     if not len(V): return ["", "Winterreise: not read."]
     L = ["", "## Schubert's Winterreise: real changes, keys through time by three experts (a look)", "", f"{len(V)} songs, {len(names)} recordings. The key of most of a song, if one knew it, is right {pc(V[:, -1])} percent of the time. Deckie shows a change in {two} recordings.", "", "| who | the time right, percent |", "|---|---:|"] + [f"| {nm[w]} | {pc(V[:, i])} |" for i, w in enumerate(heads)]
@@ -356,11 +377,12 @@ def main_check():
     def songs():
         a, b, x, y = lists()
         if not a: raise RuntimeError("no song found: is the music drive connected?")
-        return f"{len(a)} full-key songs ({x} not found), {len(b)} whose label says the key changes ({y} not found)"
+        return f"{len(a)} full-key songs ({x} not found), {len(b)} that change by their label or October's test ({y} not found), {sum(k.startswith('oct') for k in b)} of them October's"
     say("the songs", songs); say("the simulator", lambda: X30.sim_udid(X30.config().get("simulator", "deckie-mubench"))[1]); say("free disk", lambda: f"{X30.free_gb(home()):.0f} GB, floor {X30.config().get('disk_floor_gb', 30)}"); print("READY" if ok else "NOT READY")
 def selftest():
     assert cost(0, 7) == 0 and cost(0, 21) == 0 and cost(0, 12) == 0 and cost(0, 1) == 5 and cost(0, 2) == 2 and cost(9, 9) == 0, [cost(0, k) for k in range(24)]
     w = [(10. * t, 0 if t < 15 else 1) for t in range(20)]; assert october(w, 0) == [(0., 0), (165., 1)]; g, p = counted(w, 0); assert g == 5 and p == [(0., 0), (165., 1)]
+    assert october([(0., None), (10., 4)], None) == [(0., 4)] and october([(0., None)], None) == [(0., None)] and counted([(0., None)], None)[0] == 0 and along([(0, None)], 3).tolist() == [-1] * 3
     assert october([(10. * t, 21 if t % 3 else 0) for t in range(20)], 0) == [(0., 0)]; assert up(23, 1) == 12 and (turn(np.eye(24)[23], 1)).argmax() == 12
     a, s = draw("abc", 200.); assert (a, s) == draw("abc", 200.) and 100 <= a <= 164 and s in (1, 2); assert list(along([(0, 3), (160., 5)], 150)[[99, 100]]) == [3, 5]
     r = np.random.default_rng(0); prog = [0, 5, 7, 21] * 40; h = np.full((320, 24), .01); lift = 200

@@ -338,6 +338,7 @@ venv/bin/python kt_x23.py cost && venv/bin/python kt_x23.py tables   # -> x23_in
 | `kt_x90.py`, `x90_drift_look.md` | key trial X90: tuning that follows the song; 2.0 percent of songs move 20 cents or more, under the plan's bar, stopped |
 | `kt_x91.py`, `x91_section_starts_results.md` | key trial X91: the chord at section starts: harms on songs it had not met (-1.0) |
 | `kt_x92.py`, `x92_twelve_numbers_results.md` | key trial X92: a second opinion from a song's twelve notes, learned from open songs only: not shown (-0.2) |
+| `kt_x93.py`, `x93_open_results.md` | key trial X93: a second key shown only when a song lastingly changes key; helps on the free songs (+3.6 at the end of the song); the owner's library and Apple wait for Run G |
 | `RUN_LATER.md` | what the last five runs on the owner's Mac said, with what is known and what is undecided (Dec 22, 2026) |
 | `kt_x70.py` | key trial X70: a stricter cut-off for which keys are shown, fixed on the development clips (0.71 for the shipped file, 0.69 for the control) so that four in five keys shown are right, then tested on the fresh songs and, for the shipped file, on the owner's library, against 80 percent and against all of Apple's keys; on the fresh songs above 80 and ahead of all of Apple's keys (83.5 percent right on the 52.8 percent shown; Apple 70.6), level with Apple on the same songs; on the owner's library at 80 and level with all of Apple's keys (81.2 percent right on the 60.5 percent shown; Apple 79.8) |
 | `x70_cutoff_results.md`, `x70_own_library_results.md` | X70's tables: the fresh songs, and the owner's library (totals only) |
@@ -2441,3 +2442,21 @@ had not met, 2,711 development clips and X80's 135 mixes: -1.0 (-1.8 to -0.3), *
 may learn from (371 readable FMAK songs under open licences and X38's 265), its shape, say and lean chosen on those. Eight hidden numbers were taken; held out, it is right on 73.6 percent of
 X38, where X79's blend gets 71.7. On F, asked once: alone 63.8 against 66.1 for the shipped file, and beside X79's blend -0.2 (-0.6 to +0.2), **NOT SHOWN**. So X86's +0.8 was F's
 own habit. A reader this small comes within about two points of the shipped file, which says how much of a key is in the bar, and that Deckie already has it. Closed.
+
+## Key trial X93: the key in the moment (Dec 24, 2026)
+
+`kt_x93.py`, `x93_open_results.md`. A DJ needs the key where the mix happens, and a key for every 20 seconds flickers. So Deckie keeps one key for the song and shows a second only when the
+song clearly and lastingly moves: two keys a step apart explain it better than one, or a part comes back moved by that step, as a lifted last chorus does. The ten numbers that weigh those
+clues were fitted on 636 CC BY and CC0 songs, the bar was set on half of F. In McGill Billboard (CC0) the home note changes in 67 of 739 songs, 9 in 100, mostly up a half or a whole step.
+
+On 456 songs of F no choice was made on, the key at the end of the song:
+
+| songs | the key in the moment | one key a song |
+|---|---:|---:|
+| left alone | 66.2 | 68.0 |
+| last part moved up a half step | 61.8 | 3.7 |
+| last part moved up a whole step | 58.6 | 2.0 |
+| 91 to 9, as in Billboard | 65.7 | 62.1 |
+
++3.6 (+2.2 to +4.7): **HELPS**. **What it does not do:** these changes were made, by moving the last part of the picture. On Schubert's Winterreise (CC BY 3.0, keys through time by three experts), where the
+key moves about every 25 seconds and often only between major and minor, it shows no change in any of 48 recordings, so it gains nothing there. Real pop changes and Apple are Run G.

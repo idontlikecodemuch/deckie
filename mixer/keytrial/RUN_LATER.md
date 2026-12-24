@@ -1,6 +1,21 @@
 # Key model: what to run later, and what we know (Dec 22, 2026)
 
-Nothing waits for the owner's Mac. Runs A to D were made on Dec 22 and Runs E and F on Dec 23; all gave totals only.
+**Run G (X93, the key in the moment) waits for the owner's Mac.** Runs A to D were made on Dec 22 and Runs E and F on Dec 23; all gave totals only.
+
+## Run G: the key in the moment, against Apple
+
+With the Python of Run F, the music drive connected and the simulator free, from `mixer/keytrial`. Every step picks up where it stopped.
+
+```bash
+python kt_x93.py check
+```
+
+```bash
+python kt_x93.py read && python kt_x93.py apple && python kt_x93.py own
+```
+
+`read` takes about 20 minutes, `apple` about two hours (an estimate from October's 0.6 s a window), `own` a minute. The first run fetches 517 MB from Zenodo. It writes
+`x93_own_library_results.md`, totals only; which songs show a change, and when, stays in the private folder for the owner's ear.
 
 ## What runs A to F said (228 songs)
 
@@ -84,7 +99,7 @@ Percent of songs with the right key. Each row's own comparison is in its results
 
 - **Say when a song changes key, as the app does for tempo** ("128→140 BPM" only when it changes). A look, not a trial: is one key for the song far less likely than one key, then another (each 40 seconds
   or more)? Bar set on 240 songs of F, judged on 240 others with their last third moved up by hand: unchanged songs flagged 6.7 percent; a move of one half step noticed on 88, two on 82, a fifth on
-  40 to 46; with the right step and place 67, 62 and 30 to 33. On all of F it flags 165 of 4,153. The next test is songs whose labels say the key changes, on the owner's Mac.
+  40 to 46; with the right step and place 67, 62 and 30 to 33. On all of F it flags 165 of 4,153. X93 does better: a change noticed on 94 and 85 percent of songs moved up a half and a whole step, at 3.5 percent of songs left alone. The library's labels name at most 17 songs that change key, so Run G makes its own changes.
   The crate already has `key.changes`, from an older reader, hidden since Nov 21 because it contradicts the song's key on about a quarter of songs; the picks compare whole-song keys, not the keys at
   the mix windows, though `docs/architecture/stage1-results.md` 1c asked for that. Both could use this reader.
 - **Do the chords belong on club music?** A look on the same pool, X25's sorter: club -1.7 (-3.5 to +0.1), unclear +2.1 (+1.2 to +3.1), other +0.5 (-0.7 to +1.8).
