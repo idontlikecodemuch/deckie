@@ -75,8 +75,11 @@ Percent of songs with the right key. Each row's own comparison is in its results
 ## Not started
 
 - **Do the chords belong on club music?** A look on the same pool, X25's sorter: club -1.7 (-3.5 to +0.1), unclear +2.1 (+1.2 to +3.1), other +0.5 (-0.7 to +1.8).
-  Most of the club songs are short clips, where chords add nothing anyway; on F's 328 whole club songs -1.5 (-4.9 to +1.5). Leaving the chords off club songs: +0.4 (-0.0 to +0.8).
-  Seen after the fact, so it needs whole club songs no trial has used.
+  On whole club songs (429 of F: the archive's club genres or X25's sorter; half run about four minutes) -0.7 (-3.5 to +2.1); chords 68.1 against Apple 72.3 on the 408 it read.
+  Clip length is not the reason: the middle two minutes of whole songs keep the chords' gain (club +1.8, -1.2 to +4.9; 1,200 others +2.6, +1.0 to +4.2).
+  Leaving the chords off club songs: +0.4 (-0.0 to +0.8), seen after the fact. To see 1.5 points takes some 1,400 whole club songs; 300 bought ones would not settle it.
+- **Deckie's confidence can be believed, and it is where Apple's lead lives** (a look, the same pool): sure by 90 percent or more, right on 92 (Apple 92 on the same songs); 80 to 90, 85 (84);
+  70 to 80, 75 (75); 60 to 70, 65 (67); 50 to 60, 57 (62); under 50, 39 (49).
 - **Apple on songs with a label it has not read**: 685 of F, X38's 265, X80's 135. On the Mac, X36's way; X36 read 3,974 in 12 hours.
 - **Which way the relatives go on the library.** 27 of Deckie's 63 mistakes there name the relative key, 24 of them on the 164 songs only Hooktheory
   labels, which is also where all of Apple's lead is (135 against 118; 47 against 47 on the other 64). A look, totals only, from
