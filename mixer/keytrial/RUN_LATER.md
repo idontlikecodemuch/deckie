@@ -77,8 +77,16 @@ Percent of songs with the right key. Each row's own comparison is in its results
   that hold the right key, most pieces win on 65.9 (-3.2, -6.1 to -0.4). A one-sided vote is right no more often than a split one (69 and 67), and the votes add nothing to the confidence.
   On all of F, averaging 20-second pieces in place of the app's two-minute stretches: the main model alone +1.2 (+0.5 to +1.8), but with the chords +0.2 (-0.4 to +0.7).
 
+- **A key on every segment would flicker** (a look on F, the main model on 20-second pieces, 4,153 songs of six pieces or more): one key all through on 21 percent; the middle song shows two keys and
+  three changes. A piece names the song's labelled key on 56.0 percent (first 66.0, last 51.3), the whole song on 66.1; pieces sure by 0.65 are right on 68.1.
+
 ## Not started
 
+- **Say when a song changes key, as the app does for tempo** ("128→140 BPM" only when it changes). A look, not a trial: is one key for the song far less likely than one key, then another (each 40 seconds
+  or more)? Bar set on 240 songs of F, judged on 240 others with their last third moved up by hand: unchanged songs flagged 6.7 percent; a move of one half step noticed on 88, two on 82, a fifth on
+  40 to 46; with the right step and place 67, 62 and 30 to 33. On all of F it flags 165 of 4,153. The next test is songs whose labels say the key changes, on the owner's Mac.
+  The crate already has `key.changes`, from an older reader, hidden since Nov 21 because it contradicts the song's key on about a quarter of songs; the picks compare whole-song keys, not the keys at
+  the mix windows, though `docs/architecture/stage1-results.md` 1c asked for that. Both could use this reader.
 - **Do the chords belong on club music?** A look on the same pool, X25's sorter: club -1.7 (-3.5 to +0.1), unclear +2.1 (+1.2 to +3.1), other +0.5 (-0.7 to +1.8).
   On whole club songs (429 of F: the archive's club genres or X25's sorter; half run about four minutes) -0.7 (-3.5 to +2.1); chords 68.1 against Apple 72.3 on the 408 it read.
   Clip length is not the reason: the middle two minutes of whole songs keep the chords' gain (club +1.8, -1.2 to +4.9; 1,200 others +2.6, +1.0 to +4.2).
