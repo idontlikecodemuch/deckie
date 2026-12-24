@@ -72,6 +72,11 @@ Percent of songs with the right key. Each row's own comparison is in its results
   On the same songs no cut-off is clearly ahead of Apple (best: the surest 40 percent, 86.5 against 86.0, -0.3 to +1.2). One key or a pair, X79's cuts: 81.6 hold the right
   key against Apple's one key 76.5, on 72.5 percent of them.
 
+- **The two keys of a pair trade places through the song** (a look on F, the main model on 20-second pieces, 907 pairs of five pieces or more): every piece prefers one of the two keys on 7 percent,
+  four in five on 19, 60 to 80 percent on 47, about even on 26. On songs shown one key: 54, 30, 14 and 3. The winner of the vote is not a better pick: the first pick is right on 69.1 percent of the pairs
+  that hold the right key, most pieces win on 65.9 (-3.2, -6.1 to -0.4). A one-sided vote is right no more often than a split one (69 and 67), and the votes add nothing to the confidence.
+  On all of F, averaging 20-second pieces in place of the app's two-minute stretches: the main model alone +1.2 (+0.5 to +1.8), but with the chords +0.2 (-0.4 to +0.7).
+
 ## Not started
 
 - **Do the chords belong on club music?** A look on the same pool, X25's sorter: club -1.7 (-3.5 to +0.1), unclear +2.1 (+1.2 to +3.1), other +0.5 (-0.7 to +1.8).
