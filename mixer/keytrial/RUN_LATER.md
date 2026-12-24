@@ -68,8 +68,16 @@ Percent of songs with the right key. Each row's own comparison is in its results
 - **Loud and one-off sounds taken out of the picture** (X89; drums in training, X14): no gain; keeping only what repeats harms, -0.8.
 - **The song beside two pure pictures of home** (X86): the closer is right on 60 of 100 close calls, Deckie's first pick on 69.
 
+- **Every set with an Apple key, pooled** (a look, Dec 24: F's 3,974 songs and the 2,709 clips). One key on every song: today 65.1, with the chords 65.9, Apple 69.5.
+  On the same songs no cut-off is clearly ahead of Apple (best: the surest 40 percent, 86.5 against 86.0, -0.3 to +1.2). One key or a pair, X79's cuts: 81.6 hold the right
+  key against Apple's one key 76.5, on 72.5 percent of them.
+
 ## Not started
 
+- **Do the chords belong on club music?** A look on the same pool, X25's sorter: club -1.7 (-3.5 to +0.1), unclear +2.1 (+1.2 to +3.1), other +0.5 (-0.7 to +1.8).
+  Most of the club songs are short clips, where chords add nothing anyway; on F's 328 whole club songs -1.5 (-4.9 to +1.5). Leaving the chords off club songs: +0.4 (-0.0 to +0.8).
+  Seen after the fact, so it needs whole club songs no trial has used.
+- **Apple on songs with a label it has not read**: 685 of F, X38's 265, X80's 135. On the Mac, X36's way; X36 read 3,974 in 12 hours.
 - **Which way the relatives go on the library.** 27 of Deckie's 63 mistakes there name the relative key, 24 of them on the 164 songs only Hooktheory
   labels, which is also where all of Apple's lead is (135 against 118; 47 against 47 on the other 64). A look, totals only, from
   sheets already on the Mac, no drive: are they major songs called minor, or the reverse? It may point at a cause; nothing may be tuned on it.
